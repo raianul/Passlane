@@ -66,7 +66,8 @@ export class DriveScene extends Phaser.Scene {
   create(data: RouteRef): void {
     this.route = data;
     const routeDef = activeLevels.levels[data.levelIndex]?.routes[data.routeIndex];
-    if (!routeDef) throw new Error(`No route ${data.routeIndex + 1} in level ${data.levelIndex + 1}`);
+    const mapName = data.map ?? routeDef?.map;
+    if (!mapName) throw new Error(`No route ${data.routeIndex + 1} in level ${data.levelIndex + 1}`);
     // The scene object is reused when a run restarts: reset per-run fields.
     this.resultsScheduled = false;
     this.stepper.reset();
@@ -74,7 +75,7 @@ export class DriveScene extends Phaser.Scene {
     this.pendingIndicator = null;
     this.cameras.main.setBackgroundColor(0x86a06f);
 
-    const world = loadMap(routeDef.map);
+    const world = loadMap(mapName);
     this.ctx = createDriveContext(world, activeRegion, activeScoring);
     this.drive = createDriveState(this.ctx, this.cameraMode);
     this.prevCar = this.drive.car;

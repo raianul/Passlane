@@ -1,0 +1,693 @@
+/**
+ * Road builder: describe a map as nodes and roads (centrelines); it derives
+ * lanes, markings, junction areas, stop lines, signal and sign posts, speed
+ * zones with their signs, zebras, traffic and the route, and returns a Tiled
+ * map (.tmj JSON) in the format src/core/world/tiled.ts reads.
+ *
+ * Everything that depends on the driving side is derived from `drivingSide`,
+ * so a map can be built for right- or left-hand traffic from one description.
+ * Pure: no file access (scripts/build-maps.mjs writes the files).
+ *
+ * Units: meters; x east, y south. Compass degrees: 0 = north, 90 = east.
+ * A road's 'fwd' direction runs from its `from` node to its `to` node.
+ */
+
+export type Pt = readonly [number, number];
+export type DrivingSide = 'right' | 'left';
+export type Dir = 'fwd' | 'rev';
+type V = { x: number; y: number };
+
+export interface BuilderOptions {
+  drivingSide: DrivingSide;
+  /** Square map size, m. */
+  sizeM: number;
+  speedUnit?: 'kmh' | 'mph';
+  pixelsPerMeter?: number;
+  laneWidth?: number;
+}
+
+export interface RoadOptions {
+  from: string;
+  to: string;
+  /** Points between the two nodes (bends). */
+  via?: readonly Pt[];
+  /** Lanes per direction. A one-way road has `rev: 0`. Default 1 each way. */
+  lanes?: { fwd: number; rev: number };
+  /** Line between the two directions (two-way roads). Default dashed. */
+  center?: 'dashed' | 'solid' | 'double-solid';
+  /** Lane dividers turn solid this far before a junction (no lane changes there), m. Default 15. */
+  noChangeZone?: number;
+}
+
+export type JunctionControl =
+  | { type: 'signals'; greenSeconds: number; groups: Readonly<Record<string, string>> }
+  | { type: 'stop'; roads: readonly string[] }
+  | { type: 'give-way'; roads: readonly string[] }
+  | { type: 'right-before-left' };
+
+export interface VehicleOptions {
+  /** Lanes to drive, as [road, direction, lane index (1 = next to the centre line)]. */
+  path: readonly (readonly [string, Dir, number])[];
+  /** Start distance along the first lane, m. */
+  at: number;
+  /** Desired speed, in the map's speed unit. */
+  speed: number;
+  startSeconds?: number;
+  triggerDistance?: number;
+}
+
+const STOP_LINE_SETBACK = 2;
+const POST_OFFSET = 1;
+const DEFAULT_NO_CHANGE_ZONE = 15;
+const ZEBRA_WIDTH = 4;
+
+// --- Geometry -----------------------------------------------------------------
+
+const P = (x: number, y: number): V => ({ x, y });
+const at0 = <T>(a: readonly T[], i: number): T => a[i] as T;
+
+function length(pts: readonly V[]): number {
+  let s = 0;
+  for (let i = 0; i + 1 < pts.length; i++) s += Math.hypot(at0(pts, i + 1).x - at0(pts, i).x, at0(pts, i + 1).y - at0(pts, i).y);
+  return s;
+}
+
+/** Point and heading at distance `d` along a polyline (clamped). */
+function pointAt(pts: readonly V[], d: number): { p: V; heading: number } {
+  let left = Math.max(0, d);
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = at0(pts, i);
+    const b = at0(pts, i + 1);
+    const seg = Math.hypot(b.x - a.x, b.y - a.y);
+    const heading = Math.atan2(b.y - a.y, b.x - a.x);
+    if (left <= seg || i + 2 === pts.length) {
+      const t = seg === 0 ? 0 : Math.min(1, left / seg);
+      return { p: P(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t), heading };
+    }
+    left -= seg;
+  }
+  return { p: at0(pts, 0), heading: 0 };
+}
+
+/** The part of a polyline between distances d0 and d1. */
+function slice(pts: readonly V[], d0: number, d1: number): V[] {
+  const out: V[] = [pointAt(pts, d0).p];
+  let s = 0;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    s += Math.hypot(at0(pts, i + 1).x - at0(pts, i).x, at0(pts, i + 1).y - at0(pts, i).y);
+    if (s > d0 && s < d1) out.push(at0(pts, i + 1));
+  }
+  out.push(pointAt(pts, d1).p);
+  return out;
+}
+
+/** Offsets a polyline sideways; positive `d` is to the right of travel (y points south). */
+function offset(pts: readonly V[], d: number): V[] {
+  const normals: V[] = [];
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const h = Math.atan2(at0(pts, i + 1).y - at0(pts, i).y, at0(pts, i + 1).x - at0(pts, i).x);
+    normals.push(P(-Math.sin(h), Math.cos(h)));
+  }
+  return pts.map((p, i) => {
+    const a = at0(normals, Math.max(0, i - 1));
+    const b = at0(normals, Math.min(normals.length - 1, i));
+    let mx = a.x + b.x;
+    let my = a.y + b.y;
+    const len = Math.hypot(mx, my) || 1;
+    mx /= len;
+    my /= len;
+    const scale = 1 / (mx * b.x + my * b.y);
+    return P(p.x + mx * d * scale, p.y + my * d * scale);
+  });
+}
+
+function convexHull(points: readonly V[]): V[] {
+  const pts = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+  const cross = (o: V, a: V, b: V) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const half = (list: V[]) => {
+    const h: V[] = [];
+    for (const p of list) {
+      while (h.length >= 2 && cross(at0(h, h.length - 2), at0(h, h.length - 1), p) <= 0) h.pop();
+      h.push(p);
+    }
+    h.pop();
+    return h;
+  };
+  return [...half(pts), ...half([...pts].reverse())];
+}
+
+function pointInPolygon(p: V, poly: readonly V[]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = at0(poly, i);
+    const b = at0(poly, j);
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
+/** Distances along `pts` where it crosses the edges of `poly`, in order. */
+function crossings(pts: readonly V[], poly: readonly V[]): number[] {
+  const out: number[] = [];
+  let s = 0;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const p = at0(pts, i);
+    const q = at0(pts, i + 1);
+    const seg = Math.hypot(q.x - p.x, q.y - p.y);
+    for (let k = 0; k < poly.length; k++) {
+      const a = at0(poly, k);
+      const b = at0(poly, (k + 1) % poly.length);
+      const d = (q.x - p.x) * (b.y - a.y) - (q.y - p.y) * (b.x - a.x);
+      if (Math.abs(d) < 1e-12) continue;
+      const t = ((a.x - p.x) * (b.y - a.y) - (a.y - p.y) * (b.x - a.x)) / d;
+      const u = ((a.x - p.x) * (q.y - p.y) - (a.y - p.y) * (q.x - p.x)) / d;
+      if (t >= 0 && t <= 1 && u >= 0 && u <= 1) out.push(s + t * seg);
+    }
+    s += seg;
+  }
+  return out.sort((a, b) => a - b);
+}
+
+const compass = (heading: number): number => ((((heading * 180) / Math.PI + 90) % 360) + 360) % 360;
+
+// --- Builder -----------------------------------------------------------------
+
+interface Road {
+  id: string;
+  from: string;
+  to: string;
+  /** Full centreline, node to node. */
+  center: V[];
+  fwd: number;
+  rev: number;
+  centerType: 'dashed' | 'solid' | 'double-solid';
+  noChangeZone: number;
+  /** Cut back from each end for a junction, m (0 at a dead end). */
+  cutStart: number;
+  cutEnd: number;
+  /** Zebra gaps in the centre markings, as distances along `center`. */
+  gaps: [number, number][];
+}
+
+interface TiledProp {
+  name: string;
+  type: string;
+  value: string | number;
+}
+
+export class MapBuilder {
+  readonly side: number;
+  private readonly opts: Required<BuilderOptions>;
+  private readonly nodes = new Map<string, V>();
+  private readonly roads = new Map<string, Road>();
+  private readonly control = new Map<string, JunctionControl>();
+  private readonly extraSigns: { road: string; dir: Dir; at: number; type: string; value?: number; text?: string }[] = [];
+  private readonly areas: { id: string; type: 'built-up' | 'speed-zone' | 'play-street'; polygon: V[]; limit?: number; townName?: string }[] = [];
+  private readonly limits: { id: string; road: string; dir: Dir | 'both'; from: number; to: number; limit: number; endValue?: number }[] = [];
+  private readonly zebras: { id: string; road: string; at: number }[] = [];
+  private readonly pedestrians: { id: string; crossing: string; side: 'left' | 'right'; triggerDistance: number }[] = [];
+  private readonly vehicles: { id: string; o: VehicleOptions }[] = [];
+  private routePoints: { name: string; road: string; dir: Dir; lane: number; at: number }[] = [];
+
+  constructor(options: BuilderOptions) {
+    this.opts = { pixelsPerMeter: 4, laneWidth: 3.5, speedUnit: 'kmh', ...options };
+    this.side = options.drivingSide === 'right' ? 1 : -1;
+  }
+
+  node(id: string, x: number, y: number): this {
+    if (this.nodes.has(id)) throw new Error(`node "${id}" exists`);
+    this.nodes.set(id, P(x, y));
+    return this;
+  }
+
+  road(id: string, o: RoadOptions): this {
+    const a = this.nodes.get(o.from);
+    const b = this.nodes.get(o.to);
+    if (!a || !b) throw new Error(`road "${id}": unknown node`);
+    if (this.roads.has(id)) throw new Error(`road "${id}" exists`);
+    const lanes = o.lanes ?? { fwd: 1, rev: 1 };
+    if (lanes.fwd < 1 || lanes.rev < 0) throw new Error(`road "${id}": needs at least one forward lane`);
+    this.roads.set(id, {
+      id,
+      from: o.from,
+      to: o.to,
+      center: [a, ...(o.via ?? []).map(([x, y]) => P(x, y)), b],
+      fwd: lanes.fwd,
+      rev: lanes.rev,
+      centerType: o.center ?? 'dashed',
+      noChangeZone: o.noChangeZone ?? DEFAULT_NO_CHANGE_ZONE,
+      cutStart: 0,
+      cutEnd: 0,
+      gaps: [],
+    });
+    return this;
+  }
+
+  junction(node: string, control: JunctionControl): this {
+    if (!this.nodes.has(node)) throw new Error(`junction: unknown node "${node}"`);
+    this.control.set(node, control);
+    return this;
+  }
+
+  /** A sign on the driving-side kerb of `dir`, `at` m from the road's `from` node, facing that traffic. */
+  sign(road: string, dir: Dir, at: number, type: string, extra: { value?: number; text?: string } = {}): this {
+    this.extraSigns.push({ road, dir, at, type, ...extra });
+    return this;
+  }
+
+  /** A town, Zone 30 or play street: the zone, plus start/end signs wherever a road crosses its edge. */
+  area(id: string, type: 'built-up' | 'speed-zone' | 'play-street', polygon: readonly Pt[], extra: { limit?: number; townName?: string } = {}): this {
+    if (type === 'speed-zone' && extra.limit === undefined) throw new Error(`area "${id}": a speed zone needs a limit`);
+    this.areas.push({ id, type, polygon: polygon.map(([x, y]) => P(x, y)), ...extra });
+    return this;
+  }
+
+  /**
+   * A signed limit (Zeichen 274) on a stretch of road, from `from` to `to` m along it,
+   * for one direction or both, with its signs. At the end: a sign with `endValue`, or an end-of-limit sign.
+   */
+  limit(id: string, road: string, dir: Dir | 'both', from: number, to: number, limit: number, endValue?: number): this {
+    this.limits.push({ id, road, dir, from, to, limit, ...(endValue === undefined ? {} : { endValue }) });
+    return this;
+  }
+
+  zebra(id: string, road: string, at: number): this {
+    this.zebras.push({ id, road, at });
+    return this;
+  }
+
+  /** A pedestrian at a zebra, starting from the kerb on `side` of the road's fwd direction. */
+  pedestrian(id: string, crossing: string, side: 'left' | 'right', triggerDistance: number): this {
+    this.pedestrians.push({ id, crossing, side, triggerDistance });
+    return this;
+  }
+
+  vehicle(id: string, o: VehicleOptions): this {
+    this.vehicles.push({ id, o });
+    return this;
+  }
+
+  start(road: string, dir: Dir, lane: number, at: number): this {
+    this.routePoints = this.routePoints.filter((p) => p.name !== 'start');
+    this.routePoints.push({ name: 'start', road, dir, lane, at });
+    return this;
+  }
+
+  waypoint(road: string, dir: Dir, lane: number, at: number): this {
+    const n = this.routePoints.filter((p) => p.name.startsWith('wp')).length + 1;
+    this.routePoints.push({ name: `wp${n}`, road, dir, lane, at });
+    return this;
+  }
+
+  finish(road: string, dir: Dir, lane: number, at: number): this {
+    this.routePoints.push({ name: 'finish', road, dir, lane, at });
+    return this;
+  }
+
+  // --- Derived geometry ---
+
+  /** Lane name: road, direction, index (1 = next to the centre line). */
+  static laneName(road: string, dir: Dir, index: number): string {
+    return `${road}-${dir}-${index}`;
+  }
+
+  private getRoad(id: string): Road {
+    const r = this.roads.get(id);
+    if (!r) throw new Error(`unknown road "${id}"`);
+    return r;
+  }
+
+  private oneWay(r: Road): boolean {
+    return r.rev === 0;
+  }
+
+  /** Sideways offset (right of fwd) of a lane's centre. */
+  private laneOffset(r: Road, dir: Dir, index: number): number {
+    const w = this.opts.laneWidth;
+    if (this.oneWay(r)) {
+      const half = (r.fwd * w) / 2;
+      return this.side * (half - (r.fwd - index + 0.5) * w);
+    }
+    return (dir === 'fwd' ? 1 : -1) * this.side * (index - 0.5) * w;
+  }
+
+  /** Offsets (right of fwd) of the road edges: [left, right]. */
+  private edges(r: Road): [number, number] {
+    const w = this.opts.laneWidth;
+    if (this.oneWay(r)) return [(-r.fwd * w) / 2, (r.fwd * w) / 2];
+    const fwdEdge = this.side * r.fwd * w;
+    const revEdge = -this.side * r.rev * w;
+    return [Math.min(fwdEdge, revEdge), Math.max(fwdEdge, revEdge)];
+  }
+
+  /** Offset of the driving-side kerb for traffic going `dir`. */
+  private kerb(r: Road, dir: Dir): number {
+    const [l, rt] = this.edges(r);
+    const drivingRight = this.side > 0;
+    // Travelling fwd, the driving side is right (right-hand traffic); travelling rev, it's the other edge.
+    return (dir === 'fwd') === drivingRight ? rt : l;
+  }
+
+  private roadsAt(node: string): { road: Road; atStart: boolean }[] {
+    const out: { road: Road; atStart: boolean }[] = [];
+    for (const r of this.roads.values()) {
+      if (r.from === node) out.push({ road: r, atStart: true });
+      if (r.to === node) out.push({ road: r, atStart: false });
+    }
+    return out;
+  }
+
+  private junctionNodes(): string[] {
+    return [...this.nodes.keys()].filter((n) => this.roadsAt(n).length >= 3 || this.control.has(n));
+  }
+
+  /** Direction a road leaves a node in, rad. */
+  private leaving(r: Road, atStart: boolean): number {
+    const pts = atStart ? r.center : [...r.center].reverse();
+    return Math.atan2(at0(pts, 1).y - at0(pts, 0).y, at0(pts, 1).x - at0(pts, 0).x);
+  }
+
+  /** Cuts roads back at junctions so lanes end at the junction edge. */
+  private cutRoads(): Map<string, V[]> {
+    const polygons = new Map<string, V[]>();
+    for (const node of this.junctionNodes()) {
+      const here = this.roadsAt(node);
+      for (const { road, atStart } of here) {
+        const h = this.leaving(road, atStart);
+        let cut = 0;
+        for (const other of here) {
+          if (other.road === road && other.atStart === atStart) continue;
+          const [l, rt] = this.edges(other.road);
+          const halfWidth = Math.max(-l, rt);
+          const angle = Math.abs(Math.sin(h - this.leaving(other.road, other.atStart)));
+          cut = Math.max(cut, halfWidth / Math.max(angle, 0.5));
+        }
+        cut += 0.5;
+        if (atStart) road.cutStart = cut;
+        else road.cutEnd = cut;
+      }
+      const corners: V[] = [];
+      for (const { road, atStart } of here) {
+        const len = length(road.center);
+        const d = atStart ? road.cutStart : len - road.cutEnd;
+        const { p, heading } = pointAt(road.center, d);
+        const nx = -Math.sin(heading);
+        const ny = Math.cos(heading);
+        for (const e of this.edges(road)) corners.push(P(p.x + nx * e, p.y + ny * e));
+      }
+      polygons.set(node, convexHull(corners));
+    }
+    return polygons;
+  }
+
+  private trimmed(r: Road): V[] {
+    return slice(r.center, r.cutStart, length(r.center) - r.cutEnd);
+  }
+
+  /** Lane points in travel order. */
+  lanePoints(road: string, dir: Dir, index: number): V[] {
+    const r = this.getRoad(road);
+    const pts = offset(this.trimmed(r), this.laneOffset(r, dir, index));
+    return dir === 'fwd' ? pts : pts.reverse();
+  }
+
+  /** A point beside the road on the driving side of `dir`, at `at` m along the full centreline. */
+  private post(r: Road, dir: Dir, at: number): { p: V; facingDeg: number } {
+    const { p, heading } = pointAt(r.center, at);
+    const off = this.kerb(r, dir) + Math.sign(this.kerb(r, dir) || 1) * POST_OFFSET;
+    const travel = dir === 'fwd' ? heading : heading + Math.PI;
+    return { p: P(p.x - Math.sin(heading) * off, p.y + Math.cos(heading) * off), facingDeg: compass(travel + Math.PI) };
+  }
+
+  // --- Output ---
+
+  build(): Record<string, unknown> {
+    const ppm = this.opts.pixelsPerMeter;
+    const px = (m: number) => Math.round(m * ppm * 100) / 100;
+    let nextId = 1;
+    const prop = (name: string, type: string, value: string | number): TiledProp => ({ name, type, value });
+    const poly = (name: string, type: string, pts: readonly V[], properties: TiledProp[], kind: 'polyline' | 'polygon' = 'polyline') => {
+      const o = at0(pts, 0);
+      return {
+        id: nextId++,
+        name,
+        type,
+        x: px(o.x),
+        y: px(o.y),
+        width: 0,
+        height: 0,
+        rotation: 0,
+        visible: true,
+        [kind]: pts.map((p) => ({ x: px(p.x - o.x), y: px(p.y - o.y) })),
+        ...(properties.length ? { properties } : {}),
+      };
+    };
+    const point = (name: string, type: string, p: V, properties: TiledProp[]) => ({
+      id: nextId++,
+      name,
+      type,
+      point: true,
+      x: px(p.x),
+      y: px(p.y),
+      width: 0,
+      height: 0,
+      rotation: 0,
+      visible: true,
+      ...(properties.length ? { properties } : {}),
+    });
+
+    // Zebra gaps must be known before markings are drawn.
+    for (const z of this.zebras) this.getRoad(z.road).gaps.push([z.at - ZEBRA_WIDTH / 2, z.at + ZEBRA_WIDTH / 2]);
+    const junctionPolys = this.cutRoads();
+    const junctionAtEnd = (r: Road, atStart: boolean) => junctionPolys.has(atStart ? r.from : r.to);
+
+    const lanes: object[] = [];
+    const markings: object[] = [];
+    for (const r of this.roads.values()) {
+      const w = this.opts.laneWidth;
+      for (const dir of ['fwd', 'rev'] as const) {
+        const n = dir === 'fwd' ? r.fwd : r.rev;
+        for (let i = 1; i <= n; i++) {
+          lanes.push(
+            poly(MapBuilder.laneName(r.id, dir, i), '', this.lanePoints(r.id, dir, i), [
+              prop('roadId', 'string', r.id),
+              prop('width', 'float', w),
+              prop('index', 'int', i),
+            ]),
+          );
+        }
+      }
+      const len = length(r.center);
+      const d0 = r.cutStart;
+      const d1 = len - r.cutEnd;
+      // Centre line (two-way roads), broken at zebras.
+      if (!this.oneWay(r)) {
+        let pieces: [number, number][] = [[d0, d1]];
+        for (const [g0, g1] of r.gaps) pieces = pieces.flatMap(([a, b]) => (g1 <= a || g0 >= b ? [[a, b]] : [[a, g0], [g1, b]].filter(([x, y]) => (y as number) - (x as number) > 0.5)) as [number, number][]);
+        pieces.forEach(([a, b], k) => markings.push(poly(`${r.id}-center-${k + 1}`, r.centerType, slice(r.center, a, b), [])));
+      }
+      // Lane dividers: dashed, solid on the approach to a junction.
+      for (const dir of ['fwd', 'rev'] as const) {
+        const n = dir === 'fwd' ? r.fwd : r.rev;
+        for (let i = 1; i < n; i++) {
+          const off = (this.laneOffset(r, dir, i) + this.laneOffset(r, dir, i + 1)) / 2;
+          const approachAtEnd = dir === 'fwd' ? junctionAtEnd(r, false) : junctionAtEnd(r, true);
+          const z = approachAtEnd ? r.noChangeZone : 0;
+          const [dashA, dashB, solidA, solidB] = dir === 'fwd' ? [d0, d1 - z, d1 - z, d1] : [d0 + z, d1, d0, d0 + z];
+          const name = `${r.id}-${dir}-divider-${i}`;
+          markings.push(poly(`${name}-dashed`, 'dashed', offset(slice(r.center, dashA, dashB), off), []));
+          if (z > 0) markings.push(poly(`${name}-solid`, 'solid', offset(slice(r.center, solidA, solidB), off), []));
+        }
+      }
+    }
+
+    // Junctions with their control: stop lines, signals and signs.
+    const junctions: object[] = [];
+    const signals: object[] = [];
+    const signs: object[] = [];
+    for (const [node, polygon] of junctionPolys) {
+      const control = this.control.get(node) ?? { type: 'right-before-left' as const };
+      const priority = control.type === 'signals' ? 'signals' : control.type === 'right-before-left' ? 'give-way-right' : 'priority-road';
+      const props = [prop('priority', 'string', priority)];
+      if (control.type === 'signals') props.push(prop('greenSeconds', 'float', control.greenSeconds));
+      junctions.push(poly(node, '', polygon, props, 'polygon'));
+      for (const { road: r, atStart } of this.roadsAt(node)) {
+        // Traffic arriving at this node: fwd lanes end at `to`, rev lanes end at `from`.
+        const dir: Dir = atStart ? 'rev' : 'fwd';
+        const count = dir === 'fwd' ? r.fwd : r.rev;
+        if (count === 0) continue;
+        const len = length(r.center);
+        const at = atStart ? r.cutStart + STOP_LINE_SETBACK : len - r.cutEnd - STOP_LINE_SETBACK;
+        const offs = Array.from({ length: count }, (_, k) => this.laneOffset(r, dir, k + 1));
+        const lo = Math.min(...offs) - this.opts.laneWidth / 2;
+        const hi = Math.max(...offs) + this.opts.laneWidth / 2;
+        const { p, heading } = pointAt(r.center, at);
+        const across = (o: number) => P(p.x - Math.sin(heading) * o, p.y + Math.cos(heading) * o);
+        const stopLine = `stop-${r.id}-${node}`;
+        const post = this.post(r, dir, at);
+        if (control.type === 'signals') {
+          const group = control.groups[r.id];
+          if (group === undefined) throw new Error(`junction "${node}": no signal group for road "${r.id}"`);
+          markings.push(poly(stopLine, 'stop-line', [across(lo), across(hi)], []));
+          signals.push(
+            point(`sig-${r.id}-${node}`, '', post.p, [
+              prop('junction', 'string', node),
+              prop('group', 'string', group),
+              prop('stopLine', 'string', stopLine),
+              prop('facingDeg', 'float', post.facingDeg),
+            ]),
+          );
+        } else if (control.type === 'stop' && control.roads.includes(r.id)) {
+          markings.push(poly(stopLine, 'stop-line', [across(lo), across(hi)], []));
+          signs.push(point(`stop-${r.id}-${node}`, 'stop', post.p, [prop('stopLine', 'string', stopLine), prop('facingDeg', 'float', post.facingDeg)]));
+        } else if (control.type === 'give-way' && control.roads.includes(r.id)) {
+          signs.push(point(`give-way-${r.id}-${node}`, 'give-way', post.p, [prop('facingDeg', 'float', post.facingDeg)]));
+        }
+      }
+    }
+
+    // Free-standing signs.
+    for (const s of this.extraSigns) {
+      const post = this.post(this.getRoad(s.road), s.dir, s.at);
+      signs.push(
+        point(`sign-${s.road}-${s.dir}-${Math.round(s.at)}`, s.type, post.p, [
+          prop('facingDeg', 'float', post.facingDeg),
+          ...(s.value === undefined ? [] : [prop('value', 'int', s.value)]),
+          ...(s.text === undefined ? [] : [prop('text', 'string', s.text)]),
+        ]),
+      );
+    }
+
+    // Areas: the zone, and start/end signs where each road crosses its edge.
+    const zones: object[] = [];
+    const AREA_SIGNS = { 'built-up': ['town', 'town-end'], 'speed-zone': ['speed-zone', 'speed-zone-end'], 'play-street': ['play-street', 'play-street-end'] } as const;
+    for (const a of this.areas) {
+      zones.push(poly(a.id, a.type, a.polygon, a.limit === undefined || a.type !== 'speed-zone' ? [] : [prop('limit', 'int', a.limit)], 'polygon'));
+      const [startType, endType] = AREA_SIGNS[a.type];
+      const extra = (): TiledProp[] => [
+        ...(a.type === 'speed-zone' && a.limit !== undefined ? [prop('value', 'int', a.limit)] : []),
+        ...(a.townName ? [prop('text', 'string', a.townName)] : []),
+      ];
+      for (const r of this.roads.values()) {
+        for (const d of crossings(r.center, a.polygon)) {
+          const fwdEnters = pointInPolygon(pointAt(r.center, d + 0.5).p, a.polygon);
+          for (const dir of ['fwd', 'rev'] as const) {
+            if ((dir === 'fwd' ? r.fwd : r.rev) === 0) continue;
+            const enters = dir === 'fwd' ? fwdEnters : !fwdEnters;
+            const post = this.post(r, dir, d);
+            signs.push(
+              point(`${a.id}-${r.id}-${dir}-${Math.round(d)}`, enters ? startType : endType, post.p, [
+                prop('facingDeg', 'float', post.facingDeg),
+                ...extra(),
+              ]),
+            );
+          }
+        }
+      }
+    }
+
+    // Signed limits on a stretch of road.
+    for (const l of this.limits) {
+      const r = this.getRoad(l.road);
+      const [eL, eR] = this.edges(r);
+      const stretch = slice(r.center, l.from, l.to);
+      const band = [...offset(stretch, eL - 0.5), ...offset(stretch, eR + 0.5).reverse()];
+      const chord = Math.atan2(at0(stretch, stretch.length - 1).y - at0(stretch, 0).y, at0(stretch, stretch.length - 1).x - at0(stretch, 0).x);
+      const dirs: Dir[] = l.dir === 'both' ? ['fwd', 'rev'] : [l.dir];
+      for (const dir of dirs) {
+        const props = [prop('limit', 'int', l.limit)];
+        if (l.dir !== 'both') props.push(prop('directionDeg', 'float', compass(dir === 'fwd' ? chord : chord + Math.PI)));
+        if (dir === dirs[0]) zones.push(poly(l.id, 'speed-limit', band, props, 'polygon'));
+        const [startAt, endAt] = dir === 'fwd' ? [l.from, l.to] : [l.to, l.from];
+        const sp = this.post(r, dir, startAt);
+        const ep = this.post(r, dir, endAt);
+        signs.push(point(`${l.id}-${dir}-start`, 'speed-limit', sp.p, [prop('facingDeg', 'float', sp.facingDeg), prop('value', 'int', l.limit)]));
+        signs.push(
+          point(`${l.id}-${dir}-end`, l.endValue === undefined ? 'speed-limit-end' : 'speed-limit', ep.p, [
+            prop('facingDeg', 'float', ep.facingDeg),
+            prop('value', 'int', l.endValue ?? l.limit),
+          ]),
+        );
+      }
+    }
+
+    // Zebras and their pedestrians.
+    const crossingObjs: object[] = [];
+    const pedestrianObjs: object[] = [];
+    for (const z of this.zebras) {
+      const r = this.getRoad(z.road);
+      const [eL, eR] = this.edges(r);
+      const { p, heading } = pointAt(r.center, z.at);
+      const across = (o: number) => P(p.x - Math.sin(heading) * o, p.y + Math.cos(heading) * o);
+      crossingObjs.push(poly(z.id, 'zebra', [across(eL), across(eR)], [prop('width', 'float', ZEBRA_WIDTH)]));
+      for (const ped of this.pedestrians.filter((pd) => pd.crossing === z.id)) {
+        const o = ped.side === 'right' ? eR + 1 : eL - 1;
+        pedestrianObjs.push(
+          point(ped.id, '', across(o), [prop('crossing', 'string', z.id), prop('triggerDistance', 'float', ped.triggerDistance)]),
+        );
+      }
+    }
+
+    // Traffic.
+    const vehicleObjs = this.vehicles.map(({ id, o }) => {
+      const [road, dir, lane] = at0(o.path, 0);
+      const start = pointAt(this.lanePoints(road, dir, lane), o.at).p;
+      return point(id, '', start, [
+        prop('lanes', 'string', o.path.map(([rd, d, i]) => MapBuilder.laneName(rd, d, i)).join(',')),
+        prop('speed', 'float', o.speed),
+        ...(o.startSeconds === undefined ? [] : [prop('startSeconds', 'float', o.startSeconds)]),
+        ...(o.triggerDistance === undefined ? [] : [prop('triggerDistance', 'float', o.triggerDistance)]),
+      ]);
+    });
+
+    // Route.
+    if (!this.routePoints.some((p) => p.name === 'start')) throw new Error('map needs a start (builder.start)');
+    const route = this.routePoints.map((rp) => {
+      const { p, heading } = pointAt(this.lanePoints(rp.road, rp.dir, rp.lane), rp.at);
+      return point(rp.name, '', p, rp.name === 'start' ? [prop('headingDeg', 'float', compass(heading))] : []);
+    });
+
+    const layer = (id: number, name: string, objects: object[]) => ({
+      id,
+      name,
+      type: 'objectgroup',
+      draworder: 'topdown',
+      opacity: 1,
+      visible: true,
+      x: 0,
+      y: 0,
+      objects,
+    });
+    const tile = 16;
+    const tiles = Math.ceil((this.opts.sizeM * ppm) / tile);
+    return {
+      compressionlevel: -1,
+      type: 'map',
+      version: '1.10',
+      tiledversion: '1.11.2',
+      orientation: 'orthogonal',
+      renderorder: 'right-down',
+      infinite: false,
+      width: tiles,
+      height: tiles,
+      tilewidth: tile,
+      tileheight: tile,
+      nextlayerid: 12,
+      nextobjectid: nextId,
+      properties: [prop('pixelsPerMeter', 'float', ppm), prop('speedUnit', 'string', this.opts.speedUnit)],
+      tilesets: [],
+      layers: [
+        layer(1, 'lanes', lanes),
+        layer(2, 'markings', markings),
+        layer(3, 'junctions', junctions),
+        layer(4, 'route', route),
+        layer(5, 'crossings', crossingObjs),
+        layer(6, 'pedestrians', pedestrianObjs),
+        layer(7, 'signals', signals),
+        layer(8, 'signs', signs),
+        layer(9, 'zones', zones),
+        layer(10, 'vehicles', vehicleObjs),
+      ],
+    };
+  }
+}

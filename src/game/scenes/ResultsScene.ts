@@ -91,13 +91,14 @@ export class ResultsScene extends Phaser.Scene {
     }
 
     // Save the run (best result kept), then offer the next route if this one unlocked it.
-    const routeDef = activeLevels.levels[data.route.levelIndex]?.routes[data.route.routeIndex];
+    // A dev map run (?map=) is not a level route: don't save it.
+    const routeDef = data.route.map ? undefined : activeLevels.levels[data.route.levelIndex]?.routes[data.route.routeIndex];
     let progress = loadProgress(activeRegion.id);
     if (routeDef) {
       progress = recordRun(progress, routeDef.id, result);
       saveProgress(activeRegion.id, progress);
     }
-    const next = result.passed ? nextRoute(activeLevels, progress, data.route.levelIndex, data.route.routeIndex) : null;
+    const next = result.passed && routeDef ? nextRoute(activeLevels, progress, data.route.levelIndex, data.route.routeIndex) : null;
     const enterGoesTo: RouteRef = next ?? data.route;
     const help = [next ? t('results.next') : t('results.again'), ...(next ? [t('results.retry-key')] : []), t('results.levels')];
     this.add

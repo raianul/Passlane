@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "maps:gen": "node scripts/gen-test-map.mjs"
+    "maps:gen": "node scripts/gen-test-map.mjs",
+    "maps:build": "node scripts/build-maps.mjs"
   },
   "dependencies": {
     "phaser": "^3.90.0"

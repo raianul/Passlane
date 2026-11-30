@@ -28,6 +28,8 @@ export interface DriveSnapshot {
 export interface RouteRef {
   levelIndex: number;
   routeIndex: number;
+  /** Dev only (?map=): drive this map instead of the route's. Not saved. */
+  map?: string;
 }
 
 /** What the Drive scene hands the Results scene when a run ends. */

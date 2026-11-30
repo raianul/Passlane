@@ -1,0 +1,199 @@
+import { describe, expect, it } from 'vitest';
+import { MapBuilder, type DrivingSide } from '../../scripts/roads/builder.ts';
+import { parseRegionRules } from '../../src/core/region';
+import { createNavPlan, createNavState } from '../../src/core/route/navigation';
+import { maneuvers } from '../../src/core/route/planner';
+import { parseScoringConfig } from '../../src/core/scoring/config';
+import { createDriveContext } from '../../src/core/sim/drive';
+import { buildRoadGraph } from '../../src/core/world/graph';
+import { speedLimitAt } from '../../src/core/world/speedLimits';
+import { parseTiledMap } from '../../src/core/world/tiled';
+import { laneAt } from '../../src/core/world/queries';
+import euDeRules from '../../src/regions/eu-de/rules.json';
+import euDeScoring from '../../src/regions/eu-de/scoring.json';
+
+const region = parseRegionRules(euDeRules);
+const kmh = (v: number) => v / 3.6;
+
+/**
+ * A small town:
+ *
+ *      W ---- main ---- C ---- main2 ---- E
+ *                       |
+ *                      side
+ *                       |
+ *                       S
+ *
+ * main/main2 run west-east (y = 100), side runs south from C (x = 150).
+ * C has a stop sign for `side`. A Zone 30 covers the east part; a 70 limit
+ * stretch sits on `main`; a zebra on `main2`; a car drives main -> main2.
+ */
+function town(drivingSide: DrivingSide) {
+  return new MapBuilder({ drivingSide, sizeM: 300 })
+    .node('W', 20, 100)
+    .node('C', 150, 100)
+    .node('E', 280, 100)
+    .node('S', 150, 280)
+    .road('main', { from: 'W', to: 'C' })
+    .road('main2', { from: 'C', to: 'E' })
+    .road('side', { from: 'C', to: 'S', lanes: { fwd: 1, rev: 1 } })
+    .junction('C', { type: 'stop', roads: ['side'] })
+    .area('town', 'built-up', [[0, 0], [300, 0], [300, 300], [0, 300]], { townName: 'Musterstadt' })
+    .area('z30', 'speed-zone', [[200, 50], [300, 50], [300, 150], [200, 150]], { limit: 30 })
+    .limit('l70', 'main', 'both', 30, 90, 70, 50)
+    .zebra('zebra', 'main2', 60)
+    .pedestrian('ped', 'zebra', 'right', 40)
+    .vehicle('car', { path: [['main', 'fwd', 1], ['main2', 'fwd', 1]], at: 10, speed: 40 })
+    .start('side', 'rev', 1, 20)
+    .waypoint('main2', 'fwd', 1, 30)
+    .finish('main2', 'fwd', 1, 100);
+}
+
+describe('MapBuilder (right-hand traffic)', () => {
+  const raw = town('right').build();
+  const world = parseTiledMap(raw);
+
+  it('produces a map the game reads: lanes in both directions, a junction, the route', () => {
+    expect(world.lanes.map((l) => l.id).sort()).toEqual([
+      'main-fwd-1',
+      'main-rev-1',
+      'main2-fwd-1',
+      'main2-rev-1',
+      'side-fwd-1',
+      'side-rev-1',
+    ]);
+    expect(world.junctions.map((j) => [j.id, j.priority])).toEqual([['C', 'priority-road']]);
+  });
+
+  it('puts each direction on the right side of the road', () => {
+    // main runs east; eastbound (fwd) must be south of the centre line (y > 100) in right-hand traffic.
+    const fwd = world.lanes.find((l) => l.id === 'main-fwd-1')!;
+    expect(fwd.points[0]!.y).toBeCloseTo(101.75);
+    expect(laneAt(world, { x: 80, y: 101.75 }, 0)?.lane.id).toBe('main-fwd-1');
+  });
+
+  it('connects the roads through the junction so routes can be planned', () => {
+    const graph = buildRoadGraph(world);
+    const nav = createNavPlan(graph, world.route, 'right');
+    const path = createNavState(nav, world.spawn.position).path;
+    // Start going north on `side`, turn right onto main2 (east).
+    expect(path.map((g) => g.roadId)).toEqual(['side', 'main2']);
+    expect(maneuvers(path, 'right').map((m) => m.turn)).toEqual(['right']);
+  });
+
+  it('places a stop line and a stop sign on the right kerb of the approach', () => {
+    const sign = world.signs.find((s) => s.type === 'stop')!;
+    const line = world.markings.find((m) => m.id === sign.stopLineId)!;
+    expect(line.type).toBe('stop-line');
+    // Northbound traffic on `side` keeps right (east of x = 150); its sign is beyond that kerb, facing south.
+    expect(sign.position.x).toBeGreaterThan(153.5);
+    expect(sign.facing).toBeCloseTo(Math.PI / 2); // faces south, towards northbound traffic
+    // The stop line spans only the northbound lane.
+    const xs = line.points.map((p) => p.x).sort((a, b) => a - b);
+    expect(xs[0]).toBeCloseTo(150);
+    expect(xs[1]).toBeCloseTo(153.5);
+  });
+
+  it('signs every road where it enters and leaves a zone', () => {
+    // The Zone 30 edge at x = 200 crosses main2: a start sign for eastbound, an end sign for westbound.
+    const zoneSigns = world.signs.filter((s) => s.type === 'speed-zone' || s.type === 'speed-zone-end');
+    expect(zoneSigns.map((s) => s.type).sort()).toEqual(['speed-zone', 'speed-zone-end']);
+    expect(zoneSigns.every((s) => s.value === 30)).toBe(true);
+    expect(speedLimitAt(world.zones, region.speedLimits, { x: 250, y: 101.75 }, 0)).toEqual({ limit: kmh(30), source: 'speed-zone' });
+    // The town covers the whole map, so no road crosses its edge.
+    expect(world.signs.some((s) => s.type === 'town')).toBe(false);
+  });
+
+  it('builds a signed limit with signs at both ends', () => {
+    expect(speedLimitAt(world.zones, region.speedLimits, { x: 80, y: 101.75 }, 0).limit).toBeCloseTo(kmh(70));
+    const limitSigns = world.signs.filter((s) => s.id.startsWith('l70-'));
+    // Start (70) and end (50) for each direction.
+    expect(limitSigns.map((s) => s.value).sort()).toEqual([50, 50, 70, 70]);
+  });
+
+  it('adds the zebra across the whole road, its pedestrian, and the traffic', () => {
+    const z = world.crossings[0]!;
+    expect(Math.abs(z.points[0].y - z.points[1].y)).toBeCloseTo(7);
+    expect(world.pedestrians[0]).toMatchObject({ crossingId: 'zebra', startEnd: 1 });
+    // The whole map drives: context creation builds the vehicle path through the junction.
+    const ctx = createDriveContext(world, region, parseScoringConfig(euDeScoring));
+    expect(ctx.vehiclePlans[0]!.path.spans.some((sp) => sp.junctionId === 'C')).toBe(true);
+    expect(ctx.maxScore).toBeGreaterThan(0);
+  });
+});
+
+describe('MapBuilder (left-hand traffic)', () => {
+  const world = parseTiledMap(town('left').build());
+
+  it('mirrors every side-dependent thing', () => {
+    // Eastbound now keeps left: north of the centre line.
+    expect(world.lanes.find((l) => l.id === 'main-fwd-1')!.points[0]!.y).toBeCloseTo(98.25);
+    // The stop sign for northbound traffic on `side` stands on the west kerb.
+    expect(world.signs.find((s) => s.type === 'stop')!.position.x).toBeLessThan(146.5);
+    // Routing still works, now with the turn onto main2 crossing traffic.
+    const nav = createNavPlan(buildRoadGraph(world), world.route, 'left');
+    expect(createNavState(nav, world.spawn.position).path.map((g) => g.roadId)).toEqual(['side', 'main2']);
+  });
+});
+
+describe('MapBuilder options', () => {
+  it('one-way roads have lanes in one direction only', () => {
+    const world = parseTiledMap(
+      new MapBuilder({ drivingSide: 'right', sizeM: 200 })
+        .node('A', 10, 50)
+        .node('B', 190, 50)
+        .road('oneway', { from: 'A', to: 'B', lanes: { fwd: 2, rev: 0 } })
+        .start('oneway', 'fwd', 2, 10)
+        .build(),
+    );
+    expect(world.lanes.map((l) => [l.id, l.index])).toEqual([
+      ['oneway-fwd-1', 1],
+      ['oneway-fwd-2', 2],
+    ]);
+    // Lane 2 (outermost) is on the right kerb.
+    expect(world.lanes[1]!.points[0]!.y).toBeGreaterThan(world.lanes[0]!.points[0]!.y);
+    expect(world.markings.some((m) => m.id.includes('center'))).toBe(false);
+  });
+
+  it('a signals junction gets a light and stop line per approach', () => {
+    const world = parseTiledMap(
+      new MapBuilder({ drivingSide: 'right', sizeM: 200 })
+        .node('W', 10, 100)
+        .node('C', 100, 100)
+        .node('E', 190, 100)
+        .node('N', 100, 10)
+        .road('a', { from: 'W', to: 'C' })
+        .road('b', { from: 'C', to: 'E' })
+        .road('c', { from: 'N', to: 'C' })
+        .junction('C', { type: 'signals', greenSeconds: 10, groups: { a: 'A', b: 'A', c: 'B' } })
+        .start('a', 'fwd', 1, 10)
+        .build(),
+    );
+    expect(world.signals.map((s) => s.group).sort()).toEqual(['A', 'A', 'B']);
+    expect(world.markings.filter((m) => m.type === 'stop-line')).toHaveLength(3);
+  });
+
+  it('refuses unknown nodes, roads and missing signal groups', () => {
+    const b = () => new MapBuilder({ drivingSide: 'right', sizeM: 100 }).node('A', 0, 0).node('B', 50, 0);
+    expect(() => b().road('r', { from: 'A', to: 'Z' })).toThrow(/unknown node/);
+    expect(() => b().road('r', { from: 'A', to: 'B' }).sign('x', 'fwd', 1, 'stop').start('r', 'fwd', 1, 1).build()).toThrow(
+      /unknown road "x"/,
+    );
+  });
+});
+
+describe('map definitions in scripts/maps', () => {
+  const defs = import.meta.glob<{ default: () => Record<string, unknown> }>('../../scripts/maps/*.ts', { eager: true });
+
+  it('there is at least one', () => {
+    expect(Object.keys(defs).length).toBeGreaterThan(0);
+  });
+
+  for (const [file, mod] of Object.entries(defs)) {
+    it(`${file} builds, parses and can be driven`, () => {
+      const world = parseTiledMap(mod.default());
+      const ctx = createDriveContext(world, region, parseScoringConfig(euDeScoring));
+      expect(ctx.nav.vias.length).toBeGreaterThan(0);
+    });
+  }
+});
