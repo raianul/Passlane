@@ -4,6 +4,8 @@ import { toPx } from './scale';
 
 export const TEX_PLAYER_CAR = 'car-player';
 export const TEX_BRAKE_LIGHTS = 'car-brake-lights';
+export const TEX_INDICATOR_LEFT = 'car-indicator-left';
+export const TEX_INDICATOR_RIGHT = 'car-indicator-right';
 
 /**
  * Draws the player car seen from above, pointing to +x (heading 0), and a
@@ -40,5 +42,20 @@ export function createCarTextures(scene: Phaser.Scene, params: CarParams): void 
   g.fillRect(0, h * 0.06, 5, h * 0.28);
   g.fillRect(0, h * 0.66, 5, h * 0.28);
   g.generateTexture(TEX_BRAKE_LIGHTS, w, h);
+  g.clear();
+
+  // Indicator lamps: amber at the front and rear corners of one side. The car
+  // points to +x, so its left side is the top edge of the texture.
+  const lamp = Math.max(4, h * 0.22);
+  for (const [key, y] of [
+    [TEX_INDICATOR_LEFT, 0],
+    [TEX_INDICATOR_RIGHT, h - lamp],
+  ] as const) {
+    g.fillStyle(0xffb020);
+    g.fillRect(0, y, lamp, lamp);
+    g.fillRect(w - lamp, y, lamp, lamp);
+    g.generateTexture(key, w, h);
+    g.clear();
+  }
   g.destroy();
 }

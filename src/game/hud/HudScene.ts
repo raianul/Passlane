@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { speedToDisplay } from '../../core/units';
 import type { RuleEvent } from '../../core/rules/types';
+import type { IndicatorSide } from '../../core/sim/indicator';
 import { isStringKey, t } from '../../i18n';
 import { DRIVE_UPDATE, type DriveSnapshot } from '../events';
 import { activeRegion } from '../region';
@@ -27,6 +28,8 @@ export class HudScene extends Phaser.Scene {
   private gearText!: Phaser.GameObjects.Text;
   private cameraText!: Phaser.GameObjects.Text;
   private toast: Phaser.GameObjects.Container | null = null;
+  private indicatorArrows!: Record<IndicatorSide, Phaser.GameObjects.Graphics>;
+  private shownIndicator: IndicatorSide | null | undefined = undefined;
 
   constructor() {
     super('Hud');
@@ -50,8 +53,8 @@ export class HudScene extends Phaser.Scene {
       .setOrigin(1, 0);
     this.panel(width - MARGIN - 220, MARGIN, 220, 44).setDepth(-1);
 
-    // Speed and gear, bottom left.
-    const panelW = 230;
+    // Speed, indicators and gear, bottom left.
+    const panelW = 330;
     const panelH = 90;
     const px = MARGIN;
     const py = height - MARGIN - panelH;
@@ -77,6 +80,12 @@ export class HudScene extends Phaser.Scene {
         padding: { x: 14, y: 6 },
       })
       .setOrigin(1, 0.5);
+    const arrowY = py + panelH / 2;
+    this.indicatorArrows = {
+      left: this.add.graphics({ x: px + 150, y: arrowY }),
+      right: this.add.graphics({ x: px + 205, y: arrowY }),
+    };
+    this.drawIndicators(null);
 
     this.game.events.on(DRIVE_UPDATE, this.onDriveUpdate, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -90,7 +99,25 @@ export class HudScene extends Phaser.Scene {
     this.gearText.setText(t(`hud.gear.${snapshot.car.gear}`));
     this.gearText.setColor(snapshot.car.gear === 'R' ? '#ffb347' : '#ffffff');
     this.cameraText.setText(t(`hud.camera.${snapshot.cameraMode}`));
+    this.drawIndicators(snapshot.indicatorLit);
     for (const event of snapshot.events) this.showToast(event);
+  }
+
+  /** Two arrow buttons; the lit one glows amber. Redrawn only when the lit side changes. */
+  private drawIndicators(lit: IndicatorSide | null): void {
+    if (lit === this.shownIndicator) return;
+    this.shownIndicator = lit;
+    for (const side of ['left', 'right'] as const) {
+      const g = this.indicatorArrows[side].clear();
+      const on = lit === side;
+      g.fillStyle(on ? 0x5a3f0c : 0x2c3039);
+      g.fillRoundedRect(-22, -20, 44, 40, 8);
+      g.fillStyle(on ? 0xffb020 : 0x6b7280);
+      const dir = side === 'left' ? -1 : 1;
+      // Arrow: shaft plus head, pointing left or right.
+      g.fillRect(dir === 1 ? -11 : -3, -4, 14, 8);
+      g.fillTriangle(dir * 12, 0, dir * 2, -10, dir * 2, 10);
+    }
   }
 
   /** Short message under the top edge, e.g. "-30  Crossed a solid line". Fault log comes in Milestone 7. */

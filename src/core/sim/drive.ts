@@ -1,5 +1,12 @@
 import type { Vec2 } from '../geometry';
-import { isRuleEnabled, type RegionRules } from '../region';
+import { isRuleEnabled, ruleParam, type RegionRules } from '../region';
+import {
+  INITIAL_LANE_CHANGE_STATE,
+  checkLaneChanges,
+  type LaneChangeParams,
+  type LaneChangeRules,
+  type LaneChangeState,
+} from '../rules/laneChange';
 import { detectMarkingContacts } from '../rules/markingContact';
 import { INITIAL_SOLID_LINE_STATE, checkSolidLines, type SolidLineState } from '../rules/solidLine';
 import { RULE_IDS, type RuleEvent, type RuleHit } from '../rules/types';
@@ -15,10 +22,18 @@ import {
 import { laneAt } from '../world/queries';
 import type { Marking, World } from '../world/world';
 import { DEFAULT_CAR_PARAMS, createCar, stepCar, wheelPositions, type CarInput, type CarParams, type CarState } from './car';
+import {
+  DEFAULT_INDICATOR_PARAMS,
+  INDICATOR_OFF,
+  stepIndicator,
+  type IndicatorParams,
+  type IndicatorSide,
+  type IndicatorState,
+} from './indicator';
 
 /**
- * One drive on one map: advances the car, the camera and every rule checker
- * by one fixed step. Pure and Phaser-free, so whole drives can be tested.
+ * One drive on one map: advances the car, indicators, camera and every rule
+ * checker by one fixed step. Pure and Phaser-free, so whole drives can be tested.
  */
 
 export interface DriveContext {
@@ -27,6 +42,9 @@ export interface DriveContext {
   scoring: ScoringConfig;
   carParams: CarParams;
   cameraParams: CameraParams;
+  indicatorParams: IndicatorParams;
+  laneChangeRules: LaneChangeRules;
+  laneChangeParams: LaneChangeParams;
   markingsById: ReadonlyMap<string, Marking>;
 }
 
@@ -41,26 +59,58 @@ export function createDriveContext(
   for (const [ruleId, rule] of region.rules) {
     if (rule.enabled && !scoring.has(ruleId)) throw new Error(`Rule "${ruleId}" is enabled but has no scoring entry`);
   }
-  const markingsById = new Map(world.markings.map((m) => [m.id, m]));
-  return { world, region, scoring, carParams, cameraParams, markingsById };
+  const laneChangeRules: LaneChangeRules = {
+    noIndicator: isRuleEnabled(region, RULE_IDS.laneChangeNoIndicator),
+    late: isRuleEnabled(region, RULE_IDS.laneChangeLate),
+    straddling: isRuleEnabled(region, RULE_IDS.straddling),
+  };
+  const laneChangeParams: LaneChangeParams = {
+    minLeadSeconds: laneChangeRules.late ? ruleParam(region, RULE_IDS.laneChangeLate, 'minLeadSeconds') : 0,
+    maxStraddleSeconds: laneChangeRules.straddling ? ruleParam(region, RULE_IDS.straddling, 'maxSeconds') : Infinity,
+  };
+  return {
+    world,
+    region,
+    scoring,
+    carParams,
+    cameraParams,
+    indicatorParams: DEFAULT_INDICATOR_PARAMS,
+    laneChangeRules,
+    laneChangeParams,
+    markingsById: new Map(world.markings.map((m) => [m.id, m])),
+  };
 }
 
 export interface DriveState {
+  /** Sim time since the drive started, s. */
+  time: number;
   car: CarState;
+  indicator: IndicatorState;
   camera: CameraState;
   wheels: Vec2[];
   solidLine: SolidLineState;
+  laneChange: LaneChangeState;
 }
 
 export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): DriveState {
   const { position, heading } = ctx.world.spawn;
   const car = createCar(position.x, position.y, heading);
   return {
+    time: 0,
     car,
+    indicator: INDICATOR_OFF,
     camera: createCamera(cameraMode, heading),
     wheels: wheelPositions(car, ctx.carParams),
     solidLine: INITIAL_SOLID_LINE_STATE,
+    laneChange: INITIAL_LANE_CHANGE_STATE,
   };
+}
+
+export interface DriveInput {
+  car: CarInput;
+  /** Indicator stalk tap this step, if any. */
+  indicatorTap: IndicatorSide | null;
+  cameraMode: CameraMode;
 }
 
 export interface DriveStepResult {
@@ -68,20 +118,16 @@ export interface DriveStepResult {
   events: RuleEvent[];
 }
 
-export function stepDrive(
-  state: DriveState,
-  input: CarInput,
-  cameraMode: CameraMode,
-  ctx: DriveContext,
-  dt: number,
-): DriveStepResult {
-  const car = stepCar(state.car, input, ctx.carParams, dt);
+export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContext, dt: number): DriveStepResult {
+  const time = state.time + dt;
+  const car = stepCar(state.car, input.car, ctx.carParams, dt);
+  const indicator = stepIndicator(state.indicator, input.indicatorTap, car.steerAngle, time, ctx.indicatorParams);
   const wheels = wheelPositions(car, ctx.carParams);
 
   const lane = laneAt(ctx.world, car, car.heading);
   const camera = stepCamera(
     state.camera,
-    { mode: cameraMode, carHeading: car.heading, roadHeading: lane?.heading ?? null, frozen: car.gear === 'R' },
+    { mode: input.cameraMode, carHeading: car.heading, roadHeading: lane?.heading ?? null, frozen: car.gear === 'R' },
     ctx.cameraParams,
     dt,
   );
@@ -96,8 +142,20 @@ export function stepDrive(
     hits.push(...result.hits);
   }
 
+  const laneResult = checkLaneChanges(
+    state.laneChange,
+    contacts,
+    ctx.markingsById,
+    car,
+    indicator,
+    time,
+    ctx.laneChangeParams,
+    ctx.laneChangeRules,
+  );
+  hits.push(...laneResult.hits);
+
   return {
-    state: { car, camera, wheels, solidLine },
+    state: { time, car, indicator, camera, wheels, solidLine, laneChange: laneResult.state },
     events: hits.map((hit) => resolveHit(ctx.scoring, hit)),
   };
 }

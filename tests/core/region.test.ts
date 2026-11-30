@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isRuleEnabled, parseRegionRules } from '../../src/core/region';
+import { isRuleEnabled, parseRegionRules, ruleParam } from '../../src/core/region';
 import euDe from '../../src/regions/eu-de/rules.json';
 
 describe('parseRegionRules', () => {
@@ -18,6 +18,22 @@ describe('parseRegionRules', () => {
   it('rejects a rule without a source', () => {
     const raw = { id: 'x', drivingSide: 'right', speedUnit: 'kmh', rules: { 'a.b': { enabled: true } } };
     expect(() => parseRegionRules(raw)).toThrow(/source/);
+  });
+
+  it('reads numeric rule params', () => {
+    const region = parseRegionRules(euDe);
+    expect(ruleParam(region, 'lane.change-indicator-late', 'minLeadSeconds')).toBe(2);
+    expect(() => ruleParam(region, 'lane.solid-line', 'nope')).toThrow(/params\.nope/);
+  });
+
+  it('rejects a non-numeric param', () => {
+    const raw = {
+      id: 'x',
+      drivingSide: 'right',
+      speedUnit: 'kmh',
+      rules: { 'a.b': { enabled: true, source: 's', params: { t: 'long' } } },
+    };
+    expect(() => parseRegionRules(raw)).toThrow(/params\.t/);
   });
 
   it('treats unknown rules as disabled', () => {

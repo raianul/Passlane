@@ -1,5 +1,6 @@
 import type { RuleEvent } from '../core/rules/types';
 import type { CarState } from '../core/sim/car';
+import type { IndicatorSide } from '../core/sim/indicator';
 import type { CameraMode } from '../core/view/camera';
 
 /** Event the Drive scene emits on game.events every frame; the HUD listens. */
@@ -9,6 +10,8 @@ export const DRIVE_UPDATE = 'drive:update';
 export interface DriveSnapshot {
   car: Readonly<CarState>;
   cameraMode: CameraMode;
+  /** Which indicator is lit right now (already accounts for blinking). */
+  indicatorLit: IndicatorSide | null;
   /** Rule events from the sim steps run this frame (usually none). */
   events: readonly RuleEvent[];
 }

@@ -51,7 +51,8 @@ describe('parseTiledMap', () => {
 
   it('loads the test-loop map', () => {
     const world = parseTiledMap(JSON.parse(testLoop));
-    expect(world.lanes).toHaveLength(6);
+    // Loop: 1 lane each way on R1 and R2; cross street R3: 2 lanes each way.
+    expect(world.lanes).toHaveLength(8);
     expect(world.junctions).toHaveLength(2);
     expect(world.markings.some((m) => m.type === 'solid')).toBe(true);
     expect(world.markings.some((m) => m.type === 'dashed')).toBe(true);

@@ -1,5 +1,8 @@
 {
   "events": {
-    "lane.solid-line": { "severity": "serious", "points": -30, "messageKey": "fault.lane.solid-line" }
+    "lane.solid-line": { "severity": "serious", "points": -30, "messageKey": "fault.lane.solid-line" },
+    "lane.change-no-indicator": { "severity": "minor", "points": -10, "messageKey": "fault.lane.change-no-indicator" },
+    "lane.change-indicator-late": { "severity": "minor", "points": -5, "messageKey": "fault.lane.change-indicator-late" },
+    "lane.straddling": { "severity": "minor", "points": -5, "messageKey": "fault.lane.straddling" }
   }
 }

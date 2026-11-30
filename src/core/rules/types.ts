@@ -24,4 +24,7 @@ export interface RuleEvent {
 /** Rule IDs, so checkers, config and tests agree on spelling. */
 export const RULE_IDS = {
   solidLine: 'lane.solid-line',
+  laneChangeNoIndicator: 'lane.change-no-indicator',
+  laneChangeLate: 'lane.change-indicator-late',
+  straddling: 'lane.straddling',
 } as const;

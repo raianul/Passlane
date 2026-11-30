@@ -2,10 +2,10 @@
 // Tiled JSON map. Run: npm run maps:gen
 //
 // Layout (meters, y pointing south): a loop road with rounded corners
-// (x 40..220, y 40..220) and a straight cross street at x = 130, which meets
-// the loop at two T-junctions. Two-way roads, one lane per direction.
-// Center lines: dashed on straights, solid on curves and near the cross
-// street's junctions.
+// (x 40..220, y 40..220), one lane each way, and a straight cross street at
+// x = 130 with two lanes each way, which meets the loop at two T-junctions.
+// Loop center line: dashed on straights, solid on curves. Cross street:
+// solid center line; dashed lane dividers, solid near the junctions.
 //
 // The map is data, so it may say which side traffic drives on. Everything
 // else in the game reads lanes from the map instead of assuming a side.
@@ -19,7 +19,6 @@ const TILE = 16;
 const MAP_SIZE_M = 260;
 const LANE_WIDTH = 3.5;
 const DRIVING_SIDE = 'right';
-const ROAD_HALF = LANE_WIDTH; // two lanes: road is 2 * LANE_WIDTH wide
 
 const P = (x, y) => ({ x, y });
 
@@ -63,35 +62,60 @@ function offset(points, d) {
 
 // --- Roads: centerline pieces, each with its center-line marking type -------
 
-const J = ROAD_HALF; // junction squares reach J meters from the crossing point
+const LOOP_HALF = LANE_WIDTH; // loop: one lane each way
+const CROSS_LANES = 2; // cross street: two lanes each way, for lane changes
+const CROSS_HALF = CROSS_LANES * LANE_WIDTH;
+const CROSS_X = 130;
+const CROSS_TOP = 40 + LOOP_HALF;
+const CROSS_BOTTOM = 220 - LOOP_HALF;
+/** Lane dividers are solid this far before each junction (no lane changes there). */
+const NO_CHANGE_ZONE = 15;
+
 const roads = {
   // East half of the loop, clockwise from the top junction to the bottom one.
-  R1: [
-    ['dashed', [P(130 + J, 40), P(195, 40)]],
-    ['solid', arc(195, 65, 25, -90, 0)],
-    ['dashed', [P(220, 65), P(220, 195)]],
-    ['solid', arc(195, 195, 25, 0, 90)],
-    ['dashed', [P(195, 220), P(130 + J, 220)]],
-  ],
+  R1: {
+    lanes: 1,
+    pieces: [
+      ['dashed', [P(CROSS_X + CROSS_HALF, 40), P(195, 40)]],
+      ['solid', arc(195, 65, 25, -90, 0)],
+      ['dashed', [P(220, 65), P(220, 195)]],
+      ['solid', arc(195, 195, 25, 0, 90)],
+      ['dashed', [P(195, 220), P(CROSS_X + CROSS_HALF, 220)]],
+    ],
+  },
   // West half of the loop, clockwise from the bottom junction to the top one.
-  R2: [
-    ['dashed', [P(130 - J, 220), P(65, 220)]],
-    ['solid', arc(65, 195, 25, 90, 180)],
-    ['dashed', [P(40, 195), P(40, 65)]],
-    ['solid', arc(65, 65, 25, 180, 270)],
-    ['dashed', [P(65, 40), P(130 - J, 40)]],
-  ],
-  // Cross street, north to south.
-  R3: [
-    ['solid', [P(130, 40 + J), P(130, 65 + J)]],
-    ['dashed', [P(130, 65 + J), P(130, 195 - J)]],
-    ['solid', [P(130, 195 - J), P(130, 220 - J)]],
-  ],
+  R2: {
+    lanes: 1,
+    pieces: [
+      ['dashed', [P(CROSS_X - CROSS_HALF, 220), P(65, 220)]],
+      ['solid', arc(65, 195, 25, 90, 180)],
+      ['dashed', [P(40, 195), P(40, 65)]],
+      ['solid', arc(65, 65, 25, 180, 270)],
+      ['dashed', [P(65, 40), P(CROSS_X - CROSS_HALF, 40)]],
+    ],
+  },
+  // Cross street, north to south: solid center line, two lanes each way.
+  R3: {
+    lanes: CROSS_LANES,
+    pieces: [['solid', [P(CROSS_X, CROSS_TOP), P(CROSS_X, CROSS_BOTTOM)]]],
+  },
 };
 
+// Lane dividers on the cross street: dashed, solid near the junctions.
+const dividers = [];
+for (const dx of [-LANE_WIDTH, LANE_WIDTH]) {
+  const x = CROSS_X + dx;
+  dividers.push(
+    ['solid', [P(x, CROSS_TOP), P(x, CROSS_TOP + NO_CHANGE_ZONE)]],
+    ['dashed', [P(x, CROSS_TOP + NO_CHANGE_ZONE), P(x, CROSS_BOTTOM - NO_CHANGE_ZONE)]],
+    ['solid', [P(x, CROSS_BOTTOM - NO_CHANGE_ZONE), P(x, CROSS_BOTTOM)]],
+  );
+}
+
+// Junction rectangles: as wide as the cross street, as deep as the loop road.
 const junctions = [
-  { name: 'J-top', cx: 130, cy: 40 },
-  { name: 'J-bottom', cx: 130, cy: 220 },
+  { name: 'J-top', cx: CROSS_X, cy: 40 },
+  { name: 'J-bottom', cx: CROSS_X, cy: 220 },
 ];
 
 // --- Tiled output ------------------------------------------------------------
@@ -121,20 +145,31 @@ const laneObjects = [];
 const markingObjects = [];
 const side = DRIVING_SIDE === 'right' ? 1 : -1;
 
-for (const [roadId, pieces] of Object.entries(roads)) {
+for (const [roadId, { lanes, pieces }] of Object.entries(roads)) {
   const center = join_(...pieces.map(([, pts]) => pts));
   const laneProps = [prop('roadId', 'string', roadId), prop('width', 'float', LANE_WIDTH)];
-  // Traffic in polyline direction keeps to the driving side; the other lane runs the opposite way.
-  laneObjects.push(polyObject(`${roadId}-fwd`, '', offset(center, (side * LANE_WIDTH) / 2), laneProps));
-  laneObjects.push(polyObject(`${roadId}-rev`, '', offset(center, (-side * LANE_WIDTH) / 2).reverse(), laneProps));
+  // Traffic in polyline direction keeps to the driving side; the other lanes run the opposite way.
+  // Lane 1 is next to the center line.
+  for (let i = 0; i < lanes; i++) {
+    const suffix = lanes === 1 ? '' : `-${i + 1}`;
+    const d = (i + 0.5) * LANE_WIDTH;
+    laneObjects.push(polyObject(`${roadId}-fwd${suffix}`, '', offset(center, side * d), laneProps));
+    laneObjects.push(polyObject(`${roadId}-rev${suffix}`, '', offset(center, -side * d).reverse(), laneProps));
+  }
   pieces.forEach(([type, pts], i) => markingObjects.push(polyObject(`${roadId}-center-${i + 1}`, type, pts, [])));
 }
+dividers.forEach(([type, pts], i) => markingObjects.push(polyObject(`R3-divider-${i + 1}`, type, pts, [])));
 
 const junctionObjects = junctions.map(({ name, cx, cy }) =>
   polyObject(
     name,
     '',
-    [P(cx - J, cy - J), P(cx + J, cy - J), P(cx + J, cy + J), P(cx - J, cy + J)],
+    [
+      P(cx - CROSS_HALF, cy - LOOP_HALF),
+      P(cx + CROSS_HALF, cy - LOOP_HALF),
+      P(cx + CROSS_HALF, cy + LOOP_HALF),
+      P(cx - CROSS_HALF, cy + LOOP_HALF),
+    ],
     [prop('priority', 'string', 'give-way-right')],
     'polygon',
   ),

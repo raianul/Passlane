@@ -24,7 +24,8 @@ function cameraRotationThroughBend(speed: number) {
   let prevUp = state.camera.upHeading;
   // Until the car is past the bend, on the top straight heading east.
   for (let i = 0; i < 60 * 30 && !(state.car.x > 80 && state.car.y < 45); i++) {
-    state = stepDrive(state, followLane(state.car, lane, speed), 'car-up', ctx, DT).state;
+    const input = { car: followLane(state.car, lane, speed), indicatorTap: null, cameraMode: 'car-up' as const };
+    state = stepDrive(state, input, ctx, DT).state;
     deltas.push(angleDiff(prevUp, state.camera.upHeading));
     prevUp = state.camera.upHeading;
   }

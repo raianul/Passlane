@@ -163,6 +163,22 @@ Line contact: a car touches a marking when a wheel is within paint + tyre
 width of it, a wheel's path crossed it during the step, or the line runs
 between the wheels. One continuous contact is one hit.
 
+Rule settings (thresholds) live in `rules.json` as `params` next to the
+rule's source, read with `ruleParam()`; a missing param fails at load.
+
+Indicators (`src/core/sim/indicator.ts`): a tap switches a side on, a second
+tap switches it off, the other arrow switches over. They self-cancel after
+a real turn (wheels well into the turn, then back to center), not after a
+lane change. Blink at 1.5 Hz.
+
+Lane changes (`src/core/rules/laneChange.ts`): a crossing of a dashed line
+starts at first contact and counts only if the car's center ends on the
+other side; touching and coming back is not a lane change. The indicator is
+judged at the start of the crossing: on towards the line for at least
+`minLeadSeconds` is fine, shorter is late, off or the wrong way is no
+indicator (late if switched on mid-crossing). Staying on a line longer than
+`maxSeconds` is straddling, once per contact.
+
 - **Lane discipline:** crossing a solid line is a serious fault; crossing a
   dashed line without an indicator is a minor fault; straddling lanes too long
   is a minor fault; turning from the wrong lane is a serious fault

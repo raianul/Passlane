@@ -6,6 +6,20 @@
     "lane.solid-line": {
       "enabled": true,
       "source": "StVO Anlage 2, Zeichen 295 (Fahrstreifenbegrenzung): must not be crossed or driven on"
+    },
+    "lane.change-no-indicator": {
+      "enabled": true,
+      "source": "StVO §7 Abs. 5 (lane change) and §5 Abs. 4a (pulling out to overtake): announce in good time and clearly, using the indicators"
+    },
+    "lane.change-indicator-late": {
+      "enabled": true,
+      "source": "StVO §7 Abs. 5 and §5 Abs. 4a: 'rechtzeitig' (in good time). The StVO gives no number of seconds; minLeadSeconds is a game setting. TODO(rules): confirm the value with a driving instructor",
+      "params": { "minLeadSeconds": 2 }
+    },
+    "lane.straddling": {
+      "enabled": true,
+      "source": "TODO(rules): find the StVO source. Listed in CLAUDE.md as a fault (straddling lanes too long); maxSeconds is a game setting",
+      "params": { "maxSeconds": 3 }
     }
   }
 }

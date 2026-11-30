@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
 import { lerp, lerpAngle } from '../../core/math';
 import type { RuleEvent } from '../../core/rules/types';
-import type { CarInput, CarState, Gear } from '../../core/sim/car';
+import type { CarState, Gear } from '../../core/sim/car';
 import { createDriveContext, createDriveState, stepDrive, type DriveContext, type DriveState } from '../../core/sim/drive';
 import { FixedStepper } from '../../core/sim/fixedStep';
+import { isIndicatorLit, type IndicatorSide } from '../../core/sim/indicator';
 import type { CameraMode } from '../../core/view/camera';
 import { parseTiledMap } from '../../core/world/tiled';
 import testLoopMap from '../../maps/test-loop.tmj?raw';
@@ -11,7 +12,7 @@ import { DRIVE_UPDATE, type DriveSnapshot } from '../events';
 import { KeyboardControls } from '../input';
 import { activeRegion, activeScoring } from '../region';
 import { cameraRotationFor, toPx } from '../render/scale';
-import { TEX_BRAKE_LIGHTS, TEX_PLAYER_CAR } from '../render/textures';
+import { TEX_BRAKE_LIGHTS, TEX_INDICATOR_LEFT, TEX_INDICATOR_RIGHT, TEX_PLAYER_CAR } from '../render/textures';
 import { drawWorld } from '../render/worldRenderer';
 
 /** How far ahead of the car the camera looks, m. Puts the car below screen center. */
@@ -32,8 +33,11 @@ export class DriveScene extends Phaser.Scene {
   private cameraMode: CameraMode = 'car-up';
   /** Held until the next sim step consumes it, so a key press is never lost. */
   private pendingGear: Gear | null = null;
+  private pendingIndicator: IndicatorSide | null = null;
   private carSprite!: Phaser.GameObjects.Image;
+  /** Overlays drawn with the car's transform: brake lights, left and right indicators. */
   private brakeSprite!: Phaser.GameObjects.Image;
+  private indicatorSprites!: Record<IndicatorSide, Phaser.GameObjects.Image>;
 
   constructor() {
     super('Drive');
@@ -51,6 +55,10 @@ export class DriveScene extends Phaser.Scene {
     drawWorld(this, world);
     this.carSprite = this.add.image(0, 0, TEX_PLAYER_CAR);
     this.brakeSprite = this.add.image(0, 0, TEX_BRAKE_LIGHTS).setVisible(false);
+    this.indicatorSprites = {
+      left: this.add.image(0, 0, TEX_INDICATOR_LEFT).setVisible(false),
+      right: this.add.image(0, 0, TEX_INDICATOR_RIGHT).setVisible(false),
+    };
 
     this.controls = new KeyboardControls(this);
     this.scene.launch('Hud');
@@ -71,26 +79,35 @@ export class DriveScene extends Phaser.Scene {
     const frame = this.controls.read();
     if (frame.toggleCamera) this.cameraMode = this.cameraMode === 'car-up' ? 'north-up' : 'car-up';
     if (frame.toggleGear) this.pendingGear = this.drive.car.gear === 'D' ? 'R' : 'D';
+    if (frame.indicatorLeft) this.pendingIndicator = 'left';
+    if (frame.indicatorRight) this.pendingIndicator = 'right';
 
     const events: RuleEvent[] = [];
     const alpha = this.stepper.advance(deltaMs / 1000, (dt) => {
-      const input: CarInput = {
+      const car = {
         steer: frame.steer,
         throttle: frame.throttle,
         brake: frame.brake,
         handbrake: frame.handbrake,
         gearRequest: this.pendingGear,
       };
+      const indicatorTap = this.pendingIndicator;
       this.pendingGear = null;
+      this.pendingIndicator = null;
       this.prevCar = this.drive.car;
       this.prevUpHeading = this.drive.camera.upHeading;
-      const result = stepDrive(this.drive, input, this.cameraMode, this.ctx, dt);
+      const result = stepDrive(this.drive, { car, indicatorTap, cameraMode: this.cameraMode }, this.ctx, dt);
       this.drive = result.state;
       events.push(...result.events);
     });
 
     this.render(alpha);
-    const snapshot: DriveSnapshot = { car: this.drive.car, cameraMode: this.cameraMode, events };
+    const snapshot: DriveSnapshot = {
+      car: this.drive.car,
+      cameraMode: this.cameraMode,
+      indicatorLit: this.indicatorLit(),
+      events,
+    };
     this.game.events.emit(DRIVE_UPDATE, snapshot);
   }
 
@@ -103,10 +120,19 @@ export class DriveScene extends Phaser.Scene {
 
     this.carSprite.setPosition(x, y).setRotation(heading);
     this.brakeSprite.setPosition(x, y).setRotation(heading).setVisible(car.braking);
+    const lit = this.indicatorLit();
+    for (const side of ['left', 'right'] as const) {
+      this.indicatorSprites[side].setPosition(x, y).setRotation(heading).setVisible(lit === side);
+    }
 
     const up = lerpAngle(this.prevUpHeading, this.drive.camera.upHeading, alpha);
     const cam = this.cameras.main;
     cam.setRotation(cameraRotationFor(up));
     cam.centerOn(x + Math.cos(up) * toPx(LOOK_AHEAD_M), y + Math.sin(up) * toPx(LOOK_AHEAD_M));
+  }
+
+  private indicatorLit(): IndicatorSide | null {
+    const { indicator, time } = this.drive;
+    return isIndicatorLit(indicator, time, this.ctx.indicatorParams) ? indicator.side : null;
   }
 }
