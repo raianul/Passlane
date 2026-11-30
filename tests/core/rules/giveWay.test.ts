@@ -13,7 +13,7 @@ const N = -Math.PI / 2;
 const E = 0;
 const S = Math.PI / 2;
 const W = Math.PI;
-const lane = (id: string, points: { x: number; y: number }[]): Lane => ({ id, roadId: id, points, width: 3.5, index: 1 });
+const lane = (id: string, points: { x: number; y: number }[]): Lane => ({ id, roadId: id, kind: 'car', points, width: 3.5, index: 1 });
 const sign = (type: Sign['type'], x: number, y: number, facing: number): Sign => ({
   id: `${type}-${x}-${y}`,
   type,

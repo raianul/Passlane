@@ -1,7 +1,7 @@
 import { headingOf, pointInPolygon, polylineLength, type Vec2 } from '../geometry';
 import type { DrivingSide } from '../region';
 import { angleDiff } from '../math';
-import type { Junction, Lane, World } from './world';
+import { isCarLane, type Junction, type Lane, type World } from './world';
 
 /**
  * Road network for routing. Lanes that belong to the same road, run the same
@@ -45,7 +45,8 @@ function junctionNear(junctions: readonly Junction[], p: Vec2, dirX: number, dir
 
 export function buildRoadGraph(world: World): RoadGraph {
   const byKey = new Map<string, LaneGroup>();
-  for (const lane of world.lanes) {
+  // Cars are routed on car lanes only; bike lanes beside them are not lanes to choose.
+  for (const lane of world.lanes.filter(isCarLane)) {
     const pts = lane.points;
     const first = pts[0] as Vec2;
     const second = pts[1] as Vec2;

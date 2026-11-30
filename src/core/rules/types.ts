@@ -53,5 +53,6 @@ export const RULE_IDS = {
   turnPedestrianFailed: 'turn.pedestrian-failed',
   kerb: 'road.kerb',
   offRoad: 'road.off-road',
+  bikeLane: 'lane.bike-lane',
   noOvertaking: 'sign.no-overtaking',
 } as const;

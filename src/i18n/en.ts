@@ -127,6 +127,8 @@ export const en = {
   'fault.road.off-road': 'Drove off the road',
   'why.road.kerb': 'Keep all four wheels on the road, also when turning: the kerb and pavement are not for driving (StVO §2 Abs. 1).',
   'why.road.off-road': 'Vehicles must use the roadway. The pavement and the verge are not part of it (StVO §2 Abs. 1).',
+  'fault.lane.bike-lane': 'Drove in the bike lane',
+  'why.lane.bike-lane': 'Bike lanes are for cyclists. A lane with a solid line must not be used; one with a dashed line only when needed, and never endangering cyclists (StVO, Zeichen 237 and 340).',
 } as const;
 
 export type StringKey = keyof typeof en;

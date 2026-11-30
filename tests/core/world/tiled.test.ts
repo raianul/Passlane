@@ -14,9 +14,10 @@ describe('parseTiledMap', () => {
       }),
     );
     expect(world.width).toBe(100);
-    expect(world.lanes[0]).toEqual({ id: 'L1', roadId: 'R', width: 3, index: 1, points: [{ x: 10, y: 50 }, { x: 90, y: 50 }] });
+    expect(world.lanes[0]).toEqual({ id: 'L1', roadId: 'R', kind: 'car', width: 3, index: 1, points: [{ x: 10, y: 50 }, { x: 90, y: 50 }] });
     expect(world.markings[0]?.type).toBe('dashed');
     expect(world.markings[0]?.width).toBeCloseTo(0.12);
+    expect(world.markings[0]?.bikeEdge).toBe(false);
     expect(world.junctions[0]?.priority).toBe('signals');
     expect(world.junctions[0]?.signalPlan).toEqual({ greenSeconds: 10, amberSeconds: 3, redAmberSeconds: 1, allRedSeconds: 2 });
     expect(world.spawn.position).toEqual({ x: 20, y: 50 });
@@ -119,7 +120,7 @@ describe('parseTiledMap', () => {
       /needs a "stopLine"/,
     );
     expect(() => parseTiledMap(tiledMap({ signs: [{ name: 'X', type: 'yield', x: 1, y: 1, facingDeg: 0 }] }))).toThrow(
-      /stop, give-way, priority-junction, priority-road, priority-road-end, route-number/,
+      /stop, give-way, priority-junction, priority-road, priority-road-end, route-number, bike-path/,
     );
   });
 

@@ -37,7 +37,21 @@ export interface RoadOptions {
   center?: 'dashed' | 'solid' | 'double-solid';
   /** Lane dividers turn solid this far before a junction (no lane changes there), m. Default 15. */
   noChangeZone?: number;
+  /**
+   * A bike lane on the kerb side of each direction: a Radfahrstreifen
+   * (`cycle-lane`, solid line, Zeichen 237 at its start) or a Schutzstreifen
+   * (`protective-strip`, dashed line).
+   */
+  bike?: BikeLaneKind;
 }
+
+export type BikeLaneKind = 'cycle-lane' | 'protective-strip';
+
+/**
+ * Bike lane widths, m. TODO(rules): typical German widths (ERA 2010:
+ * Radfahrstreifen about 1.85 m, Schutzstreifen about 1.5 m); game geometry, not a rule.
+ */
+const BIKE_WIDTH: Record<BikeLaneKind, number> = { 'cycle-lane': 1.85, 'protective-strip': 1.5 };
 
 export type JunctionControl =
   | { type: 'signals'; greenSeconds: number; groups: Readonly<Record<string, string>> }
@@ -223,12 +237,13 @@ interface Road {
   cutEnd: number;
   /** Zebra gaps in the centre markings, as distances along `center`. */
   gaps: [number, number][];
+  bike: BikeLaneKind | null;
 }
 
 interface TiledProp {
   name: string;
   type: string;
-  value: string | number;
+  value: string | number | boolean;
 }
 
 export class MapBuilder {
@@ -277,6 +292,7 @@ export class MapBuilder {
       cutStart: 0,
       cutEnd: 0,
       gaps: [],
+      bike: o.bike ?? null,
     });
     return this;
   }
@@ -393,10 +409,28 @@ export class MapBuilder {
   /** Offsets (right of fwd) of the road edges: [left, right]. */
   private edges(r: Road): [number, number] {
     const w = this.opts.laneWidth;
-    if (this.oneWay(r)) return [(-r.fwd * w) / 2, (r.fwd * w) / 2];
-    const fwdEdge = this.side * r.fwd * w;
-    const revEdge = -this.side * r.rev * w;
+    const bw = r.bike ? BIKE_WIDTH[r.bike] : 0;
+    if (this.oneWay(r)) {
+      // The bike lane is on the driving-side kerb.
+      return [(-r.fwd * w) / 2 - (this.side < 0 ? bw : 0), (r.fwd * w) / 2 + (this.side > 0 ? bw : 0)];
+    }
+    const fwdEdge = this.side * (r.fwd * w + bw);
+    const revEdge = -this.side * (r.rev * w + bw);
     return [Math.min(fwdEdge, revEdge), Math.max(fwdEdge, revEdge)];
+  }
+
+  /** Offset (right of fwd) of the line between the car lanes and the bike lane for `dir`. */
+  private carEdge(r: Road, dir: Dir): number {
+    const w = this.opts.laneWidth;
+    if (this.oneWay(r)) return (this.side * r.fwd * w) / 2;
+    return (dir === 'fwd' ? 1 : -1) * this.side * (dir === 'fwd' ? r.fwd : r.rev) * w;
+  }
+
+  /** Points of the bike lane for `dir`, in travel order. */
+  private bikeLanePoints(r: Road, dir: Dir): V[] {
+    const edge = this.carEdge(r, dir);
+    const pts = offset(this.trimmed(r), edge + (Math.sign(edge) * BIKE_WIDTH[r.bike as BikeLaneKind]) / 2);
+    return dir === 'fwd' ? pts : pts.reverse();
   }
 
   /** Offset of the driving-side kerb for traffic going `dir`. */
@@ -487,7 +521,7 @@ export class MapBuilder {
     const ppm = this.opts.pixelsPerMeter;
     const px = (m: number) => Math.round(m * ppm * 100) / 100;
     let nextId = 1;
-    const prop = (name: string, type: string, value: string | number): TiledProp => ({ name, type, value });
+    const prop = (name: string, type: string, value: string | number | boolean): TiledProp => ({ name, type, value });
     const poly = (name: string, type: string, pts: readonly V[], properties: TiledProp[], kind: 'polyline' | 'polygon' = 'polyline') => {
       const o = at0(pts, 0);
       return {
@@ -525,6 +559,7 @@ export class MapBuilder {
 
     const lanes: object[] = [];
     const markings: object[] = [];
+    const bikeSigns: { r: Road; dir: Dir; at: number }[] = [];
     for (const r of this.roads.values()) {
       const w = this.opts.laneWidth;
       for (const dir of ['fwd', 'rev'] as const) {
@@ -538,6 +573,16 @@ export class MapBuilder {
             ]),
           );
         }
+        if (r.bike && n > 0) {
+          lanes.push(
+            poly(`${r.id}-${dir}-bike`, '', this.bikeLanePoints(r, dir), [
+              prop('roadId', 'string', r.id),
+              prop('kind', 'string', r.bike),
+              prop('width', 'float', BIKE_WIDTH[r.bike]),
+              prop('index', 'int', n + 1),
+            ]),
+          );
+        }
       }
       const len = length(r.center);
       const d0 = r.cutStart;
@@ -547,6 +592,20 @@ export class MapBuilder {
         let pieces: [number, number][] = [[d0, d1]];
         for (const [g0, g1] of r.gaps) pieces = pieces.flatMap(([a, b]) => (g1 <= a || g0 >= b ? [[a, b]] : [[a, g0], [g1, b]].filter(([x, y]) => (y as number) - (x as number) > 0.5)) as [number, number][]);
         pieces.forEach(([a, b], k) => markings.push(poly(`${r.id}-center-${k + 1}`, r.centerType, slice(r.center, a, b), [])));
+      }
+      // Bike lane edges: a solid broad line for a Radfahrstreifen, a dashed one for a Schutzstreifen.
+      if (r.bike) {
+        for (const dir of ['fwd', 'rev'] as const) {
+          if ((dir === 'fwd' ? r.fwd : r.rev) === 0) continue;
+          const solid = r.bike === 'cycle-lane';
+          markings.push(
+            poly(`${r.id}-${dir}-bike-edge`, solid ? 'solid' : 'dashed', offset(slice(r.center, d0, d1), this.carEdge(r, dir)), [
+              prop('width', 'float', solid ? 0.25 : 0.12),
+              prop('bikeEdge', 'bool', true),
+            ]),
+          );
+          if (solid) bikeSigns.push({ r, dir, at: dir === 'fwd' ? d0 + 5 : d1 - 5 });
+        }
       }
       // Lane dividers: dashed, solid on the approach to a junction.
       for (const dir of ['fwd', 'rev'] as const) {
@@ -612,6 +671,12 @@ export class MapBuilder {
           signs.push(point(`${type}-${r.id}-${node}`, type, pPost.p, [prop('facingDeg', 'float', pPost.facingDeg)]));
         }
       }
+    }
+
+    // Zeichen 237 at the start of each Radfahrstreifen, facing its traffic.
+    for (const { r, dir, at } of bikeSigns) {
+      const post = this.post(r, dir, at);
+      signs.push(point(`bike-path-${r.id}-${dir}`, 'bike-path', post.p, [prop('facingDeg', 'float', post.facingDeg)]));
     }
 
     // Free-standing signs.

@@ -24,6 +24,9 @@ import { MapBuilder, bend } from '../roads/builder.ts';
  *                               |
  *                               L 1100 (south, 100, 70, no overtaking)
  *
+ * Bike lanes: a Radfahrstreifen along the Hauptstraße, Schutzstreifen on the
+ * north ring between NW2 and KN.
+ *
  * Priority: the Ringstraße and the Hauptstraße / B 27 are priority roads
  * (Zeichen 306); where the ring meets the Hauptstraße (RW, RE) the ring gives
  * way, and its priority ends there (Zeichen 307). The Westviertel is the only
@@ -74,8 +77,9 @@ export function lindenau(): MapBuilder {
     .road('ring-w1', { from: 'WV2', to: 'WV1' })
     .road('ring-nw', { from: 'WV1', to: 'NW1', via: [[200, 260], ...bend([200, 260], [200, 200], [260, 200])] })
     .road('ring-n1', { from: 'NW1', to: 'NW2' })
-    .road('ring-n2', { from: 'NW2', to: 'BN' })
-    .road('ring-n3', { from: 'BN', to: 'KN' })
+    // Schutzstreifen (dashed bike lanes) on the north ring between the Westviertel and the Altstadt.
+    .road('ring-n2', { from: 'NW2', to: 'BN', bike: 'protective-strip' })
+    .road('ring-n3', { from: 'BN', to: 'KN', bike: 'protective-strip' })
     .road('ring-n4', { from: 'KN', to: 'SN' })
     .road('ring-ne', { from: 'SN', to: 'RE', via: [[1040, 200], ...bend([1040, 200], [1100, 200], [1100, 260])] })
     .road('ring-se', { from: 'RE', to: 'AS', via: [[1100, 790], ...bend([1100, 790], [1100, 850], [1040, 850])] })
@@ -83,7 +87,8 @@ export function lindenau(): MapBuilder {
     .road('ring-sw', { from: 'BS', to: 'RW', via: [[260, 850], ...bend([260, 850], [200, 850], [200, 790])] });
 
   // --- Hauptstraße (two lanes each way) and the B 27 ---
-  const avenue = { lanes: { fwd: 2, rev: 2 }, center: 'solid' } as const;
+  // A Radfahrstreifen (bike lane with a solid line) on both sides.
+  const avenue = { lanes: { fwd: 2, rev: 2 }, center: 'solid', bike: 'cycle-lane' } as const;
   b.road('haupt-w', { from: 'RW', to: 'X', ...avenue })
     .road('haupt-m', { from: 'X', to: 'H3', ...avenue })
     .road('haupt-e', { from: 'H3', to: 'RE', ...avenue })

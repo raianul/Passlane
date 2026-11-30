@@ -136,6 +136,15 @@ export function drawSigns(scene: Phaser.Scene, signs: readonly Sign[]): void {
         g.strokeRect(-s * 1.1, -s * 0.6, s * 2.2, s * 1.2);
         label(sign.text ?? '', 0, 0, s * 0.7, '#111111');
         break;
+      case 'bike-path': {
+        // Zeichen 237: blue disc with a white bicycle.
+        g.fillStyle(0xffffff);
+        g.fillCircle(0, 0, s);
+        g.fillStyle(0x1d5fbf);
+        g.fillCircle(0, 0, s * 0.9);
+        drawBicycle(g, 0, 0, s * 0.75, 0xffffff);
+        break;
+      }
       case 'priority-road': {
         // Zeichen 306: yellow diamond with a white border.
         g.fillStyle(0xffffff);
@@ -232,6 +241,19 @@ function drawLimitDisc(g: Phaser.GameObjects.Graphics, cx: number, cy: number, r
   g.fillCircle(cx, cy, r);
   g.lineStyle(active ? r * 0.2 : r * 0.06, active ? 0xc8102e : 0x777777);
   g.strokeCircle(cx, cy, active ? r * 0.88 : r * 0.96);
+}
+
+/** A simple bicycle pictogram centred on (cx, cy), `size` wide, upright in the drawing's frame. */
+export function drawBicycle(g: Phaser.GameObjects.Graphics, cx: number, cy: number, size: number, color: number): void {
+  const r = size * 0.24;
+  const lw = Math.max(1, size * 0.08);
+  g.lineStyle(lw, color);
+  g.strokeCircle(cx - size * 0.3, cy + size * 0.15, r);
+  g.strokeCircle(cx + size * 0.3, cy + size * 0.15, r);
+  g.lineBetween(cx - size * 0.3, cy + size * 0.15, cx, cy - size * 0.05);
+  g.lineBetween(cx, cy - size * 0.05, cx + size * 0.3, cy + size * 0.15);
+  g.lineBetween(cx - size * 0.05, cy - size * 0.2, cx, cy - size * 0.05);
+  g.lineBetween(cx + size * 0.18, cy - size * 0.22, cx + size * 0.3, cy + size * 0.15);
 }
 
 /** The diagonal stripes of an end-of-restriction sign. */

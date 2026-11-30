@@ -153,7 +153,12 @@ Conventions (parser: `src/core/world/tiled.ts`):
 
 - Map property `pixelsPerMeter` (float) sets the scale of Tiled pixels.
 - Lane polylines are in **travel order**; the object name is the lane ID;
-  properties `roadId` (string) and `width` (float, m).
+  properties `roadId` (string) and `width` (float, m); optional `kind`:
+  `car` (default), `cycle-lane` (Radfahrstreifen) or `protective-strip`
+  (Schutzstreifen). Bike lanes are roadway but not car lanes: routing, lane
+  matching and turn rules use car lanes only.
+- A marking with `bikeEdge: true` is the edge of a bike lane; crossing it is
+  not a lane change (the bike-lane rule judges driving in it).
 - A marking's Tiled object type is its marking type; optional `width` (m).
 - Junction polygons have a `priority` property. A `signals` junction also
   has `greenSeconds` and optional `amberSeconds`, `redAmberSeconds`,
@@ -200,7 +205,8 @@ Conventions (parser: `src/core/world/tiled.ts`):
   builder for curves in `via` (short pieces, no kinks). One-way roads get
   their one-way and no-entry signs where they meet junctions;
   `noOvertaking()` adds a ban stretch with its signs;
-  `pedestrianCrossing()` adds a junction crossing. Junctions include room
+  `pedestrianCrossing()` adds a junction crossing; a road's `bike` option
+  adds a bike lane on the kerb side of each direction. Junctions include room
   for rounded kerb corners, so turning cars stay inside them.
 - A road is one-way when all its lanes run the same way (wrong-way rule).
   A give-way or stop sign applies to the lane whose end it stands next to,

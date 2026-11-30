@@ -129,4 +129,6 @@ export const de: Record<StringKey, string> = {
   'fault.road.off-road': 'Von der Fahrbahn abgekommen',
   'why.road.kerb': 'Alle vier Räder bleiben auf der Fahrbahn, auch beim Abbiegen: Bordstein und Gehweg sind nicht zum Fahren da (StVO §2 Abs. 1).',
   'why.road.off-road': 'Fahrzeuge müssen die Fahrbahn benutzen. Gehweg und Seitenstreifen gehören nicht dazu (StVO §2 Abs. 1).',
+  'fault.lane.bike-lane': 'Auf dem Radfahrstreifen gefahren',
+  'why.lane.bike-lane': 'Radfahrstreifen sind für den Radverkehr. Mit durchgezogener Linie gar nicht benutzen, Schutzstreifen (gestrichelt) nur bei Bedarf und ohne Radfahrende zu gefährden (StVO, Zeichen 237 und 340).',
 };

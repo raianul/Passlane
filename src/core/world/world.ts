@@ -6,9 +6,21 @@ import type { Vec2 } from '../geometry';
  * All units are meters and radians.
  */
 
+/**
+ * What a lane is for. Bike lanes are part of the roadway but not for cars:
+ * `cycle-lane` is a Radfahrstreifen (Zeichen 237, solid line, cars must not
+ * use it), `protective-strip` a Schutzstreifen (Zeichen 340 dashed line,
+ * cars may cross it only when needed).
+ */
+export type LaneKind = 'car' | 'cycle-lane' | 'protective-strip';
+export const LANE_KINDS: readonly LaneKind[] = ['car', 'cycle-lane', 'protective-strip'];
+
+export const isCarLane = (lane: Lane): boolean => lane.kind === 'car';
+
 export interface Lane {
   id: string;
   roadId: string;
+  kind: LaneKind;
   /** Lane centerline in TRAVEL ORDER: traffic on this lane drives from the first to the last point. */
   points: Vec2[];
   /** Lane width, m. */
@@ -26,6 +38,8 @@ export interface Marking {
   points: Vec2[];
   /** Painted width of one line, m. */
   width: number;
+  /** The edge of a bike lane: crossing it is not a lane change (the bike-lane rule judges it). */
+  bikeEdge: boolean;
 }
 
 export type JunctionPriority = 'signals' | 'priority-road' | 'give-way-right';
@@ -75,6 +89,8 @@ export type SignType =
   | 'priority-road-end'
   /** Zeichen 401: number of a federal road (Bundesstraße), in `text`. */
   | 'route-number'
+  /** Zeichen 237: cycle path / Radfahrstreifen. */
+  | 'bike-path'
   /** Zeichen 274 / 278: start and end of a speed limit. */
   | 'speed-limit'
   | 'speed-limit-end'
@@ -101,6 +117,7 @@ export const SIGN_TYPES: readonly SignType[] = [
   'priority-road',
   'priority-road-end',
   'route-number',
+  'bike-path',
   'speed-limit',
   'speed-limit-end',
   'speed-zone',

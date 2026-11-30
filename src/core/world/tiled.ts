@@ -9,6 +9,8 @@ import {
   ZONE_TYPES,
   MARKING_TYPES,
   type Crossing,
+  LANE_KINDS,
+  type LaneKind,
   type CrossingType,
   type Junction,
   type JunctionPriority,
@@ -190,9 +192,12 @@ export function parseTiledMap(raw: unknown): World {
     if (typeof rawIndex !== 'number' || !Number.isInteger(rawIndex) || rawIndex < 1) {
       fail(`${where}: index must be a whole number from 1`);
     }
+    const kind = prop(obj.properties, 'kind') ?? 'car';
+    if (!LANE_KINDS.includes(kind as LaneKind)) fail(`${where}: kind must be one of ${LANE_KINDS.join(', ')}`);
     return {
       id: obj.name,
       roadId: stringProp(obj.properties, 'roadId', where),
+      kind: kind as LaneKind,
       points: polylineOf('lanes', obj, ppm),
       width,
       index: rawIndex,
@@ -212,6 +217,7 @@ export function parseTiledMap(raw: unknown): World {
       type: markingType,
       points: polylineOf('markings', obj, ppm),
       width: typeof width === 'number' ? width : DEFAULT_MARKING_WIDTH[markingType],
+      bikeEdge: prop(obj.properties, 'bikeEdge') === true,
     };
   });
 

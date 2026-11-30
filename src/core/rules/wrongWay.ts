@@ -1,6 +1,6 @@
 import { projectOnPolyline, smoothHeadingAt, type Vec2 } from '../geometry';
 import { angleDiff } from '../math';
-import type { Lane } from '../world/world';
+import { isCarLane, type Lane } from '../world/world';
 import { RULE_IDS, type RuleHit } from './types';
 
 /**
@@ -33,7 +33,7 @@ const startHeading = (lane: Lane): number => {
 /** Lanes of one-way roads: roads whose lanes all start in the same direction. */
 export function oneWayLanes(lanes: readonly Lane[]): Lane[] {
   const byRoad = new Map<string, Lane[]>();
-  for (const lane of lanes) byRoad.set(lane.roadId, [...(byRoad.get(lane.roadId) ?? []), lane]);
+  for (const lane of lanes.filter(isCarLane)) byRoad.set(lane.roadId, [...(byRoad.get(lane.roadId) ?? []), lane]);
   return [...byRoad.values()]
     .filter((road) => road.every((l) => Math.abs(angleDiff(startHeading(road[0] as Lane), startHeading(l))) < Math.PI / 2))
     .flat();

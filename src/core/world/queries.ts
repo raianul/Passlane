@@ -1,6 +1,6 @@
 import { angleDiff } from '../math';
 import { pointInPolygon, projectOnPolyline, smoothHeadingAt, type Vec2 } from '../geometry';
-import type { Junction, Lane, World } from './world';
+import { isCarLane, type Junction, type Lane, type World } from './world';
 
 /** Extra margin beyond the lane edge that still counts as "on the lane", m. */
 const LANE_MARGIN = 0.5;
@@ -34,6 +34,7 @@ export function laneAt(world: World, p: Vec2, carHeading: number): LaneMatch | n
   let best: LaneMatch | null = null;
   let bestDiff = Infinity;
   for (const lane of world.lanes) {
+    if (!isCarLane(lane)) continue;
     const proj = projectOnPolyline(p, lane.points);
     if (!proj || proj.distance > lane.width / 2 + LANE_MARGIN || beyondEnds(p, lane.points)) continue;
     const heading = smoothHeadingAt(lane.points, proj, HEADING_WINDOW);

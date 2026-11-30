@@ -154,6 +154,11 @@
       "severity": "critical",
       "points": 0,
       "messageKey": "fault.road.off-road"
+    },
+    "lane.bike-lane": {
+      "severity": "minor",
+      "points": -10,
+      "messageKey": "fault.lane.bike-lane"
     }
   }
 }

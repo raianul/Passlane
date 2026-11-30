@@ -10,7 +10,7 @@ import { INDICATOR_OFF, type IndicatorState } from '../../../src/core/sim/indica
 import type { Marking } from '../../../src/core/world/world';
 
 // A dashed line running north along x = 0. The car drives north (heading -PI/2).
-const line: Marking = { id: 'D', type: 'dashed', width: 0.12, points: [{ x: 0, y: 100 }, { x: 0, y: 0 }] };
+const line: Marking = { id: 'D', type: 'dashed', width: 0.12, points: [{ x: 0, y: 100 }, { x: 0, y: 0 }], bikeEdge: false };
 const byId = new Map([[line.id, line]]);
 const NORTH = -Math.PI / 2;
 const params = { minLeadSeconds: 2, maxStraddleSeconds: 3 };

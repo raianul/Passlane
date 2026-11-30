@@ -191,6 +191,13 @@
     "road.off-road": {
       "enabled": true,
       "source": "StVO §2 Abs. 1 Satz 1: vehicles must use the roadway (Fahrbahn). Fault when the car itself is off it (on the pavement or the verge). TODO(rules): severity (scoring.json: critical, ends the run) is a game choice; confirm with a driving instructor"
+    },
+    "lane.bike-lane": {
+      "enabled": true,
+      "source": "StVO Anlage 2, Zeichen 237 (Radweg / Radfahrstreifen: other traffic must not use it) and Anlage 3, Zeichen 340 (Schutzstreifen: may be driven over only when needed, without endangering cyclists). TODO(rules): maxSeconds (how long counts as more than needed) is a game setting, confirm with a driving instructor",
+      "params": {
+        "maxSeconds": 2
+      }
     }
   }
 }

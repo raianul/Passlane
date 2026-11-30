@@ -4,7 +4,7 @@ import type { Lane } from '../../../src/core/world/world';
 
 const EAST = 0;
 const WEST = Math.PI;
-const lane = (id: string, roadId: string, points: { x: number; y: number }[]): Lane => ({ id, roadId, points, width: 3.5, index: 1 });
+const lane = (id: string, roadId: string, points: { x: number; y: number }[]): Lane => ({ id, roadId, kind: 'car', points, width: 3.5, index: 1 });
 
 // One-way road "ow" eastbound at y = 0 (x 0..100); two-way road "tw" at y = 50.
 const lanes = [

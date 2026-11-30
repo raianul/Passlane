@@ -4,8 +4,8 @@ import { detectMarkingContacts } from '../../../src/core/rules/markingContact';
 import { INITIAL_SOLID_LINE_STATE, checkSolidLines, type SolidLineState } from '../../../src/core/rules/solidLine';
 import type { Marking } from '../../../src/core/world/world';
 
-const solid: Marking = { id: 'S', type: 'solid', width: 0.12, points: [{ x: 0, y: 0 }, { x: 0, y: 100 }] };
-const dashed: Marking = { id: 'D', type: 'dashed', width: 0.12, points: [{ x: 10, y: 0 }, { x: 10, y: 100 }] };
+const solid: Marking = { id: 'S', type: 'solid', width: 0.12, points: [{ x: 0, y: 0 }, { x: 0, y: 100 }], bikeEdge: false };
+const dashed: Marking = { id: 'D', type: 'dashed', width: 0.12, points: [{ x: 10, y: 0 }, { x: 10, y: 100 }], bikeEdge: false };
 const markings = [solid, dashed];
 const byId = new Map(markings.map((m) => [m.id, m]));
 

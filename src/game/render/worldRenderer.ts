@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
-import { dashPolyline, offsetPolyline, type Vec2 } from '../../core/geometry';
+import { dashPolyline, offsetPolyline, pointAtDistance, polylineLength, type Vec2 } from '../../core/geometry';
+import { drawBicycle } from './junctionControl';
 import { crossingFrame } from '../../core/world/crossing';
 import type { Crossing, Marking, World } from '../../core/world/world';
 import { toPx } from './scale';
@@ -22,6 +23,12 @@ const GAP_M = 6;
 // TODO(rules): check the standard stripe and gap widths for Zeichen 293.
 const ZEBRA_STRIPE_M = 0.5;
 const ZEBRA_GAP_M = 0.5;
+// Short dashes for the edge of a Schutzstreifen (Zeichen 340). Visual only.
+// TODO(rules): check the standard dash and gap for Schutzstreifen.
+const BIKE_DASH_M = 1;
+const BIKE_GAP_M = 1;
+/** Spacing of bicycle pictograms on bike lanes, m. Visual only. */
+const BIKE_PICTOGRAM_EVERY_M = 50;
 
 const toPxPoints = (pts: readonly Vec2[]): Phaser.Math.Vector2[] =>
   pts.map((p) => ({ x: toPx(p.x), y: toPx(p.y) }) as Phaser.Math.Vector2);
@@ -47,6 +54,17 @@ export function drawWorld(scene: Phaser.Scene, world: World): Phaser.GameObjects
   for (const j of world.junctions) g.fillPoints(toPxPoints(j.polygon), true);
 
   for (const m of world.markings) drawMarking(g, m);
+  // Bicycle pictograms along bike lanes, upright for their traffic.
+  for (const lane of world.lanes) {
+    if (lane.kind === 'car') continue;
+    const total = polylineLength(lane.points);
+    for (let d = 15; d < total - 5; d += BIKE_PICTOGRAM_EVERY_M) {
+      const p = pointAtDistance(lane.points, d);
+      const q = pointAtDistance(lane.points, d + 1);
+      const sub = scene.add.graphics({ x: toPx(p.x), y: toPx(p.y) }).setRotation(Math.atan2(q.y - p.y, q.x - p.x) + Math.PI / 2);
+      drawBicycle(sub, 0, 0, toPx(lane.width * 0.6), COLORS.marking);
+    }
+  }
   g.fillStyle(COLORS.marking);
   for (const c of world.crossings) if (c.type === 'zebra') drawZebra(g, c);
   return g;
@@ -79,7 +97,10 @@ function drawMarking(g: Phaser.GameObjects.Graphics, m: Marking): void {
       g.strokePoints(toPxPoints(m.points));
       break;
     case 'dashed':
-      for (const dash of dashPolyline(m.points, DASH_M, GAP_M)) g.strokePoints(toPxPoints(dash));
+      // A Schutzstreifen edge has short dashes; a lane line long ones.
+      for (const dash of m.bikeEdge ? dashPolyline(m.points, BIKE_DASH_M, BIKE_GAP_M) : dashPolyline(m.points, DASH_M, GAP_M)) {
+        g.strokePoints(toPxPoints(dash));
+      }
       break;
     case 'double-solid':
       g.strokePoints(toPxPoints(offsetPolyline(m.points, -m.width)));

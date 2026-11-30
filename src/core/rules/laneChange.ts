@@ -92,7 +92,8 @@ export function checkLaneChanges(
 
   for (const [id, point] of contacts) {
     const marking = markingsById.get(id);
-    if (!marking || marking.type !== 'dashed') continue;
+    // The dashed edge of a Schutzstreifen is not between two car lanes: the bike-lane rule judges it.
+    if (!marking || marking.type !== 'dashed' || marking.bikeEdge) continue;
     const existing = state.active.get(id);
     if (!existing) {
       const direction = lineDirection(marking, car);
