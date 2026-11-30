@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 12,
- "nextobjectid": 42,
+ "nextobjectid": 46,
  "properties": [
   {
    "name": "pixelsPerMeter",
@@ -973,7 +973,7 @@
      ]
     },
     {
-     "id": 32,
+     "id": 34,
      "name": "J2",
      "type": "",
      "x": 986,
@@ -1029,7 +1029,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 40,
+     "id": 44,
      "name": "start",
      "type": "",
      "point": true,
@@ -1048,7 +1048,7 @@
      ]
     },
     {
-     "id": 41,
+     "id": 45,
      "name": "finish",
      "type": "",
      "point": true,
@@ -1106,6 +1106,44 @@
    "objects": [
     {
      "id": 30,
+     "name": "priority-junction-avenue-w-J1",
+     "type": "priority-junction",
+     "point": true,
+     "x": 892,
+     "y": 1352,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 270
+      }
+     ]
+    },
+    {
+     "id": 31,
+     "name": "priority-junction-avenue-e-J1",
+     "type": "priority-junction",
+     "point": true,
+     "x": 1108,
+     "y": 1288,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 90
+      }
+     ]
+    },
+    {
+     "id": 32,
      "name": "give-way-mill-J1",
      "type": "give-way",
      "point": true,
@@ -1124,7 +1162,7 @@
      ]
     },
     {
-     "id": 31,
+     "id": 33,
      "name": "give-way-mill-s-J1",
      "type": "give-way",
      "point": true,
@@ -1143,7 +1181,45 @@
      ]
     },
     {
-     "id": 33,
+     "id": 35,
+     "name": "priority-junction-mill-J2",
+     "type": "priority-junction",
+     "point": true,
+     "x": 1018,
+     "y": 708,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 180
+      }
+     ]
+    },
+    {
+     "id": 36,
+     "name": "priority-junction-mill-n-J2",
+     "type": "priority-junction",
+     "point": true,
+     "x": 982,
+     "y": 492,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "id": 37,
      "name": "give-way-brook-J2",
      "type": "give-way",
      "point": true,
@@ -1162,7 +1238,7 @@
      ]
     },
     {
-     "id": 35,
+     "id": 39,
      "name": "town-avenue-w-fwd-20",
      "type": "town",
      "point": true,
@@ -1186,7 +1262,7 @@
      ]
     },
     {
-     "id": 36,
+     "id": 40,
      "name": "town-avenue-w-rev-20",
      "type": "town-end",
      "point": true,
@@ -1222,7 +1298,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 34,
+     "id": 38,
      "name": "town",
      "type": "built-up",
      "x": 120,
@@ -1263,7 +1339,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 37,
+     "id": 41,
      "name": "lead",
      "type": "",
      "point": true,
@@ -1287,7 +1363,7 @@
      ]
     },
     {
-     "id": 38,
+     "id": 42,
      "name": "oncoming-1",
      "type": "",
      "point": true,
@@ -1316,7 +1392,7 @@
      ]
     },
     {
-     "id": 39,
+     "id": 43,
      "name": "oncoming-2",
      "type": "",
      "point": true,

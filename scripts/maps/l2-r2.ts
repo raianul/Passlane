@@ -32,13 +32,11 @@ export default function build(): Record<string, unknown> {
       .road('high-w', { from: 'HW', to: 'K1' })
       .road('high-m', { from: 'K1', to: 'K2' })
       .road('high-e', { from: 'K2', to: 'HE' })
-      .junction('A', { type: 'give-way', roads: ['mill'] })
-      .junction('B', { type: 'give-way', roads: ['birch'] })
-      .junction('K1', { type: 'give-way', roads: ['mill'] })
-      .junction('K2', { type: 'give-way', roads: ['birch'] })
-      .sign('station-w', 'fwd', 30, 'priority-road')
-      .sign('high-w', 'fwd', 30, 'priority-road')
-      .sign('high-e', 'rev', 100, 'priority-road')
+      // The station road and the high street are priority roads (Zeichen 306).
+      .junction('A', { type: 'give-way', roads: ['mill'], prioritySign: 'priority-road' })
+      .junction('B', { type: 'give-way', roads: ['birch'], prioritySign: 'priority-road' })
+      .junction('K1', { type: 'give-way', roads: ['mill'], prioritySign: 'priority-road' })
+      .junction('K2', { type: 'give-way', roads: ['birch'], prioritySign: 'priority-road' })
       .area('town', 'built-up', [[-10, -10], [470, -10], [470, 470], [-10, 470]], { townName: 'Lindenau' })
       // Traffic on the high street in both directions, passing K2 around the time the player gets there.
       .vehicle('east-1', { path: [['high-w', 'fwd', 1], ['high-m', 'fwd', 1], ['high-e', 'fwd', 1]], at: 10, speed: 45, startSeconds: 22 })

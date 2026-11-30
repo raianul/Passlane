@@ -67,6 +67,9 @@ export interface Signal {
 export type SignType =
   | 'stop'
   | 'give-way'
+  /** Zeichen 301: priority at the next junction only. */
+  | 'priority-junction'
+  /** Zeichen 306: priority road (until Zeichen 307). */
   | 'priority-road'
   /** Zeichen 274 / 278: start and end of a speed limit. */
   | 'speed-limit'
@@ -90,6 +93,7 @@ export type SignType =
 export const SIGN_TYPES: readonly SignType[] = [
   'stop',
   'give-way',
+  'priority-junction',
   'priority-road',
   'speed-limit',
   'speed-limit-end',

@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 12,
- "nextobjectid": 49,
+ "nextobjectid": 55,
  "properties": [
   {
    "name": "pixelsPerMeter",
@@ -978,7 +978,7 @@
      ]
     },
     {
-     "id": 30,
+     "id": 32,
      "name": "J4",
      "type": "",
      "x": 1292,
@@ -1022,7 +1022,7 @@
      ]
     },
     {
-     "id": 32,
+     "id": 36,
      "name": "J2",
      "type": "",
      "x": 612,
@@ -1066,7 +1066,7 @@
      ]
     },
     {
-     "id": 34,
+     "id": 40,
      "name": "J3",
      "type": "",
      "x": 1292,
@@ -1122,7 +1122,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 47,
+     "id": 53,
      "name": "start",
      "type": "",
      "point": true,
@@ -1141,7 +1141,7 @@
      ]
     },
     {
-     "id": 48,
+     "id": 54,
      "name": "finish",
      "type": "",
      "point": true,
@@ -1165,7 +1165,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 39,
+     "id": 45,
      "name": "x-school",
      "type": "junction",
      "x": 626,
@@ -1198,7 +1198,7 @@
      ]
     },
     {
-     "id": 41,
+     "id": 47,
      "name": "x-church",
      "type": "junction",
      "x": 1334,
@@ -1243,7 +1243,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 40,
+     "id": 46,
      "name": "ped-school",
      "type": "",
      "point": true,
@@ -1267,7 +1267,7 @@
      ]
     },
     {
-     "id": 42,
+     "id": 48,
      "name": "ped-church",
      "type": "",
      "point": true,
@@ -1315,6 +1315,44 @@
    "objects": [
     {
      "id": 29,
+     "name": "priority-road-main-w-J1",
+     "type": "priority-road",
+     "point": true,
+     "x": 532,
+     "y": 1298,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 270
+      }
+     ]
+    },
+    {
+     "id": 30,
+     "name": "priority-road-main-m-J1",
+     "type": "priority-road",
+     "point": true,
+     "x": 748,
+     "y": 1262,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 90
+      }
+     ]
+    },
+    {
+     "id": 31,
      "name": "give-way-school-J1",
      "type": "give-way",
      "point": true,
@@ -1333,7 +1371,45 @@
      ]
     },
     {
-     "id": 31,
+     "id": 33,
+     "name": "priority-road-main-m-J4",
+     "type": "priority-road",
+     "point": true,
+     "x": 1212,
+     "y": 1298,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 270
+      }
+     ]
+    },
+    {
+     "id": 34,
+     "name": "priority-road-main-e-J4",
+     "type": "priority-road",
+     "point": true,
+     "x": 1428,
+     "y": 1262,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 90
+      }
+     ]
+    },
+    {
+     "id": 35,
      "name": "give-way-mill-J4",
      "type": "give-way",
      "point": true,
@@ -1352,7 +1428,7 @@
      ]
     },
     {
-     "id": 33,
+     "id": 37,
      "name": "give-way-school-J2",
      "type": "give-way",
      "point": true,
@@ -1371,7 +1447,83 @@
      ]
     },
     {
-     "id": 35,
+     "id": 38,
+     "name": "priority-road-ring-w-J2",
+     "type": "priority-road",
+     "point": true,
+     "x": 532,
+     "y": 498,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 270
+      }
+     ]
+    },
+    {
+     "id": 39,
+     "name": "priority-road-ring-m-J2",
+     "type": "priority-road",
+     "point": true,
+     "x": 748,
+     "y": 462,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 90
+      }
+     ]
+    },
+    {
+     "id": 41,
+     "name": "priority-road-ring-m-J3",
+     "type": "priority-road",
+     "point": true,
+     "x": 1212,
+     "y": 498,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 270
+      }
+     ]
+    },
+    {
+     "id": 42,
+     "name": "priority-road-ring-e-J3",
+     "type": "priority-road",
+     "point": true,
+     "x": 1428,
+     "y": 462,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 90
+      }
+     ]
+    },
+    {
+     "id": 43,
      "name": "give-way-church-J3",
      "type": "give-way",
      "point": true,
@@ -1388,44 +1540,6 @@
        "value": 180
       }
      ]
-    },
-    {
-     "id": 36,
-     "name": "sign-main-w-fwd-25",
-     "type": "priority-road",
-     "point": true,
-     "x": 140,
-     "y": 1298,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "facingDeg",
-       "type": "float",
-       "value": 270
-      }
-     ]
-    },
-    {
-     "id": 37,
-     "name": "sign-ring-w-rev-60",
-     "type": "priority-road",
-     "point": true,
-     "x": 400,
-     "y": 498,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "facingDeg",
-       "type": "float",
-       "value": 270
-      }
-     ]
     }
    ]
   },
@@ -1440,7 +1554,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 38,
+     "id": 44,
      "name": "town",
      "type": "built-up",
      "x": -40,
@@ -1481,7 +1595,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 43,
+     "id": 49,
      "name": "oncoming-1",
      "type": "",
      "point": true,
@@ -1510,7 +1624,7 @@
      ]
     },
     {
-     "id": 44,
+     "id": 50,
      "name": "oncoming-2",
      "type": "",
      "point": true,
@@ -1539,7 +1653,7 @@
      ]
     },
     {
-     "id": 45,
+     "id": 51,
      "name": "ring-east",
      "type": "",
      "point": true,
@@ -1568,7 +1682,7 @@
      ]
     },
     {
-     "id": 46,
+     "id": 52,
      "name": "ring-west",
      "type": "",
      "point": true,

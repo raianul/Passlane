@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 12,
- "nextobjectid": 52,
+ "nextobjectid": 58,
  "properties": [
   {
    "name": "pixelsPerMeter",
@@ -1335,7 +1335,7 @@
      ]
     },
     {
-     "id": 35,
+     "id": 37,
      "name": "J2",
      "type": "",
      "x": 1772,
@@ -1379,7 +1379,7 @@
      ]
     },
     {
-     "id": 37,
+     "id": 41,
      "name": "J3",
      "type": "",
      "x": 1772,
@@ -1435,7 +1435,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 50,
+     "id": 56,
      "name": "start",
      "type": "",
      "point": true,
@@ -1454,7 +1454,7 @@
      ]
     },
     {
-     "id": 51,
+     "id": 57,
      "name": "finish",
      "type": "",
      "point": true,
@@ -1512,6 +1512,44 @@
    "objects": [
     {
      "id": 34,
+     "name": "priority-junction-country-K",
+     "type": "priority-junction",
+     "point": true,
+     "x": 1058,
+     "y": 1322,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 180
+      }
+     ]
+    },
+    {
+     "id": 35,
+     "name": "priority-junction-country-n-K",
+     "type": "priority-junction",
+     "point": true,
+     "x": 1022,
+     "y": 1078,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "id": 36,
      "name": "give-way-station-K",
      "type": "give-way",
      "point": true,
@@ -1530,7 +1568,45 @@
      ]
     },
     {
-     "id": 36,
+     "id": 38,
+     "name": "priority-junction-station-J2",
+     "type": "priority-junction",
+     "point": true,
+     "x": 1692,
+     "y": 1232,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 270
+      }
+     ]
+    },
+    {
+     "id": 39,
+     "name": "priority-junction-station-e-J2",
+     "type": "priority-junction",
+     "point": true,
+     "x": 1908,
+     "y": 1168,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 90
+      }
+     ]
+    },
+    {
+     "id": 40,
      "name": "give-way-school-J2",
      "type": "give-way",
      "point": true,
@@ -1549,7 +1625,45 @@
      ]
     },
     {
-     "id": 38,
+     "id": 42,
+     "name": "priority-junction-school-J3",
+     "type": "priority-junction",
+     "point": true,
+     "x": 1818,
+     "y": 668,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 180
+      }
+     ]
+    },
+    {
+     "id": 43,
+     "name": "priority-junction-school-n-J3",
+     "type": "priority-junction",
+     "point": true,
+     "x": 1782,
+     "y": 452,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "id": 44,
      "name": "give-way-church-J3",
      "type": "give-way",
      "point": true,
@@ -1568,7 +1682,7 @@
      ]
     },
     {
-     "id": 40,
+     "id": 46,
      "name": "town-country-fwd-307",
      "type": "town",
      "point": true,
@@ -1592,7 +1706,7 @@
      ]
     },
     {
-     "id": 41,
+     "id": 47,
      "name": "town-country-rev-307",
      "type": "town-end",
      "point": true,
@@ -1616,7 +1730,7 @@
      ]
     },
     {
-     "id": 43,
+     "id": 49,
      "name": "bends-70-fwd-start",
      "type": "speed-limit",
      "point": true,
@@ -1640,7 +1754,7 @@
      ]
     },
     {
-     "id": 44,
+     "id": 50,
      "name": "bends-70-fwd-end",
      "type": "speed-limit-end",
      "point": true,
@@ -1664,7 +1778,7 @@
      ]
     },
     {
-     "id": 45,
+     "id": 51,
      "name": "bends-70-rev-start",
      "type": "speed-limit",
      "point": true,
@@ -1688,7 +1802,7 @@
      ]
     },
     {
-     "id": 46,
+     "id": 52,
      "name": "bends-70-rev-end",
      "type": "speed-limit-end",
      "point": true,
@@ -1724,7 +1838,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 39,
+     "id": 45,
      "name": "town",
      "type": "built-up",
      "x": 600,
@@ -1753,7 +1867,7 @@
      ]
     },
     {
-     "id": 42,
+     "id": 48,
      "name": "bends-70",
      "type": "speed-limit",
      "x": 400,
@@ -1857,7 +1971,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 47,
+     "id": 53,
      "name": "lead",
      "type": "",
      "point": true,
@@ -1886,7 +2000,7 @@
      ]
     },
     {
-     "id": 48,
+     "id": 54,
      "name": "oncoming",
      "type": "",
      "point": true,
@@ -1915,7 +2029,7 @@
      ]
     },
     {
-     "id": 49,
+     "id": 55,
      "name": "slow",
      "type": "",
      "point": true,

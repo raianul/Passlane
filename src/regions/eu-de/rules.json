@@ -143,7 +143,7 @@
       "enabled": true,
       "source": "StVO §4 Abs. 1 Satz 1: the gap to the vehicle ahead must normally be big enough to stop behind it if it brakes suddenly. TODO(rules): the StVO gives no number; minSeconds (time gap), holdSeconds and minSpeed (km/h) are game settings, confirm with a driving instructor",
       "params": {
-        "minSeconds": 1.5,
+        "minSeconds": 1,
         "holdSeconds": 3,
         "minSpeed": 20
       }

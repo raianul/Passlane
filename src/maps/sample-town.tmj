@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 12,
- "nextobjectid": 56,
+ "nextobjectid": 60,
  "properties": [
   {
    "name": "pixelsPerMeter",
@@ -871,7 +871,7 @@
      ]
     },
     {
-     "id": 34,
+     "id": 36,
      "name": "stop-east-link-E",
      "type": "stop-line",
      "x": 1334,
@@ -1005,7 +1005,7 @@
      ]
     },
     {
-     "id": 36,
+     "id": 38,
      "name": "S",
      "type": "",
      "x": 772,
@@ -1061,7 +1061,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 54,
+     "id": 58,
      "name": "start",
      "type": "",
      "point": true,
@@ -1080,7 +1080,7 @@
      ]
     },
     {
-     "id": 55,
+     "id": 59,
      "name": "finish",
      "type": "",
      "point": true,
@@ -1104,7 +1104,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 50,
+     "id": 54,
      "name": "zebra-main",
      "type": "zebra",
      "x": 520,
@@ -1144,7 +1144,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 51,
+     "id": 55,
      "name": "ped-main",
      "type": "",
      "point": true,
@@ -1328,7 +1328,45 @@
    "y": 0,
    "objects": [
     {
+     "id": 34,
+     "name": "priority-junction-main-e-E",
+     "type": "priority-junction",
+     "point": true,
+     "x": 1212,
+     "y": 498,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 270
+      }
+     ]
+    },
+    {
      "id": 35,
+     "name": "priority-junction-rural-E",
+     "type": "priority-junction",
+     "point": true,
+     "x": 1428,
+     "y": 462,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 90
+      }
+     ]
+    },
+    {
+     "id": 37,
      "name": "stop-east-link-E",
      "type": "stop",
      "point": true,
@@ -1352,7 +1390,7 @@
      ]
     },
     {
-     "id": 37,
+     "id": 39,
      "name": "give-way-south-S",
      "type": "give-way",
      "point": true,
@@ -1371,7 +1409,45 @@
      ]
     },
     {
-     "id": 38,
+     "id": 40,
+     "name": "priority-junction-oneway-S",
+     "type": "priority-junction",
+     "point": true,
+     "x": 908,
+     "y": 1029,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 90
+      }
+     ]
+    },
+    {
+     "id": 41,
+     "name": "priority-junction-resi-S",
+     "type": "priority-junction",
+     "point": true,
+     "x": 692,
+     "y": 1058,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 270
+      }
+     ]
+    },
+    {
+     "id": 42,
      "name": "no-entry-oneway",
      "type": "no-entry",
      "point": true,
@@ -1390,7 +1466,7 @@
      ]
     },
     {
-     "id": 40,
+     "id": 44,
      "name": "town-rural-fwd-20",
      "type": "town-end",
      "point": true,
@@ -1414,7 +1490,7 @@
      ]
     },
     {
-     "id": 41,
+     "id": 45,
      "name": "town-rural-rev-20",
      "type": "town",
      "point": true,
@@ -1438,7 +1514,7 @@
      ]
     },
     {
-     "id": 43,
+     "id": 47,
      "name": "zone30-south-fwd-80",
      "type": "speed-zone",
      "point": true,
@@ -1462,7 +1538,7 @@
      ]
     },
     {
-     "id": 44,
+     "id": 48,
      "name": "zone30-south-rev-80",
      "type": "speed-zone-end",
      "point": true,
@@ -1486,7 +1562,7 @@
      ]
     },
     {
-     "id": 45,
+     "id": 49,
      "name": "zone30-east-link-fwd-80",
      "type": "speed-zone",
      "point": true,
@@ -1510,7 +1586,7 @@
      ]
     },
     {
-     "id": 46,
+     "id": 50,
      "name": "zone30-east-link-rev-80",
      "type": "speed-zone-end",
      "point": true,
@@ -1534,7 +1610,7 @@
      ]
     },
     {
-     "id": 48,
+     "id": 52,
      "name": "play-resi-fwd-90",
      "type": "play-street",
      "point": true,
@@ -1553,7 +1629,7 @@
      ]
     },
     {
-     "id": 49,
+     "id": 53,
      "name": "play-resi-rev-90",
      "type": "play-street-end",
      "point": true,
@@ -1584,7 +1660,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 39,
+     "id": 43,
      "name": "town",
      "type": "built-up",
      "x": 0,
@@ -1613,7 +1689,7 @@
      ]
     },
     {
-     "id": 42,
+     "id": 46,
      "name": "zone30",
      "type": "speed-zone",
      "x": 0,
@@ -1649,7 +1725,7 @@
      ]
     },
     {
-     "id": 47,
+     "id": 51,
      "name": "play",
      "type": "play-street",
      "x": 160,
@@ -1690,7 +1766,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 52,
+     "id": 56,
      "name": "lead",
      "type": "",
      "point": true,
@@ -1714,7 +1790,7 @@
      ]
     },
     {
-     "id": 53,
+     "id": 57,
      "name": "cross",
      "type": "",
      "point": true,

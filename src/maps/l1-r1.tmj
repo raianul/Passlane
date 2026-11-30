@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 12,
- "nextobjectid": 34,
+ "nextobjectid": 40,
  "properties": [
   {
    "name": "pixelsPerMeter",
@@ -988,7 +988,7 @@
      ]
     },
     {
-     "id": 24,
+     "id": 26,
      "name": "J2",
      "type": "",
      "x": 1212,
@@ -1032,7 +1032,7 @@
      ]
     },
     {
-     "id": 26,
+     "id": 30,
      "name": "J3",
      "type": "",
      "x": 1212,
@@ -1088,7 +1088,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 32,
+     "id": 38,
      "name": "start",
      "type": "",
      "point": true,
@@ -1107,7 +1107,7 @@
      ]
     },
     {
-     "id": 33,
+     "id": 39,
      "name": "finish",
      "type": "",
      "point": true,
@@ -1165,6 +1165,44 @@
    "objects": [
     {
      "id": 23,
+     "name": "priority-junction-main-a-J1",
+     "type": "priority-junction",
+     "point": true,
+     "x": 492,
+     "y": 458,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 270
+      }
+     ]
+    },
+    {
+     "id": 24,
+     "name": "priority-junction-main-b-J1",
+     "type": "priority-junction",
+     "point": true,
+     "x": 708,
+     "y": 422,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 90
+      }
+     ]
+    },
+    {
+     "id": 25,
      "name": "give-way-park-J1",
      "type": "give-way",
      "point": true,
@@ -1183,7 +1221,45 @@
      ]
     },
     {
-     "id": 25,
+     "id": 27,
+     "name": "priority-junction-main-b-J2",
+     "type": "priority-junction",
+     "point": true,
+     "x": 1132,
+     "y": 578,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 270
+      }
+     ]
+    },
+    {
+     "id": 28,
+     "name": "priority-junction-main-c-J2",
+     "type": "priority-junction",
+     "point": true,
+     "x": 1348,
+     "y": 542,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 90
+      }
+     ]
+    },
+    {
+     "id": 29,
      "name": "give-way-birch-J2",
      "type": "give-way",
      "point": true,
@@ -1202,7 +1278,45 @@
      ]
     },
     {
-     "id": 27,
+     "id": 31,
+     "name": "priority-junction-birch-J3",
+     "type": "priority-junction",
+     "point": true,
+     "x": 1222,
+     "y": 972,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "id": 32,
+     "name": "priority-junction-birch-s-J3",
+     "type": "priority-junction",
+     "point": true,
+     "x": 1258,
+     "y": 1188,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 180
+      }
+     ]
+    },
+    {
+     "id": 33,
      "name": "give-way-elm-J3",
      "type": "give-way",
      "point": true,
@@ -1221,7 +1335,7 @@
      ]
     },
     {
-     "id": 29,
+     "id": 35,
      "name": "town-main-a-fwd-20",
      "type": "town",
      "point": true,
@@ -1245,7 +1359,7 @@
      ]
     },
     {
-     "id": 30,
+     "id": 36,
      "name": "town-main-a-rev-20",
      "type": "town-end",
      "point": true,
@@ -1281,7 +1395,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 28,
+     "id": 34,
      "name": "town",
      "type": "built-up",
      "x": 120,
@@ -1322,7 +1436,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 31,
+     "id": 37,
      "name": "oncoming",
      "type": "",
      "point": true,

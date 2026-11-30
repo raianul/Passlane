@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 12,
- "nextobjectid": 41,
+ "nextobjectid": 46,
  "properties": [
   {
    "name": "pixelsPerMeter",
@@ -763,7 +763,7 @@
      ]
     },
     {
-     "id": 23,
+     "id": 25,
      "name": "B",
      "type": "",
      "x": 1259,
@@ -807,7 +807,7 @@
      ]
     },
     {
-     "id": 24,
+     "id": 28,
      "name": "K1",
      "type": "",
      "x": 619,
@@ -851,7 +851,7 @@
      ]
     },
     {
-     "id": 25,
+     "id": 31,
      "name": "K2",
      "type": "",
      "x": 1259,
@@ -907,7 +907,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 39,
+     "id": 44,
      "name": "start",
      "type": "",
      "point": true,
@@ -926,7 +926,7 @@
      ]
     },
     {
-     "id": 40,
+     "id": 45,
      "name": "finish",
      "type": "",
      "point": true,
@@ -984,6 +984,44 @@
    "objects": [
     {
      "id": 22,
+     "name": "priority-road-station-w-A",
+     "type": "priority-road",
+     "point": true,
+     "x": 539,
+     "y": 338,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 270
+      }
+     ]
+    },
+    {
+     "id": 23,
+     "name": "priority-road-station-m-A",
+     "type": "priority-road",
+     "point": true,
+     "x": 741,
+     "y": 302,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 90
+      }
+     ]
+    },
+    {
+     "id": 24,
      "name": "give-way-mill-A",
      "type": "give-way",
      "point": true,
@@ -1003,6 +1041,82 @@
     },
     {
      "id": 26,
+     "name": "priority-road-station-m-B",
+     "type": "priority-road",
+     "point": true,
+     "x": 1179,
+     "y": 338,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 270
+      }
+     ]
+    },
+    {
+     "id": 27,
+     "name": "priority-road-station-e-B",
+     "type": "priority-road",
+     "point": true,
+     "x": 1381,
+     "y": 302,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 90
+      }
+     ]
+    },
+    {
+     "id": 29,
+     "name": "priority-road-high-w-K1",
+     "type": "priority-road",
+     "point": true,
+     "x": 539,
+     "y": 1458,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 270
+      }
+     ]
+    },
+    {
+     "id": 30,
+     "name": "priority-road-high-m-K1",
+     "type": "priority-road",
+     "point": true,
+     "x": 741,
+     "y": 1422,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 90
+      }
+     ]
+    },
+    {
+     "id": 32,
      "name": "give-way-birch-K2",
      "type": "give-way",
      "point": true,
@@ -1021,30 +1135,11 @@
      ]
     },
     {
-     "id": 27,
-     "name": "sign-station-w-fwd-30",
+     "id": 33,
+     "name": "priority-road-high-m-K2",
      "type": "priority-road",
      "point": true,
-     "x": 160,
-     "y": 338,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "facingDeg",
-       "type": "float",
-       "value": 270
-      }
-     ]
-    },
-    {
-     "id": 28,
-     "name": "sign-high-w-fwd-30",
-     "type": "priority-road",
-     "point": true,
-     "x": 160,
+     "x": 1179,
      "y": 1458,
      "width": 0,
      "height": 0,
@@ -1059,11 +1154,11 @@
      ]
     },
     {
-     "id": 29,
-     "name": "sign-high-e-rev-100",
+     "id": 34,
+     "name": "priority-road-high-e-K2",
      "type": "priority-road",
      "point": true,
-     "x": 1680,
+     "x": 1381,
      "y": 1422,
      "width": 0,
      "height": 0,
@@ -1078,7 +1173,7 @@
      ]
     },
     {
-     "id": 30,
+     "id": 35,
      "name": "one-way-mill",
      "type": "one-way",
      "point": true,
@@ -1097,7 +1192,7 @@
      ]
     },
     {
-     "id": 31,
+     "id": 36,
      "name": "no-entry-mill",
      "type": "no-entry",
      "point": true,
@@ -1116,7 +1211,7 @@
      ]
     },
     {
-     "id": 32,
+     "id": 37,
      "name": "one-way-birch",
      "type": "one-way",
      "point": true,
@@ -1135,7 +1230,7 @@
      ]
     },
     {
-     "id": 33,
+     "id": 38,
      "name": "no-entry-birch",
      "type": "no-entry",
      "point": true,
@@ -1166,7 +1261,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 34,
+     "id": 39,
      "name": "town",
      "type": "built-up",
      "x": -40,
@@ -1207,7 +1302,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 35,
+     "id": 40,
      "name": "east-1",
      "type": "",
      "point": true,
@@ -1236,7 +1331,7 @@
      ]
     },
     {
-     "id": 36,
+     "id": 41,
      "name": "east-2",
      "type": "",
      "point": true,
@@ -1265,7 +1360,7 @@
      ]
     },
     {
-     "id": 37,
+     "id": 42,
      "name": "west-1",
      "type": "",
      "point": true,
@@ -1294,7 +1389,7 @@
      ]
     },
     {
-     "id": 38,
+     "id": 43,
      "name": "west-2",
      "type": "",
      "point": true,

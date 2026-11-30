@@ -54,9 +54,9 @@ interface RouteExpectation {
 
 // Difficulty grows within each level: more turns, lane changes, traffic and signs.
 const EXPECTED: Record<string, RouteExpectation> = {
-  'l1-r1': { rewards: [TURN, TURN], laneChanges: 0, signs: ['town'] },
-  'l1-r2': { rewards: [TURN, TURN], laneChanges: 1, signs: ['town'] },
-  'l1-r3': { rewards: [TURN, TURN, TURN], laneChanges: 1, signs: ['speed-limit', 'speed-limit-end', 'town'] },
+  'l1-r1': { rewards: [TURN, TURN], laneChanges: 0, signs: ['town', 'priority-junction'] },
+  'l1-r2': { rewards: [TURN, TURN], laneChanges: 1, signs: ['town', 'priority-junction'] },
+  'l1-r3': { rewards: [TURN, TURN, TURN], laneChanges: 1, signs: ['speed-limit', 'speed-limit-end', 'town', 'priority-junction'] },
   'l2-r1': { rewards: [TURN, STOP, TURN], laneChanges: 0, signs: ['town', 'speed-zone', 'speed-zone-end', 'play-street', 'play-street-end', 'stop'] },
   'l2-r2': { rewards: [TURN, TURN], laneChanges: 0, signs: ['priority-road', 'one-way', 'no-entry', 'give-way'] },
   'l2-r3': {

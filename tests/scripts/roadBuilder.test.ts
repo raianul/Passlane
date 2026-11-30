@@ -209,6 +209,31 @@ describe('MapBuilder options', () => {
     expect(world.pedestrians[0]).toMatchObject({ crossingId: 'x' });
   });
 
+  it('the priority approaches of a give-way junction get a priority sign (Zeichen 301 by default)', () => {
+    const tee = (prioritySign?: 'priority-junction' | 'priority-road' | 'none') =>
+      parseTiledMap(
+        new MapBuilder({ drivingSide: 'right', sizeM: 200 })
+          .node('W', 10, 100)
+          .node('J', 100, 100)
+          .node('E', 190, 100)
+          .node('S', 100, 190)
+          .road('w', { from: 'W', to: 'J' })
+          .road('e', { from: 'J', to: 'E' })
+          .road('s', { from: 'S', to: 'J' })
+          .junction('J', { type: 'give-way', roads: ['s'], ...(prioritySign ? { prioritySign } : {}) })
+          .start('w', 'fwd', 1, 10)
+          .build(),
+      );
+    const signs = tee().signs;
+    expect(signs.filter((x) => x.type === 'give-way')).toHaveLength(1);
+    const priority = signs.filter((x) => x.type === 'priority-junction');
+    // One for each direction on the main road, facing that traffic, about 20 m before the junction.
+    expect(priority.map((x) => Math.round(Math.cos(x.facing))).sort()).toEqual([-1, 1]);
+    for (const x of priority) expect(Math.abs(x.position.x - 100)).toBeGreaterThan(20);
+    expect(tee('priority-road').signs.filter((x) => x.type === 'priority-road')).toHaveLength(2);
+    expect(tee('none').signs.map((x) => x.type)).toEqual(['give-way']);
+  });
+
   it('a no-overtaking stretch is a zone with start and end signs, per direction', () => {
     const world = parseTiledMap(
       new MapBuilder({ drivingSide: 'right', sizeM: 300 })

@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 12,
- "nextobjectid": 57,
+ "nextobjectid": 63,
  "properties": [
   {
    "name": "pixelsPerMeter",
@@ -1162,7 +1162,7 @@
      ]
     },
     {
-     "id": 29,
+     "id": 31,
      "name": "J2",
      "type": "",
      "x": 1852,
@@ -1206,7 +1206,7 @@
      ]
     },
     {
-     "id": 31,
+     "id": 35,
      "name": "J3",
      "type": "",
      "x": 1852,
@@ -1270,7 +1270,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 55,
+     "id": 61,
      "name": "start",
      "type": "",
      "point": true,
@@ -1289,7 +1289,7 @@
      ]
     },
     {
-     "id": 56,
+     "id": 62,
      "name": "finish",
      "type": "",
      "point": true,
@@ -1394,7 +1394,45 @@
      ]
     },
     {
+     "id": 29,
+     "name": "priority-junction-ring-w-K",
+     "type": "priority-junction",
+     "point": true,
+     "x": 1092,
+     "y": 1338,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 270
+      }
+     ]
+    },
+    {
      "id": 30,
+     "name": "priority-junction-ring-e-K",
+     "type": "priority-junction",
+     "point": true,
+     "x": 1308,
+     "y": 1302,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 90
+      }
+     ]
+    },
+    {
+     "id": 32,
      "name": "give-way-ring-e-J2",
      "type": "give-way",
      "point": true,
@@ -1413,7 +1451,83 @@
      ]
     },
     {
-     "id": 32,
+     "id": 33,
+     "name": "priority-junction-high-s-J2",
+     "type": "priority-junction",
+     "point": true,
+     "x": 1898,
+     "y": 1428,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 180
+      }
+     ]
+    },
+    {
+     "id": 34,
+     "name": "priority-junction-high-n-J2",
+     "type": "priority-junction",
+     "point": true,
+     "x": 1862,
+     "y": 1212,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "id": 36,
+     "name": "priority-junction-high-n-J3",
+     "type": "priority-junction",
+     "point": true,
+     "x": 1898,
+     "y": 701,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 180
+      }
+     ]
+    },
+    {
+     "id": 37,
+     "name": "priority-junction-high-n2-J3",
+     "type": "priority-junction",
+     "point": true,
+     "x": 1862,
+     "y": 499,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "id": 38,
      "name": "give-way-quarry-J3",
      "type": "give-way",
      "point": true,
@@ -1432,7 +1546,7 @@
      ]
     },
     {
-     "id": 33,
+     "id": 39,
      "name": "no-entry-quarry",
      "type": "no-entry",
      "point": true,
@@ -1451,7 +1565,7 @@
      ]
     },
     {
-     "id": 34,
+     "id": 40,
      "name": "one-way-church",
      "type": "one-way",
      "point": true,
@@ -1470,7 +1584,7 @@
      ]
     },
     {
-     "id": 36,
+     "id": 42,
      "name": "town-country-fwd-366",
      "type": "town",
      "point": true,
@@ -1494,7 +1608,7 @@
      ]
     },
     {
-     "id": 37,
+     "id": 43,
      "name": "town-country-rev-366",
      "type": "town-end",
      "point": true,
@@ -1518,7 +1632,7 @@
      ]
     },
     {
-     "id": 38,
+     "id": 44,
      "name": "town-high-s-fwd-100",
      "type": "town-end",
      "point": true,
@@ -1542,7 +1656,7 @@
      ]
     },
     {
-     "id": 39,
+     "id": 45,
      "name": "town-high-s-rev-100",
      "type": "town",
      "point": true,
@@ -1566,7 +1680,7 @@
      ]
     },
     {
-     "id": 41,
+     "id": 47,
      "name": "limit-70-fwd-start",
      "type": "speed-limit",
      "point": true,
@@ -1590,7 +1704,7 @@
      ]
     },
     {
-     "id": 42,
+     "id": 48,
      "name": "limit-70-fwd-end",
      "type": "speed-limit-end",
      "point": true,
@@ -1614,7 +1728,7 @@
      ]
     },
     {
-     "id": 43,
+     "id": 49,
      "name": "limit-70-rev-start",
      "type": "speed-limit",
      "point": true,
@@ -1638,7 +1752,7 @@
      ]
     },
     {
-     "id": 44,
+     "id": 50,
      "name": "limit-70-rev-end",
      "type": "speed-limit-end",
      "point": true,
@@ -1662,7 +1776,7 @@
      ]
     },
     {
-     "id": 46,
+     "id": 52,
      "name": "no-overtaking-fwd-start",
      "type": "no-overtaking",
      "point": true,
@@ -1681,7 +1795,7 @@
      ]
     },
     {
-     "id": 47,
+     "id": 53,
      "name": "no-overtaking-fwd-end",
      "type": "no-overtaking-end",
      "point": true,
@@ -1700,7 +1814,7 @@
      ]
     },
     {
-     "id": 48,
+     "id": 54,
      "name": "no-overtaking-rev-start",
      "type": "no-overtaking",
      "point": true,
@@ -1719,7 +1833,7 @@
      ]
     },
     {
-     "id": 49,
+     "id": 55,
      "name": "no-overtaking-rev-end",
      "type": "no-overtaking-end",
      "point": true,
@@ -1750,7 +1864,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 35,
+     "id": 41,
      "name": "town",
      "type": "built-up",
      "x": 400,
@@ -1779,7 +1893,7 @@
      ]
     },
     {
-     "id": 40,
+     "id": 46,
      "name": "limit-70",
      "type": "speed-limit",
      "x": 982.95,
@@ -1855,7 +1969,7 @@
      ]
     },
     {
-     "id": 45,
+     "id": 51,
      "name": "no-overtaking",
      "type": "no-overtaking",
      "x": 200,
@@ -1952,7 +2066,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 50,
+     "id": 56,
      "name": "slow",
      "type": "",
      "point": true,
@@ -1976,7 +2090,7 @@
      ]
     },
     {
-     "id": 51,
+     "id": 57,
      "name": "oncoming",
      "type": "",
      "point": true,
@@ -2005,7 +2119,7 @@
      ]
     },
     {
-     "id": 52,
+     "id": 58,
      "name": "north-1",
      "type": "",
      "point": true,
@@ -2034,7 +2148,7 @@
      ]
     },
     {
-     "id": 53,
+     "id": 59,
      "name": "south-1",
      "type": "",
      "point": true,
@@ -2063,7 +2177,7 @@
      ]
     },
     {
-     "id": 54,
+     "id": 60,
      "name": "south-2",
      "type": "",
      "point": true,

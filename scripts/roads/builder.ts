@@ -41,9 +41,16 @@ export interface RoadOptions {
 
 export type JunctionControl =
   | { type: 'signals'; greenSeconds: number; groups: Readonly<Record<string, string>> }
-  | { type: 'stop'; roads: readonly string[] }
-  | { type: 'give-way'; roads: readonly string[] }
+  | { type: 'stop'; roads: readonly string[]; prioritySign?: PrioritySign }
+  | { type: 'give-way'; roads: readonly string[]; prioritySign?: PrioritySign }
   | { type: 'right-before-left' };
+
+/**
+ * The sign the priority approaches of a give-way or stop junction get:
+ * Zeichen 301 (priority at this junction, the default), Zeichen 306 (a
+ * priority road), or none.
+ */
+export type PrioritySign = 'priority-junction' | 'priority-road' | 'none';
 
 export interface VehicleOptions {
   /** Lanes to drive, as [road, direction, lane index (1 = next to the centre line)]. */
@@ -57,6 +64,12 @@ export interface VehicleOptions {
 }
 
 const STOP_LINE_SETBACK = 2;
+/**
+ * A priority sign stands this far before the junction (never further back
+ * than half the road). TODO(rules): the VwV-StVO distances for Zeichen 301
+ * and 306 in and outside towns; this is a game setting.
+ */
+const PRIORITY_SIGN_BEFORE = 20;
 const POST_OFFSET = 1;
 const DEFAULT_NO_CHANGE_ZONE = 15;
 const ZEBRA_WIDTH = 4;
@@ -591,6 +604,12 @@ export class MapBuilder {
           signs.push(point(`stop-${r.id}-${node}`, 'stop', post.p, [prop('stopLine', 'string', stopLine), prop('facingDeg', 'float', post.facingDeg)]));
         } else if (control.type === 'give-way' && control.roads.includes(r.id)) {
           signs.push(point(`give-way-${r.id}-${node}`, 'give-way', post.p, [prop('facingDeg', 'float', post.facingDeg)]));
+        } else if ((control.type === 'give-way' || control.type === 'stop') && (control.prioritySign ?? 'priority-junction') !== 'none') {
+          // A priority approach: tell its traffic they have priority here.
+          const before = Math.min(PRIORITY_SIGN_BEFORE, (len - r.cutStart - r.cutEnd) / 2);
+          const pPost = this.post(r, dir, atStart ? r.cutStart + before : len - r.cutEnd - before);
+          const type = control.prioritySign ?? 'priority-junction';
+          signs.push(point(`${type}-${r.id}-${node}`, type, pPost.p, [prop('facingDeg', 'float', pPost.facingDeg)]));
         }
       }
     }

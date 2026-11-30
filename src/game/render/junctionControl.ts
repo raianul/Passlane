@@ -106,6 +106,18 @@ export function drawSigns(scene: Phaser.Scene, signs: readonly Sign[]): void {
         g.fillTriangle(-s * 0.62, -s * 0.58, s * 0.62, -s * 0.58, 0, s * 0.5);
         break;
       }
+      case 'priority-junction': {
+        // Zeichen 301: white triangle pointing up, red border, a thick black arrow-like bar crossed by a thin one.
+        g.fillStyle(0xc8102e);
+        g.fillTriangle(-s, s * 0.8, s, s * 0.8, 0, -s);
+        g.fillStyle(0xffffff);
+        g.fillTriangle(-s * 0.62, s * 0.58, s * 0.62, s * 0.58, 0, -s * 0.5);
+        g.fillStyle(0x111111);
+        g.fillTriangle(-s * 0.16, -s * 0.1, s * 0.16, -s * 0.1, 0, -s * 0.38);
+        g.fillRect(-s * 0.09, -s * 0.12, s * 0.18, s * 0.62);
+        g.fillRect(-s * 0.3, s * 0.08, s * 0.6, s * 0.07);
+        break;
+      }
       case 'priority-road': {
         // Zeichen 306: yellow diamond with a white border.
         g.fillStyle(0xffffff);
