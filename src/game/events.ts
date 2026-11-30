@@ -1,5 +1,7 @@
 import type { NavInstruction } from '../core/route/navigation';
+import type { RunResult } from '../core/progression/passRules';
 import type { RuleEvent } from '../core/rules/types';
+import type { RunEnd, ScoreState } from '../core/scoring/score';
 import type { CarState } from '../core/sim/car';
 import type { IndicatorSide } from '../core/sim/indicator';
 import type { CameraMode } from '../core/view/camera';
@@ -17,4 +19,15 @@ export interface DriveSnapshot {
   events: readonly RuleEvent[];
   /** What the navigation panel should say. */
   nav: NavInstruction;
+  score: ScoreState;
+  /** The route's maximum score. */
+  maxScore: number;
+}
+
+/** What the Drive scene hands the Results scene when a run ends. */
+export interface ResultsData {
+  ended: RunEnd;
+  result: RunResult;
+  score: ScoreState;
+  maxScore: number;
 }

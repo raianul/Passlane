@@ -63,6 +63,9 @@ describe('driving the test-loop route', () => {
     const { events, state, ctx } = driveRoute(routePath(true), [TAP_RIGHT_ON_TOP_STRAIGHT, TAP_LEFT_IN_CROSS_STREET]);
     expect(events).toEqual(['turn.clean', 'turn.clean']);
     expect(state.nav.arrived).toBe(true);
+    // Reaching the finish ends the run; the two clean turns are the score.
+    expect(state.ended).toBe('arrived');
+    expect(state.score.points).toBe(2 * ctx.scoring.get('turn.clean')!.points);
     expect(navInstruction(state.nav, state.car, ctx.nav, state.time)).toEqual({ kind: 'arrived' });
   });
 

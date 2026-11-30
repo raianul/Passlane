@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { HudScene } from './game/hud/HudScene';
 import { BootScene } from './game/scenes/BootScene';
 import { DriveScene } from './game/scenes/DriveScene';
+import { ResultsScene } from './game/scenes/ResultsScene';
 
 /** 16:9 canvas, scaled to fit the window (CLAUDE.md, visual reference). */
 new Phaser.Game({
@@ -15,5 +16,5 @@ new Phaser.Game({
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, DriveScene, HudScene],
+  scene: [BootScene, DriveScene, HudScene, ResultsScene],
 });

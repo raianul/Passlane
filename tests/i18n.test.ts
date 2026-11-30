@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { de } from '../src/i18n/de';
 import { en } from '../src/i18n/en';
-import { setLocale, t } from '../src/i18n';
+import { isStringKey, setLocale, t } from '../src/i18n';
+import euDeRules from '../src/regions/eu-de/rules.json';
+import euDeScoring from '../src/regions/eu-de/scoring.json';
 
 describe('i18n', () => {
   afterEach(() => setLocale('en'));
@@ -13,5 +15,13 @@ describe('i18n', () => {
   it('switches locale', () => {
     setLocale('de');
     expect(t('hud.camera.north-up')).toBe('Ansicht: Norden oben');
+  });
+
+  it('every scored event has its message, and every fault an explanation (eu-de)', () => {
+    for (const [ruleId, entry] of Object.entries(euDeScoring.events)) {
+      expect(isStringKey(entry.messageKey), entry.messageKey).toBe(true);
+      if (entry.severity !== 'reward') expect(isStringKey(`why.${ruleId}`), `why.${ruleId}`).toBe(true);
+    }
+    expect(Object.keys(euDeRules.rules).every((id) => id in euDeScoring.events)).toBe(true);
   });
 });

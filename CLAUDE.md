@@ -263,6 +263,8 @@ Supporting systems:
 All numbers live in `progression.json`, never in code. A route's **maximum
 score** is the sum of the reward points available on it (turns, junctions,
 signs, hazards, decisions), known in advance from the route definition.
+Rewards that depend on timing (stopping at a red light) are a bonus outside
+the maximum; the percentage is capped at 100 %.
 
 **A route run passes if:**
 

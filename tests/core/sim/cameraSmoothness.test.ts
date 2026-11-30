@@ -16,7 +16,8 @@ const DT = 1 / 60;
  * test loop, and records the camera's rotation per step.
  */
 function cameraRotationThroughBend(speed: number) {
-  const world = parseTiledMap(JSON.parse(testLoop));
+  // Without pedestrians: driving through the zebra while someone crosses would end the run.
+  const world = { ...parseTiledMap(JSON.parse(testLoop)), pedestrians: [] };
   const ctx = createDriveContext(world, parseRegionRules(euDeRules), parseScoringConfig(euDeScoring));
   const lane = world.lanes.find((l) => l.id === 'R2-fwd')!;
   let state = createDriveState(ctx, 'car-up');

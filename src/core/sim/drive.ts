@@ -11,6 +11,8 @@ import { detectMarkingContacts } from '../rules/markingContact';
 import { INITIAL_SOLID_LINE_STATE, checkSolidLines, type SolidLineState } from '../rules/solidLine';
 import { RULE_IDS, type RuleEvent, type RuleHit } from '../rules/types';
 import { resolveHit, type ScoringConfig } from '../scoring/config';
+import { routeMaxScore } from '../scoring/maxScore';
+import { INITIAL_SCORE, applyEvents, type RunEnd, type ScoreState } from '../scoring/score';
 import {
   DEFAULT_CAMERA_PARAMS,
   createCamera,
@@ -107,6 +109,8 @@ export interface DriveContext {
   stopApproaches: StopApproach[];
   stopSignParams: StopSignParams;
   stopSignRules: StopSignRules;
+  /** Reward points the planned route offers (CLAUDE.md, Progression). */
+  maxScore: number;
 }
 
 /** After leaving a junction, how long to wait for the car to settle in a lane before judging the turn, s. */
@@ -167,6 +171,21 @@ export function createDriveContext(
     correctStop: isRuleEnabled(region, RULE_IDS.stopSignCorrect),
   };
   const stopParamsRule = stopSignRules.noStop ? RULE_IDS.stopSignNoStop : null;
+  const nav = createNavPlan(graph, world.route, region.drivingSide);
+  const zebras = [...crossingFrames.values()].filter((f) => f.crossing.type === 'zebra');
+  const stopApproaches: StopApproach[] = world.signs
+    .filter((sign) => sign.type === 'stop' && sign.stopLineId !== null)
+    .map((sign) => ({ signId: sign.id, stopLine: stopLinePoints(sign.stopLineId as string), travelHeading: sign.facing + Math.PI }));
+  const maxScore = routeMaxScore({
+    path: createNavState(nav, world.spawn.position).path,
+    drivingSide: region.drivingSide,
+    zebrasWithPedestrians: zebras.filter((z) => world.pedestrians.some((p) => p.crossingId === z.crossing.id)),
+    stopApproaches,
+    rewardPoints: (ruleId) => {
+      const entry = scoring.get(ruleId);
+      return isRuleEnabled(region, ruleId) && entry?.severity === 'reward' ? entry.points : 0;
+    },
+  });
   return {
     world,
     region,
@@ -178,10 +197,10 @@ export function createDriveContext(
     laneChangeParams,
     junctionTurns,
     graph,
-    nav: createNavPlan(graph, world.route, region.drivingSide),
+    nav,
     markingsById,
     crossingFrames,
-    zebras: [...crossingFrames.values()].filter((f) => f.crossing.type === 'zebra'),
+    zebras,
     zebraRules,
     zebraParams: {
       approachMeters: zebraRules.yieldReward ? ruleParam(region, RULE_IDS.zebraYield, 'approachMeters') : 0,
@@ -200,14 +219,13 @@ export function createDriveContext(
       stopZoneMeters: trafficLightRules.stoppedAtRed ? ruleParam(region, RULE_IDS.signalStoppedAtRed, 'stopZoneMeters') : 0,
     },
     trafficLightRules,
-    stopApproaches: world.signs
-      .filter((sign) => sign.type === 'stop' && sign.stopLineId !== null)
-      .map((sign) => ({ signId: sign.id, stopLine: stopLinePoints(sign.stopLineId as string), travelHeading: sign.facing + Math.PI })),
+    stopApproaches,
     stopSignParams: {
       stopZoneMeters: stopParamsRule ? ruleParam(region, stopParamsRule, 'stopZoneMeters') : 0,
       passMeters: stopParamsRule ? ruleParam(region, stopParamsRule, 'passMeters') : 0,
     },
     stopSignRules,
+    maxScore,
   };
 }
 
@@ -229,6 +247,9 @@ export interface DriveState {
   signalAspects: ReadonlyMap<string, Aspect>;
   trafficLights: TrafficLightState;
   stopSigns: StopSignState;
+  score: ScoreState;
+  /** Set when the run is over; the drive no longer advances. */
+  ended: RunEnd | null;
 }
 
 function aspectsAt(ctx: DriveContext, time: number): Map<string, Aspect> {
@@ -254,6 +275,8 @@ export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): Dri
     signalAspects: aspectsAt(ctx, 0),
     trafficLights: INITIAL_TRAFFIC_LIGHT_STATE,
     stopSigns: INITIAL_STOP_SIGN_STATE,
+    score: INITIAL_SCORE,
+    ended: null,
   };
 }
 
@@ -270,6 +293,7 @@ export interface DriveStepResult {
 }
 
 export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContext, dt: number): DriveStepResult {
+  if (state.ended) return { state, events: [] };
   const time = state.time + dt;
   const car = stepCar(state.car, input.car, ctx.carParams, dt);
   const indicator = stepIndicator(state.indicator, input.indicatorTap, car.heading, car.steerAngle, time, ctx.indicatorParams);
@@ -356,6 +380,16 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
   const navResult = stepNav(state.nav, { car, lane: lane?.lane ?? null, pass: turnResult.pass, time }, ctx.nav);
   hits.push(...navResult.hits);
 
+  // Only rules the region enables are scored.
+  const events = hits.filter((h) => isRuleEnabled(ctx.region, h.ruleId)).map((hit) => resolveHit(ctx.scoring, hit));
+  const score = applyEvents(state.score, events);
+  // A critical fault ends the run at once (CLAUDE.md, Scoring); so does reaching the finish.
+  const ended: RunEnd | null = events.some((e) => e.severity === 'critical')
+    ? 'critical'
+    : navResult.nav.arrived && ctx.nav.hasFinish
+      ? 'arrived'
+      : null;
+
   return {
     state: {
       time,
@@ -373,8 +407,9 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
       signalAspects,
       trafficLights: lightResult.state,
       stopSigns: stopResult.state,
+      score,
+      ended,
     },
-    // Only rules the region enables are scored.
-    events: hits.filter((h) => isRuleEnabled(ctx.region, h.ruleId)).map((hit) => resolveHit(ctx.scoring, hit)),
+    events,
   };
 }

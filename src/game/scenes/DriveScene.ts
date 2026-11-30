@@ -3,15 +3,16 @@ import { lerp, lerpAngle } from '../../core/math';
 import type { RuleEvent } from '../../core/rules/types';
 import type { CarState, Gear } from '../../core/sim/car';
 import { createDriveContext, createDriveState, stepDrive, type DriveContext, type DriveState } from '../../core/sim/drive';
+import { evaluateRun } from '../../core/progression/passRules';
 import { navInstruction } from '../../core/route/navigation';
 import { FixedStepper } from '../../core/sim/fixedStep';
 import { isIndicatorLit, type IndicatorSide } from '../../core/sim/indicator';
 import type { CameraMode } from '../../core/view/camera';
 import { parseTiledMap } from '../../core/world/tiled';
 import testLoopMap from '../../maps/test-loop.tmj?raw';
-import { DRIVE_UPDATE, type DriveSnapshot } from '../events';
+import { DRIVE_UPDATE, type DriveSnapshot, type ResultsData } from '../events';
 import { KeyboardControls } from '../input';
-import { activeRegion, activeScoring } from '../region';
+import { activeProgression, activeRegion, activeScoring } from '../region';
 import { cameraRotationFor, toPx } from '../render/scale';
 import {
   TEX_BRAKE_LIGHTS,
@@ -22,6 +23,9 @@ import {
 } from '../render/textures';
 import { createSignalViews, drawSigns, type SignalViews } from '../render/junctionControl';
 import { drawWorld } from '../render/worldRenderer';
+
+/** After the run ends, the last moment stays on screen this long before the results, ms. */
+const RESULTS_DELAY_MS = 1500;
 
 /** How far ahead of the car the camera looks, m. Puts the car below screen center. */
 const LOOK_AHEAD_M = 7;
@@ -48,12 +52,17 @@ export class DriveScene extends Phaser.Scene {
   private indicatorSprites!: Record<IndicatorSide, Phaser.GameObjects.Image>;
   private pedestrianSprites: Phaser.GameObjects.Image[] = [];
   private signalViews!: SignalViews;
+  private resultsScheduled = false;
 
   constructor() {
     super('Drive');
   }
 
   create(): void {
+    // The scene object is reused when a run restarts: reset per-run fields.
+    this.resultsScheduled = false;
+    this.pendingGear = null;
+    this.pendingIndicator = null;
     this.cameras.main.setBackgroundColor(0x86a06f);
 
     const world = parseTiledMap(JSON.parse(testLoopMap));
@@ -121,8 +130,27 @@ export class DriveScene extends Phaser.Scene {
       indicatorLit: this.indicatorLit(),
       events,
       nav: navInstruction(this.drive.nav, this.drive.car, this.ctx.nav, this.drive.time),
+      score: this.drive.score,
+      maxScore: this.ctx.maxScore,
     };
     this.game.events.emit(DRIVE_UPDATE, snapshot);
+    if (this.drive.ended && !this.resultsScheduled) this.scheduleResults(this.drive.ended);
+  }
+
+  /** Holds the final moment briefly, then shows the Results scene. Pass/fail is decided in core. */
+  private scheduleResults(ended: NonNullable<DriveState['ended']>): void {
+    this.resultsScheduled = true;
+    const { score } = this.drive;
+    const data: ResultsData = {
+      ended,
+      score,
+      maxScore: this.ctx.maxScore,
+      result: evaluateRun(score, this.ctx.maxScore, ended === 'arrived', activeProgression.route, activeProgression.stars),
+    };
+    this.time.delayedCall(RESULTS_DELAY_MS, () => {
+      this.scene.stop('Hud');
+      this.scene.start('Results', data);
+    });
   }
 
   /** Draws the state between the last two sim steps. */

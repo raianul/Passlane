@@ -74,7 +74,7 @@ describe('driving through a zebra crossing (full drive step)', () => {
     // out in front of the standing car; the driver pulls off as soon as they have stepped out.
     let go = false;
     const stopAtZebra = stopFor(() => true);
-    const { events } = drive(
+    const { events, state: end } = drive(
       (state, ctx) => {
         if (state.car.speed === 0 && state.pedestrians[0]!.phase === 'crossing') go = true;
         return go ? cruise(6, state) : stopAtZebra(state, ctx);
@@ -82,8 +82,10 @@ describe('driving through a zebra crossing (full drive step)', () => {
       true,
       5,
     );
-    // Whether the car also touches them depends on timing (collisions have their own tests).
-    expect(events[0]).toBe('zebra.passed-crossing');
+    // A critical fault ends the run at once: nothing else happens afterwards.
+    expect(events).toEqual(['zebra.passed-crossing']);
+    expect(end.ended).toBe('critical');
+    expect(end.score.counts.critical).toBe(1);
   });
 
   it('stopping with the front wheels on the stripes is a minor fault', () => {

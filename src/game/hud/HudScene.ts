@@ -1,11 +1,13 @@
 import Phaser from 'phaser';
+import { evaluateRun } from '../../core/progression/passRules';
 import type { NavInstruction } from '../../core/route/navigation';
+import type { ScoreState } from '../../core/scoring/score';
 import { navDistanceToDisplay, speedToDisplay } from '../../core/units';
 import type { RuleEvent } from '../../core/rules/types';
 import type { IndicatorSide } from '../../core/sim/indicator';
 import { isStringKey, t } from '../../i18n';
 import { DRIVE_UPDATE, type DriveSnapshot } from '../events';
-import { activeRegion } from '../region';
+import { activeProgression, activeRegion } from '../region';
 
 const PANEL_COLOR = 0x1b1d22;
 const PANEL_ALPHA = 0.88;
@@ -15,6 +17,13 @@ const TOAST_MS = 2500;
 const NAV_W = 440;
 const NAV_H = 92;
 const NAV_ICON = 64;
+
+const SCORE_W = 320;
+const SCORE_H = 104;
+const LOG_W = 340;
+const LOG_H = 156;
+/** Fault log shows this many of the latest faults. */
+const LOG_LINES = 3;
 
 type NavIconKind = 'left' | 'right' | 'finish' | 'none';
 const SEVERITY_COLORS: Record<RuleEvent['severity'], number> = {
@@ -40,6 +49,12 @@ export class HudScene extends Phaser.Scene {
   private navMain!: Phaser.GameObjects.Text;
   private navSub!: Phaser.GameObjects.Text;
   private shownNav = '';
+  private scoreText!: Phaser.GameObjects.Text;
+  private scoreBar!: Phaser.GameObjects.Graphics;
+  private countsText!: Phaser.GameObjects.Text;
+  private statusText!: Phaser.GameObjects.Text;
+  private logText!: Phaser.GameObjects.Text;
+  private shownScore = '';
 
   constructor() {
     super('Hud');
@@ -47,6 +62,11 @@ export class HudScene extends Phaser.Scene {
 
   create(): void {
     const { width, height } = this.scale;
+    // The scene object is reused on every run: forget what the last run's (destroyed) objects showed.
+    this.shownIndicator = undefined;
+    this.shownNav = '';
+    this.shownScore = '';
+    this.toast = null;
 
     // Navigation, top left.
     this.panel(MARGIN, MARGIN, NAV_W, NAV_H);
@@ -76,11 +96,45 @@ export class HudScene extends Phaser.Scene {
       .setOrigin(0.5, 1);
     this.panel(hint.x - hint.width / 2 - 16, hint.y - hint.height - 12, hint.width + 32, hint.height + 24).setDepth(-1);
 
-    // Camera mode, top right.
-    this.cameraText = this.add
-      .text(width - MARGIN - 16, MARGIN + 12, '', { fontFamily: FONT, fontSize: '15px', color: '#e8eaee' })
-      .setOrigin(1, 0);
-    this.panel(width - MARGIN - 220, MARGIN, 220, 44).setDepth(-1);
+    // Score and region badge, top right.
+    const sx = width - MARGIN - SCORE_W;
+    this.panel(sx, MARGIN, SCORE_W, SCORE_H);
+    const regionKey = `hud.region.${activeRegion.id}`;
+    const badge = this.add.text(sx + 16, MARGIN + 12, isStringKey(regionKey) ? t(regionKey) : activeRegion.id, {
+      fontFamily: FONT,
+      fontSize: '13px',
+      fontStyle: 'bold',
+      color: '#1b1d22',
+      backgroundColor: '#ffcc00',
+      padding: { x: 8, y: 3 },
+    });
+    // TODO(M8): "Level N · Topic · Route x/3" once levels exist.
+    this.add.text(badge.x + badge.width + 10, MARGIN + 14, t('hud.route.test-drive'), {
+      fontFamily: FONT,
+      fontSize: '14px',
+      color: '#aab0bb',
+    });
+    this.scoreText = this.add.text(sx + 16, MARGIN + 38, '', {
+      fontFamily: FONT,
+      fontSize: '26px',
+      fontStyle: 'bold',
+      color: '#ffffff',
+    });
+    this.scoreBar = this.add.graphics({ x: sx + 16, y: MARGIN + SCORE_H - 22 });
+
+    // Fault log, bottom right.
+    const lx = width - MARGIN - LOG_W;
+    const ly = height - MARGIN - LOG_H;
+    this.panel(lx, ly, LOG_W, LOG_H);
+    this.countsText = this.add.text(lx + 16, ly + 12, '', { fontFamily: FONT, fontSize: '16px', fontStyle: 'bold', color: '#ffffff' });
+    this.statusText = this.add.text(lx + 16, ly + 38, '', { fontFamily: FONT, fontSize: '15px', color: '#aab0bb' });
+    this.logText = this.add.text(lx + 16, ly + 66, '', {
+      fontFamily: FONT,
+      fontSize: '14px',
+      color: '#e8eaee',
+      lineSpacing: 6,
+      wordWrap: { width: LOG_W - 32 },
+    });
 
     // Speed, indicators and gear, bottom left.
     const panelW = 330;
@@ -115,6 +169,7 @@ export class HudScene extends Phaser.Scene {
       right: this.add.graphics({ x: px + 205, y: arrowY }),
     };
     this.drawIndicators(null);
+    this.cameraText = this.add.text(px + 128, py + panelH - 21, '', { fontFamily: FONT, fontSize: '12px', color: '#aab0bb' });
 
     this.game.events.on(DRIVE_UPDATE, this.onDriveUpdate, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -130,7 +185,48 @@ export class HudScene extends Phaser.Scene {
     this.cameraText.setText(t(`hud.camera.${snapshot.cameraMode}`));
     this.drawIndicators(snapshot.indicatorLit);
     this.drawNav(snapshot.nav);
+    this.drawScore(snapshot.score, snapshot.maxScore);
     for (const event of snapshot.events) this.showToast(event);
+  }
+
+  /** Score panel and fault log. Redrawn only when the score changes. */
+  private drawScore(score: ScoreState, maxScore: number): void {
+    const key = `${score.points}|${score.log.length}|${maxScore}`;
+    if (key === this.shownScore) return;
+    this.shownScore = key;
+    const rules = activeProgression.route;
+
+    this.scoreText.setText(t('hud.score', { points: score.points, max: maxScore }));
+    const result = evaluateRun(score, maxScore, true, rules, activeProgression.stars);
+    const barW = SCORE_W - 32;
+    const g = this.scoreBar.clear();
+    g.fillStyle(0x2c3039);
+    g.fillRoundedRect(0, 0, barW, 10, 5);
+    g.fillStyle(result.passed ? 0x34c759 : 0xffb020);
+    if (result.percent > 0) g.fillRoundedRect(0, 0, Math.max(10, (barW * result.percent) / 100), 10, 5);
+    // Pass threshold marker.
+    const mx = (barW * rules.minPercent) / 100;
+    g.fillStyle(0xffffff);
+    g.fillRect(mx - 1, -4, 2, 18);
+
+    this.countsText.setText(
+      t('hud.counts', { critical: score.counts.critical, serious: score.counts.serious, maxSerious: rules.maxSerious }),
+    );
+    const status = result.reasons.includes('critical')
+      ? t('hud.status.failed-critical')
+      : result.reasons.includes('serious')
+        ? t('hud.status.failed-serious')
+        : result.reasons.includes('score')
+          ? t('hud.status.below', { percent: rules.minPercent })
+          : t('hud.status.passing');
+    this.statusText.setText(status).setColor(result.passed ? '#34c759' : '#ffb020');
+
+    const faults = score.log.filter((e) => e.severity !== 'reward').slice(-LOG_LINES).reverse();
+    this.logText.setText(
+      faults.length === 0
+        ? t('hud.log.empty')
+        : faults.map((e) => `${formatPoints(e.points)}  ${isStringKey(e.messageKey) ? t(e.messageKey) : e.messageKey}`).join('\n'),
+    );
   }
 
   /** Navigation panel: icon, instruction, and a lane hint or reroute notice. Redrawn only when its text changes. */
@@ -214,9 +310,8 @@ export class HudScene extends Phaser.Scene {
   private showToast(event: RuleEvent): void {
     this.toast?.destroy();
     const message = isStringKey(event.messageKey) ? t(event.messageKey) : event.messageKey;
-    const sign = event.points > 0 ? '+' : event.points < 0 ? '\u2212' : '';
     const text = this.add
-      .text(0, 0, `${sign}${Math.abs(event.points)}   ${message}`, {
+      .text(0, 0, `${formatPoints(event.points)}   ${message}`, {
         fontFamily: FONT,
         fontSize: '20px',
         fontStyle: 'bold',
@@ -246,4 +341,10 @@ export class HudScene extends Phaser.Scene {
     g.fillRoundedRect(x, y, w, h, 12);
     return g;
   }
+}
+
+/** "+10", "−5" (real minus sign), or "" for zero. */
+function formatPoints(points: number): string {
+  if (points === 0) return '';
+  return `${points > 0 ? '+' : '\u2212'}${Math.abs(points)}`;
 }

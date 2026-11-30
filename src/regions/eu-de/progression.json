@@ -1,0 +1,14 @@
+{
+  "source": "Game settings, not legal rules: pass thresholds and stars for routes and exam practice (CLAUDE.md, Progression)",
+  "route": {
+    "minPercent": 70,
+    "maxSerious": 1,
+    "maxCritical": 0
+  },
+  "exam": {
+    "minPercent": 80,
+    "maxSerious": 0,
+    "maxCritical": 0
+  },
+  "stars": [70, 85, 95]
+}
