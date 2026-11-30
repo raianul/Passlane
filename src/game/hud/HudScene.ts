@@ -6,8 +6,8 @@ import { navDistanceToDisplay, speedToDisplay } from '../../core/units';
 import type { RuleEvent } from '../../core/rules/types';
 import type { IndicatorSide } from '../../core/sim/indicator';
 import { isStringKey, t } from '../../i18n';
-import { DRIVE_UPDATE, type DriveSnapshot } from '../events';
-import { activeProgression, activeRegion } from '../region';
+import { DRIVE_UPDATE, type DriveSnapshot, type RouteRef } from '../events';
+import { activeLevels, activeProgression, activeRegion } from '../region';
 
 const PANEL_COLOR = 0x1b1d22;
 const PANEL_ALPHA = 0.88;
@@ -60,8 +60,9 @@ export class HudScene extends Phaser.Scene {
     super('Hud');
   }
 
-  create(): void {
+  create(route: RouteRef): void {
     const { width, height } = this.scale;
+    const level = activeLevels.levels[route.levelIndex];
     // The scene object is reused on every run: forget what the last run's (destroyed) objects showed.
     this.shownIndicator = undefined;
     this.shownNav = '';
@@ -84,17 +85,9 @@ export class HudScene extends Phaser.Scene {
       color: '#ffb020',
     });
 
-    // Controls hint, bottom center. TODO(M8): show it on the first route only.
-    const hint = this.add
-      .text(width / 2, height - MARGIN - 12, t('hud.controls'), {
-        fontFamily: FONT,
-        fontSize: '14px',
-        color: '#e8eaee',
-        lineSpacing: 5,
-        align: 'center',
-      })
-      .setOrigin(0.5, 1);
-    this.panel(hint.x - hint.width / 2 - 16, hint.y - hint.height - 12, hint.width + 32, hint.height + 24).setDepth(-1);
+    // Controls hint, bottom center, on the very first route only (CLAUDE.md, controls).
+    if (route.levelIndex === 0 && route.routeIndex === 0) this.controlsHint(width, height);
+
 
     // Score and region badge, top right.
     const sx = width - MARGIN - SCORE_W;
@@ -108,8 +101,15 @@ export class HudScene extends Phaser.Scene {
       backgroundColor: '#ffcc00',
       padding: { x: 8, y: 3 },
     });
-    // TODO(M8): "Level N · Topic · Route x/3" once levels exist.
-    this.add.text(badge.x + badge.width + 10, MARGIN + 14, t('hud.route.test-drive'), {
+    const label = level
+      ? t('hud.route.label', {
+          level: level.number,
+          topic: isStringKey(level.topicKey) ? t(level.topicKey) : level.topicKey,
+          route: route.routeIndex + 1,
+          routes: level.routes.length,
+        })
+      : '';
+    this.add.text(badge.x + badge.width + 10, MARGIN + 14, label, {
       fontFamily: FONT,
       fontSize: '14px',
       color: '#aab0bb',
@@ -333,6 +333,19 @@ export class HudScene extends Phaser.Scene {
         if (this.toast === toast) this.toast = null;
       },
     });
+  }
+
+  private controlsHint(width: number, height: number): void {
+    const hint = this.add
+      .text(width / 2, height - MARGIN - 12, t('hud.controls'), {
+        fontFamily: FONT,
+        fontSize: '14px',
+        color: '#e8eaee',
+        lineSpacing: 5,
+        align: 'center',
+      })
+      .setOrigin(0.5, 1);
+    this.panel(hint.x - hint.width / 2 - 16, hint.y - hint.height - 12, hint.width + 32, hint.height + 24).setDepth(-1);
   }
 
   private panel(x: number, y: number, w: number, h: number): Phaser.GameObjects.Graphics {

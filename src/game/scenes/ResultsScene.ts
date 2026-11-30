@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
+import { nextRoute, recordRun } from '../../core/progression/progress';
 import { isStringKey, t } from '../../i18n';
-import type { ResultsData } from '../events';
-import { activeProgression } from '../region';
+import type { ResultsData, RouteRef } from '../events';
+import { activeLevels, activeProgression, activeRegion } from '../region';
+import { loadProgress, saveProgress } from '../save';
 
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 /** Most faults listed; the rest are summed up in one line. */
@@ -88,12 +90,25 @@ export class ResultsScene extends Phaser.Scene {
       this.add.text(left, y, `+ ${faults.length - MAX_LISTED}`, { fontFamily: FONT, fontSize: '15px', color: '#aab0bb' });
     }
 
+    // Save the run (best result kept), then offer the next route if this one unlocked it.
+    const routeDef = activeLevels.levels[data.route.levelIndex]?.routes[data.route.routeIndex];
+    let progress = loadProgress(activeRegion.id);
+    if (routeDef) {
+      progress = recordRun(progress, routeDef.id, result);
+      saveProgress(activeRegion.id, progress);
+    }
+    const next = result.passed ? nextRoute(activeLevels, progress, data.route.levelIndex, data.route.routeIndex) : null;
+    const enterGoesTo: RouteRef = next ?? data.route;
+    const help = [next ? t('results.next') : t('results.again'), ...(next ? [t('results.retry-key')] : []), t('results.levels')];
     this.add
-      .text(cx, height - 40, t('results.retry'), { fontFamily: FONT, fontSize: '18px', color: '#e8eaee' })
+      .text(cx, height - 40, help.join('      '), { fontFamily: FONT, fontSize: '18px', color: '#e8eaee' })
       .setOrigin(0.5);
-    // Key 'down' events, not JustDown (CLAUDE.md, controls). TODO(M8): back to the level select.
+
+    // Key 'down' events, not JustDown (CLAUDE.md, controls).
     const keyboard = this.input.keyboard;
-    keyboard?.once('keydown-ENTER', () => this.scene.start('Drive'));
+    keyboard?.once('keydown-ENTER', () => this.scene.start('Drive', enterGoesTo));
+    keyboard?.once('keydown-R', () => this.scene.start('Drive', data.route));
+    keyboard?.once('keydown-ESC', () => this.scene.start('LevelSelect', data.route));
   }
 
   private drawStars(cx: number, cy: number, earned: number, total: number): void {

@@ -1,0 +1,67 @@
+{
+  "_comment": "TODO(M9): Level 1 routes are placeholders on the test loop; levels 2-8 have no routes yet (shown as coming soon).",
+  "routesPerLevel": 3,
+  "levels": [
+    {
+      "id": "L1",
+      "number": 1,
+      "topicKey": "level.1.topic",
+      "routes": [
+        {
+          "id": "L1-R1",
+          "map": "test-loop"
+        },
+        {
+          "id": "L1-R2",
+          "map": "test-loop"
+        },
+        {
+          "id": "L1-R3",
+          "map": "test-loop"
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "number": 2,
+      "topicKey": "level.2.topic",
+      "routes": []
+    },
+    {
+      "id": "L3",
+      "number": 3,
+      "topicKey": "level.3.topic",
+      "routes": []
+    },
+    {
+      "id": "L4",
+      "number": 4,
+      "topicKey": "level.4.topic",
+      "routes": []
+    },
+    {
+      "id": "L5",
+      "number": 5,
+      "topicKey": "level.5.topic",
+      "routes": []
+    },
+    {
+      "id": "L6",
+      "number": 6,
+      "topicKey": "level.6.topic",
+      "routes": []
+    },
+    {
+      "id": "L7",
+      "number": 7,
+      "topicKey": "level.7.topic",
+      "routes": []
+    },
+    {
+      "id": "L8",
+      "number": 8,
+      "topicKey": "level.8.topic",
+      "routes": []
+    }
+  ]
+}

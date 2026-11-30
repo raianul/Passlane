@@ -24,8 +24,15 @@ export interface DriveSnapshot {
   maxScore: number;
 }
 
+/** Which route to drive: indexes into the region's levels.json. */
+export interface RouteRef {
+  levelIndex: number;
+  routeIndex: number;
+}
+
 /** What the Drive scene hands the Results scene when a run ends. */
 export interface ResultsData {
+  route: RouteRef;
   ended: RunEnd;
   result: RunResult;
   score: ScoreState;

@@ -8,11 +8,10 @@ import { navInstruction } from '../../core/route/navigation';
 import { FixedStepper } from '../../core/sim/fixedStep';
 import { isIndicatorLit, type IndicatorSide } from '../../core/sim/indicator';
 import type { CameraMode } from '../../core/view/camera';
-import { parseTiledMap } from '../../core/world/tiled';
-import testLoopMap from '../../maps/test-loop.tmj?raw';
-import { DRIVE_UPDATE, type DriveSnapshot, type ResultsData } from '../events';
+import { DRIVE_UPDATE, type DriveSnapshot, type ResultsData, type RouteRef } from '../events';
+import { loadMap } from '../maps';
 import { KeyboardControls } from '../input';
-import { activeProgression, activeRegion, activeScoring } from '../region';
+import { activeLevels, activeProgression, activeRegion, activeScoring } from '../region';
 import { cameraRotationFor, toPx } from '../render/scale';
 import {
   TEX_BRAKE_LIGHTS,
@@ -53,19 +52,24 @@ export class DriveScene extends Phaser.Scene {
   private pedestrianSprites: Phaser.GameObjects.Image[] = [];
   private signalViews!: SignalViews;
   private resultsScheduled = false;
+  private route: RouteRef = { levelIndex: 0, routeIndex: 0 };
 
   constructor() {
     super('Drive');
   }
 
-  create(): void {
+  create(data: RouteRef): void {
+    this.route = data;
+    const routeDef = activeLevels.levels[data.levelIndex]?.routes[data.routeIndex];
+    if (!routeDef) throw new Error(`No route ${data.routeIndex + 1} in level ${data.levelIndex + 1}`);
     // The scene object is reused when a run restarts: reset per-run fields.
     this.resultsScheduled = false;
+    this.stepper.reset();
     this.pendingGear = null;
     this.pendingIndicator = null;
     this.cameras.main.setBackgroundColor(0x86a06f);
 
-    const world = parseTiledMap(JSON.parse(testLoopMap));
+    const world = loadMap(routeDef.map);
     this.ctx = createDriveContext(world, activeRegion, activeScoring);
     this.drive = createDriveState(this.ctx, this.cameraMode);
     this.prevCar = this.drive.car;
@@ -83,7 +87,7 @@ export class DriveScene extends Phaser.Scene {
     };
 
     this.controls = new KeyboardControls(this);
-    this.scene.launch('Hud');
+    this.scene.launch('Hud', data);
 
     if (import.meta.env.DEV) {
       // Hook for browser checks during development (e.g. zooming out). Not in builds.
@@ -99,6 +103,11 @@ export class DriveScene extends Phaser.Scene {
 
   override update(_time: number, deltaMs: number): void {
     const frame = this.controls.read();
+    if (frame.pause && !this.drive.ended) {
+      this.scene.pause();
+      this.scene.launch('Pause', this.route);
+      return;
+    }
     if (frame.toggleCamera) this.cameraMode = this.cameraMode === 'car-up' ? 'north-up' : 'car-up';
     if (frame.toggleGear) this.pendingGear = this.drive.car.gear === 'D' ? 'R' : 'D';
     if (frame.indicatorLeft) this.pendingIndicator = 'left';
@@ -142,6 +151,7 @@ export class DriveScene extends Phaser.Scene {
     this.resultsScheduled = true;
     const { score } = this.drive;
     const data: ResultsData = {
+      route: this.route,
       ended,
       score,
       maxScore: this.ctx.maxScore,

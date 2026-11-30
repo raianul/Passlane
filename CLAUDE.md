@@ -118,7 +118,9 @@ Each region folder holds:
 - `progression.json`: pass thresholds, star thresholds, exam rules (see
   "Progression")
 - `levels/`: level and route definitions (which map, which rules are active,
-  scripted events, decision moments)
+  scripted events, decision moments). `levels/levels.json` lists the levels
+  in order, each with `topicKey` and exactly `routesPerLevel` routes
+  (`id`, `map` = file name in `src/maps`), or none while not built yet.
 - `signs/`: sign sprites and their IDs
 - `strings/`: localized UI text and fault explanations
 
