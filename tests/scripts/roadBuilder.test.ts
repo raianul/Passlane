@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MapBuilder, type DrivingSide } from '../../scripts/roads/builder.ts';
+import { MapBuilder, bend, type DrivingSide } from '../../scripts/roads/builder.ts';
 import { parseRegionRules } from '../../src/core/region';
 import { createNavPlan, createNavState } from '../../src/core/route/navigation';
 import { maneuvers } from '../../src/core/route/planner';
@@ -179,6 +179,20 @@ describe('MapBuilder options', () => {
     expect(() => b().road('r', { from: 'A', to: 'B' }).sign('x', 'fwd', 1, 'stop').start('r', 'fwd', 1, 1).build()).toThrow(
       /unknown road "x"/,
     );
+  });
+});
+
+describe('bend', () => {
+  it('runs from just after the start to the end, without kinks', () => {
+    const pts = bend([0, 0], [10, 0], [10, 10], 8);
+    expect(pts).toHaveLength(8);
+    expect(pts.at(-1)).toEqual([10, 10]);
+    // Leaves along start -> control, arrives along control -> end; turns a little at every point.
+    const headings = [[0, 0] as const, ...pts].slice(1).map((p, i, a) => (i === 0 ? Math.atan2(p[1], p[0]) : Math.atan2(p[1] - a[i - 1]![1], p[0] - a[i - 1]![0])));
+    for (let i = 1; i < headings.length; i++) {
+      expect(headings[i]! - headings[i - 1]!).toBeGreaterThan(0);
+      expect(headings[i]! - headings[i - 1]!).toBeLessThan(Math.PI / 12);
+    }
   });
 });
 

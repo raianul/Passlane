@@ -186,7 +186,15 @@ Conventions (parser: `src/core/world/tiled.ts`):
   junctions, stop lines, signal and sign posts, zone signs, zebras, traffic
   and the route are derived, for either driving side. Lane names are
   `<road>-<fwd|rev>-<index>`. In the dev server, `?map=<name>` drives a map
-  directly and `?unlockAll` opens every built route.
+  directly and `?unlockAll` opens every built route. Use `bend()` from the
+  builder for curves in `via` (short pieces, no kinks).
+- Level maps are `l<level>-r<route>` (e.g. `l1-r2`). The player always
+  arrives on the road with priority at a junction until the level that
+  teaches the missing rule (give way, give way to the right: level 3), and
+  no oncoming traffic crosses a left turn before level 3.
+- Every level route has a test (`tests/regions/`) that drives it with the
+  careful test driver (`tests/helpers/carefulDriver.ts`): it must finish
+  with only rewards, 100 % and 3 stars.
 
 ## Rules to implement (V1, EU/German)
 

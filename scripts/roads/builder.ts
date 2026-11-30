@@ -168,6 +168,24 @@ function crossings(pts: readonly V[], poly: readonly V[]): number[] {
   return out.sort((a, b) => a - b);
 }
 
+/**
+ * Points of a smooth bend for a road's `via`: a quadratic curve from `from`
+ * (not included) to `to` (included), pulled towards `control`, in `segments`
+ * short straight pieces. Chain bends so each control, the shared point and
+ * the next control lie on one line, and the road has no kinks.
+ */
+export function bend(from: Pt, control: Pt, to: Pt, segments = 8): Pt[] {
+  const out: Pt[] = [];
+  for (let i = 1; i <= segments; i++) {
+    const t = i / segments;
+    const a = (1 - t) * (1 - t);
+    const b = 2 * (1 - t) * t;
+    const c = t * t;
+    out.push([a * from[0] + b * control[0] + c * to[0], a * from[1] + b * control[1] + c * to[1]]);
+  }
+  return out;
+}
+
 const compass = (heading: number): number => ((((heading * 180) / Math.PI + 90) % 360) + 360) % 360;
 
 // --- Builder -----------------------------------------------------------------

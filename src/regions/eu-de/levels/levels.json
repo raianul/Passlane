@@ -1,5 +1,5 @@
 {
-  "_comment": "TODO(M9): Level 1 routes are placeholders on the test loop; levels 2-8 have no routes yet (shown as coming soon).",
+  "_comment": "Levels 2-8 have no routes yet (shown as coming soon).",
   "routesPerLevel": 3,
   "levels": [
     {
@@ -9,15 +9,15 @@
       "routes": [
         {
           "id": "L1-R1",
-          "map": "test-loop"
+          "map": "l1-r1"
         },
         {
           "id": "L1-R2",
-          "map": "test-loop"
+          "map": "l1-r2"
         },
         {
           "id": "L1-R3",
-          "map": "test-loop"
+          "map": "l1-r3"
         }
       ]
     },
