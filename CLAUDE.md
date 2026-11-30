@@ -1,0 +1,269 @@
+# Passlane: Safe Driving Browser Game
+
+A top-down 2D browser game where the player drives a car and is scored on
+following **textbook traffic rules**, like a driving test. There are no
+passengers, missions or chaotic traffic. On-screen directions tell the player
+where to go ("In 80 m, turn right"), and the player earns points for correct
+driving and loses points for faults.
+
+- **V1:** EU, using German rules (StVO): right-hand traffic, km/h
+- **V2:** Bangladesh (BRTA rules): left-hand traffic, km/h
+- **Later:** US and other countries
+
+The player picks a region at the start. **Everything region-specific comes from
+config, never from code.**
+
+## Tech stack
+
+- Phaser 3 + TypeScript (strict mode) + Vite
+- Vitest for unit tests
+- Tiled (`.tmj` JSON) for maps
+- Static hosting (GitHub Pages, Netlify or Vercel). No backend in V1.
+
+## Commands
+
+```bash
+npm install
+npm run dev        # Vite dev server
+npm run build      # production build into dist/
+npm run test       # Vitest
+npm run lint       # ESLint
+npm run typecheck  # tsc --noEmit
+```
+
+Before saying a task is done, run `typecheck`, `lint` and `test`.
+
+## Architecture
+
+```
+src/
+  core/        # Pure TypeScript game logic. NO Phaser imports here.
+    sim/       # car physics, fixed-timestep loop, world model
+    rules/     # rule checkers (one file per rule family)
+    scoring/   # score, fault log, pass/fail
+    route/     # navigation, route instructions, rerouting
+    progression/ # pass rules, stars, unlocking (no localStorage access here)
+    events/    # scripted hazard events and decision moments
+  regions/
+    eu-de/     # rules.json, scoring.json, signs/, strings/
+    bd/        # (V2)
+  game/        # Phaser layer: scenes, rendering, input, HUD
+    scenes/    # Boot, RegionSelect, Menu, LevelSelect, Drive, Results
+    hud/       # navigation panel, score, speed, indicators, fault log
+  maps/        # Tiled maps (.tmj) and tilesets
+  i18n/        # string tables; all UI text uses keys
+tests/         # Vitest tests, mirroring src/core
+```
+
+### Core rules
+
+1. **`src/core` must never import Phaser.** It takes inputs (steering,
+   throttle, brake, indicator) and world state, and returns new state plus
+   rule events. That keeps the logic testable without a browser.
+2. **Phaser only renders and reads input.** Scenes call into `core` and draw
+   the result. Game rules are never decided inside a scene.
+3. **Fixed timestep simulation** (60 Hz), separate from rendering.
+4. **Internal units are meters, seconds and m/s.** Convert to pixels and to
+   km/h or mph in exactly one place each.
+5. **No hard-coded driving side.** Use `region.drivingSide` (`"right"` or
+   `"left"`) and the lane direction data from the map. If code says
+   "right lane" or "left turn crosses traffic", it must derive that from the
+   region. Bangladesh (V2) must work by swapping config and maps, not by
+   rewriting logic.
+6. **Renderer-independent world model.** Tiled maps are parsed into a core
+   world model (lanes, markings, signs, signals, junctions, zones). Renderers
+   draw that model; they never read Tiled data or Phaser tilemaps directly.
+   Signs and signals store the direction they face. This keeps a later 3D
+   cockpit view possible without changing rules, scoring or maps.
+7. **The HUD reads only core state** (score, faults, navigation, speed,
+   indicators), so any view can reuse it.
+
+## Camera (top-down view)
+
+Default mode is **car-up with delayed rotation**; north-up is a setting.
+
+- The camera follows the car. During a turn the map stays still and the car
+  visibly rotates, so the player sees the turn.
+- After the turn, once the car has left the junction area and stayed
+  roughly aligned with the new lane for a short moment, the map rotates
+  smoothly (about 0.5 s) until the new road points straight up.
+- The target angle comes from the **lane direction in the map**, not the
+  car's exact heading, so steering wiggles never rotate the view.
+- Lane changes: no rotation. Roundabouts: no rotation inside, one rotation
+  after the exit. Gentle curves without a junction: the view follows the
+  road direction slowly. Reversing and parking: rotation frozen.
+- The HUD never rotates.
+- Timing values (delay, rotation duration) are constants in one camera
+  config, tuned by playtesting.
+
+## Region config
+
+Each region folder holds:
+
+- `rules.json`: driving side, speed units, default speed limits per zone,
+  enabled rules and their parameters (for example `turnOnRed: false`,
+  `giveWayToRight: true`, `zebraAtSignals: false`)
+- `scoring.json`: points per event and severity
+- `progression.json`: pass thresholds, star thresholds, exam rules (see
+  "Progression")
+- `levels/`: level and route definitions (which map, which rules are active,
+  scripted events, decision moments)
+- `signs/`: sign sprites and their IDs
+- `strings/`: localized UI text and fault explanations
+
+Every rule entry should cite its source, for example `"source": "StVO §26"`.
+**Do not invent traffic rules.** If you aren't sure a rule is correct for the
+region, leave it out and add a `TODO(rules):` comment for the human to check.
+
+## Map model (Tiled object layers)
+
+- `lanes`: polylines with a travel direction, lane ID and road ID
+- `markings`: line segments of type `solid`, `dashed`, `double-solid` or `stop-line`
+- `crossings`: `zebra` or `signal` (crosswalk with a pedestrian light)
+- `signals`: traffic lights with a phase group ID
+- `signs`: sign ID, position, and the lanes it applies to
+- `zones`: speed-limit polygons
+- `junctions`: junction areas with a priority type (`signals`, `priority-road`, `give-way-right`)
+- `route`: waypoints and the required lane before each turn
+
+## Rules to implement (V1, EU/German)
+
+Each rule checker emits `RuleEvent { ruleId, severity, points, messageKey, position }`.
+Severities are `reward`, `minor`, `serious` and `critical`.
+
+- **Lane discipline:** crossing a solid line is a serious fault; crossing a
+  dashed line without an indicator is a minor fault; straddling lanes too long
+  is a minor fault; turning from the wrong lane is a serious fault
+- **Indicators:** required before lane changes and turns, and when exiting
+  a roundabout; a late indicator is a minor fault
+- **Zebra crossings:** stop when a pedestrian is waiting or crossing; any
+  wheel on the stripes while stopped is a minor fault; driving through while
+  someone is crossing is a critical fault
+- **Traffic lights:** stop before the stop line on red; running a red light
+  is a critical fault; stopping past the line is a minor fault
+- **Signs:** stop sign (full stop required), give way, priority road
+- **Give way to the right** at unmarked junctions
+- **Speed zones:** for example 30 zone, built-up area 50, rural roads 100
+- **Following distance**
+- **Roundabouts**
+- **Parking:** parallel and reverse
+- **Collision with a pedestrian or vehicle:** critical fault, run ends
+
+German specifics to respect: zebra crossings are never combined with traffic
+lights (use a `signal` crossing there), there is no turning right on red
+unless a green arrow sign is present, and give way to the right applies when
+nothing else is signed.
+
+## Scoring
+
+Values live in `scoring.json`, never in code. Starting values:
+
+- Rewards: +10 to +20 (correct indicator, proper stop, clean turn)
+- Minor fault: −5 to −10
+- Serious fault: −30
+- Critical fault: the run fails immediately
+
+At the end, the Results scene shows Pass/Fail, stars, and the fault log, with a
+short explanation of each mistake.
+
+## Levels
+
+Each level matches one topic area of the German theory test, ordered so skills
+build on each other. Each level has **3 routes** of increasing difficulty.
+
+| Level | Topic (DE) | Player practises |
+|---|---|---|
+| 1 | Behaviour in traffic (Verhalten im Verkehr) | pulling away, lane keeping, indicators, lane changes, speed limits, following distance |
+| 2 | Road signs (Verkehrszeichen) | stop, give way, speed signs, no entry, one-way, Zone 30, play street, no overtaking |
+| 3 | Priority (Vorfahrt / Vorrang) | give way to the right, priority road, traffic lights, turning across oncoming traffic, pedestrians and cyclists when turning |
+| 4 | Danger teaching (Gefahrenlehre) | scripted hazards: ball rolling into the road, door opening, bus at a stop, rain or fog, cyclist in blind spot |
+| 5 | Environmental protection (Umweltschutz) | eco-driving: smooth acceleration, coasting to red lights, no idling, environmental zone signs; fuel meter in HUD |
+| 6 | Technology (Technik) | warning lights while driving (pull over safely), headlights in tunnel or at dusk, emergency braking |
+| 7 | Rules for operating vehicles (Vorschriften über den Betrieb der Fahrzeuge) | pre-drive check, breakdown procedure (hazard lights, warning triangle) |
+| 8 | Driver fitness (Eignung und Befähigung von Kraftfahrern) | fatigue breaks, ignoring a ringing phone, night driving, not driving after drinking |
+| → | Exam practice | random route mixing rules from all levels |
+
+The specific rules behind each level still follow "Do not invent traffic
+rules": anything unverified gets a `TODO(rules):` instead.
+
+Supporting systems:
+
+- **Hazard events** (level 4): scripted, deterministic events placed on a
+  route. They are lessons, not chaos; normal AI traffic still obeys the rules.
+- **Decision moments** (levels 6 to 8): the sim pauses and the player picks
+  one of 2 or 3 options (for example "Your phone rings: answer / ignore /
+  pull over"). Each option maps to a `RuleEvent`. Options and outcomes come
+  from region config.
+
+## Progression
+
+All numbers live in `progression.json`, never in code. A route's **maximum
+score** is the sum of the reward points available on it (turns, junctions,
+signs, hazards, decisions), known in advance from the route definition.
+
+**A route run passes if:**
+
+1. there is no critical fault (which ends the run immediately),
+2. there is at most 1 serious fault, and
+3. the score is at least **70 %** of the maximum.
+
+**Stars:** 1 star at 70 %, 2 at 85 %, 3 at 95 %. Replays keep the best result.
+
+**Unlocking:** passing a route unlocks the next route; passing all 3 routes
+unlocks the next level; passing all 8 levels unlocks exam practice.
+
+**Exam practice** is stricter: no critical fault, **no** serious fault, and at
+least **80 %**.
+
+Progress (passed routes, best score, stars) is saved in `localStorage`.
+
+## Milestones (build in order, one per session)
+
+V1: core systems and levels 1 to 3.
+
+1. Project scaffold, car movement, camera
+2. Road with lanes and line-crossing detection
+3. Indicators and lane-change rules
+4. Navigation prompts, turns and lane selection
+5. Zebra crossing and pedestrians
+6. Traffic lights and signs
+7. Scoring, fault log, Results screen (pass rules and stars)
+8. Progression: level and route select, unlocking, saving to `localStorage`
+9. Level 1 routes (Behaviour in traffic)
+10. Level 2 routes (Road signs)
+11. Level 3 routes (Priority)
+12. Region select screen (EU only active; Bangladesh shown as "coming soon")
+
+After V1:
+
+- Hazard event system and level 4
+- Eco meter and level 5
+- Decision moments and levels 6 to 8
+- Exam practice
+- Roundabouts, multi-lane roads and highway routes, added to the levels where
+  they fit
+- Cockpit view (3D, likely Three.js; ask before adding it): a second
+  renderer the player can switch to, built from the same core world model.
+  Adds mirror and shoulder checks (Schulterblick) as scored rules.
+
+## Working conventions
+
+- Keep changes small and scoped to the current milestone.
+- Write Vitest tests for every rule checker in `src/core/rules`.
+- Ask before adding a new dependency.
+- All player-facing text goes through `i18n` keys (Bangla comes in V2).
+- AI traffic and pedestrians always obey the rules; there is no chaotic traffic.
+- Visual reference: a top-down city junction with HUD panels for navigation
+  (top left), score and region badge (top right), speed and indicators
+  (bottom left), and the fault log (bottom right).
+  - Score panel: score against the route's maximum with a progress bar
+    marked at the pass threshold, plus "Level N · Topic · Route x/3".
+  - Fault log: critical count and serious count against the limit
+    (for example "Serious 0/1"), plus a pass status line.
+  - Controls: arrow keys or WASD, Q and E for indicators, Space for the
+    handbrake, R to switch between drive and reverse (only when stopped;
+    automatic gearbox, so braking never turns into reversing), V to switch
+    camera view, Esc to pause. Show a controls hint on the first route.
+  - One-off key presses use key 'down' events, not Phaser's `JustDown`,
+    which loses a tap released within the same frame.
+  - 16:9 canvas scaled to fit the window; desktop first, touch later.

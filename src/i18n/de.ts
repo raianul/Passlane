@@ -1,0 +1,13 @@
+import type { StringKey } from './en';
+
+/** German UI strings. Must define every key that en.ts defines. */
+export const de: Record<StringKey, string> = {
+  'hud.unit.kmh': 'km/h',
+  'hud.unit.mph': 'mph',
+  'hud.gear.D': 'D',
+  'hud.gear.R': 'R',
+  'hud.camera.car-up': 'Ansicht: Fahrzeug oben',
+  'hud.camera.north-up': 'Ansicht: Norden oben',
+  'hud.controls':
+    '↑/W Gas   ↓/S Bremse   ←→/A D lenken\nLeertaste Handbremse   R Vorwärts/Rückwärts (im Stand)   V Kameraansicht',
+};
