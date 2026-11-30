@@ -156,3 +156,18 @@ export function wheelPositions(car: CarState, params: CarParams): Vec2[] {
   });
   return [at(halfBase, -halfTrack), at(halfBase, halfTrack), at(-halfBase, -halfTrack), at(-halfBase, halfTrack)];
 }
+
+/** Corners of the car body: front-left, front-right, rear-right, rear-left (a polygon in order). */
+export function bodyCorners(car: CarState, params: CarParams): Vec2[] {
+  const fx = Math.cos(car.heading);
+  const fy = Math.sin(car.heading);
+  const rx = -fy;
+  const ry = fx;
+  const hl = params.length / 2;
+  const hw = params.width / 2;
+  const at = (along: number, side: number): Vec2 => ({
+    x: car.x + fx * along + rx * side,
+    y: car.y + fy * along + ry * side,
+  });
+  return [at(hl, -hw), at(hl, hw), at(-hl, hw), at(-hl, -hw)];
+}

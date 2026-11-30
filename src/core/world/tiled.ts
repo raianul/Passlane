@@ -1,12 +1,17 @@
 import type { Vec2 } from '../geometry';
+import { dist } from '../geometry';
 import {
+  CROSSING_TYPES,
   JUNCTION_PRIORITIES,
   MARKING_TYPES,
+  type Crossing,
+  type CrossingType,
   type Junction,
   type JunctionPriority,
   type Lane,
   type Marking,
   type MarkingType,
+  type PedestrianSpec,
   type Spawn,
   type World,
 } from './world';
@@ -22,6 +27,14 @@ import {
  * - `markings` layer: polylines. The object type is the marking type
  *   (solid, dashed, double-solid, stop-line). Optional `width` (float, m).
  * - `junctions` layer: polygons. Property `priority`.
+ * - `crossings` layer (optional): two-point polylines from kerb to kerb.
+ *   The object type is the crossing type (zebra, signal). Optional `width`
+ *   (float, m): depth of the striped band along the road.
+ * - `pedestrians` layer (optional): points near a crossing's kerb end.
+ *   Properties `crossing` (string, the crossing's name) and
+ *   `triggerDistance` (float, m): the pedestrian appears at the kerb when
+ *   the car comes this close to the crossing. They start from the kerb end
+ *   nearest the point.
  * - `route` layer: a point object named `start` with property `headingDeg`
  *   (compass degrees: 0 = north, 90 = east); optional points `wp1`, `wp2`, ...
  *   (driven in number order) and `finish`. Place each point inside the lane
@@ -29,6 +42,9 @@ import {
  */
 
 /** Painted line width when a marking doesn't set one, m. Visual only. */
+/** Striped band depth when a crossing doesn't set one, m. TODO(rules): check the usual zebra depth (R-FGÜ). */
+const DEFAULT_CROSSING_WIDTH = 4;
+
 const DEFAULT_MARKING_WIDTH: Record<MarkingType, number> = {
   solid: 0.12,
   dashed: 0.12,
@@ -171,6 +187,33 @@ export function parseTiledMap(raw: unknown): World {
     };
   });
 
+  const crossings: Crossing[] = objectLayer(layers, 'crossings', false).map((obj) => {
+    const where = objectLabel('crossings', obj);
+    if (!obj.name) fail(`${where}: crossings need a name`);
+    const type = obj.type ?? obj.class;
+    if (!CROSSING_TYPES.includes(type as CrossingType)) {
+      fail(`${where}: type must be one of ${CROSSING_TYPES.join(', ')} (got "${String(type)}")`);
+    }
+    const pts = polylineOf('crossings', obj, ppm);
+    if (pts.length !== 2) fail(`${where}: must be a straight line with exactly 2 points, kerb to kerb`);
+    const width = prop(obj.properties, 'width') ?? DEFAULT_CROSSING_WIDTH;
+    if (typeof width !== 'number' || !(width > 0)) fail(`${where}: width must be a positive number`);
+    return { id: obj.name, type: type as CrossingType, points: [pts[0] as Vec2, pts[1] as Vec2], width };
+  });
+
+  const pedestrians: PedestrianSpec[] = objectLayer(layers, 'pedestrians', false).map((obj) => {
+    const where = objectLabel('pedestrians', obj);
+    if (!obj.point) fail(`${where} must be a point`);
+    const crossingId = stringProp(obj.properties, 'crossing', where);
+    const crossing = crossings.find((c) => c.id === crossingId);
+    if (!crossing) fail(`${where}: no crossing named "${crossingId}"`);
+    const triggerDistance = numberProp(obj.properties, 'triggerDistance', where);
+    if (triggerDistance <= 0) fail(`${where}: triggerDistance must be positive`);
+    const p = { x: obj.x / ppm, y: obj.y / ppm };
+    const startEnd = dist(p, crossing.points[0]) <= dist(p, crossing.points[1]) ? 0 : 1;
+    return { id: obj.name || `pedestrian-${obj.id}`, crossingId, startEnd, triggerDistance };
+  });
+
   const routeObjects = objectLayer(layers, 'route', true);
   const start = routeObjects.find((o) => o.name === 'start' && o.point);
   if (!start) fail('route layer needs a point object named "start"');
@@ -189,5 +232,5 @@ export function parseTiledMap(raw: unknown): World {
   const finishObj = routeObjects.find((o) => o.point && o.name === 'finish');
   const route = { waypoints, finish: finishObj ? toPoint(finishObj) : null };
 
-  return { width: widthPx / ppm, height: heightPx / ppm, lanes, markings, junctions, spawn, route };
+  return { width: widthPx / ppm, height: heightPx / ppm, lanes, markings, junctions, crossings, pedestrians, spawn, route };
 }

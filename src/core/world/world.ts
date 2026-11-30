@@ -37,6 +37,32 @@ export interface Junction {
   priority: JunctionPriority;
 }
 
+export type CrossingType = 'zebra' | 'signal';
+export const CROSSING_TYPES: readonly CrossingType[] = ['zebra', 'signal'];
+
+/**
+ * A pedestrian crossing: `zebra` (Zeichen 293) or `signal` (crosswalk with a
+ * pedestrian light). German zebras are never combined with traffic lights.
+ */
+export interface Crossing {
+  id: string;
+  type: CrossingType;
+  /** Walking line across the road, kerb to kerb: exactly two points. */
+  points: [Vec2, Vec2];
+  /** Depth of the striped band along the road, m. */
+  width: number;
+}
+
+/** A pedestrian who will use a crossing during the drive. */
+export interface PedestrianSpec {
+  id: string;
+  crossingId: string;
+  /** The kerb end of the crossing the pedestrian starts from: 0 = points[0], 1 = points[1]. */
+  startEnd: 0 | 1;
+  /** The pedestrian appears at the kerb once the car is this close to the crossing, m. */
+  triggerDistance: number;
+}
+
 export interface Spawn {
   position: Vec2;
   heading: number;
@@ -55,6 +81,8 @@ export interface World {
   lanes: Lane[];
   markings: Marking[];
   junctions: Junction[];
+  crossings: Crossing[];
+  pedestrians: PedestrianSpec[];
   spawn: Spawn;
   route: RouteSpec;
 }

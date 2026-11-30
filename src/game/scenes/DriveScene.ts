@@ -13,7 +13,13 @@ import { DRIVE_UPDATE, type DriveSnapshot } from '../events';
 import { KeyboardControls } from '../input';
 import { activeRegion, activeScoring } from '../region';
 import { cameraRotationFor, toPx } from '../render/scale';
-import { TEX_BRAKE_LIGHTS, TEX_INDICATOR_LEFT, TEX_INDICATOR_RIGHT, TEX_PLAYER_CAR } from '../render/textures';
+import {
+  TEX_BRAKE_LIGHTS,
+  TEX_INDICATOR_LEFT,
+  TEX_INDICATOR_RIGHT,
+  TEX_PEDESTRIAN,
+  TEX_PLAYER_CAR,
+} from '../render/textures';
 import { drawWorld } from '../render/worldRenderer';
 
 /** How far ahead of the car the camera looks, m. Puts the car below screen center. */
@@ -39,6 +45,7 @@ export class DriveScene extends Phaser.Scene {
   /** Overlays drawn with the car's transform: brake lights, left and right indicators. */
   private brakeSprite!: Phaser.GameObjects.Image;
   private indicatorSprites!: Record<IndicatorSide, Phaser.GameObjects.Image>;
+  private pedestrianSprites: Phaser.GameObjects.Image[] = [];
 
   constructor() {
     super('Drive');
@@ -54,6 +61,7 @@ export class DriveScene extends Phaser.Scene {
     this.prevUpHeading = this.drive.camera.upHeading;
 
     drawWorld(this, world);
+    this.pedestrianSprites = this.drive.pedestrians.map(() => this.add.image(0, 0, TEX_PEDESTRIAN).setVisible(false));
     this.carSprite = this.add.image(0, 0, TEX_PLAYER_CAR);
     this.brakeSprite = this.add.image(0, 0, TEX_BRAKE_LIGHTS).setVisible(false);
     this.indicatorSprites = {
@@ -126,6 +134,11 @@ export class DriveScene extends Phaser.Scene {
     for (const side of ['left', 'right'] as const) {
       this.indicatorSprites[side].setPosition(x, y).setRotation(heading).setVisible(lit === side);
     }
+    // Pedestrians walk ~2 cm per step, so they are drawn at the latest state without blending.
+    this.drive.pedestrians.forEach((ped, i) => {
+      const visible = ped.phase === 'waiting' || ped.phase === 'crossing';
+      this.pedestrianSprites[i]?.setVisible(visible).setPosition(toPx(ped.position.x), toPx(ped.position.y)).setRotation(ped.heading);
+    });
 
     const up = lerpAngle(this.prevUpHeading, this.drive.camera.upHeading, alpha);
     const cam = this.cameras.main;

@@ -39,6 +39,31 @@
       "severity": "reward",
       "points": 10,
       "messageKey": "reward.turn.clean"
+    },
+    "zebra.passed-crossing": {
+      "severity": "critical",
+      "points": 0,
+      "messageKey": "fault.zebra.passed-crossing"
+    },
+    "zebra.passed-waiting": {
+      "severity": "serious",
+      "points": -30,
+      "messageKey": "fault.zebra.passed-waiting"
+    },
+    "zebra.stopped-on-crossing": {
+      "severity": "minor",
+      "points": -5,
+      "messageKey": "fault.zebra.stopped-on-crossing"
+    },
+    "zebra.yield": {
+      "severity": "reward",
+      "points": 15,
+      "messageKey": "reward.zebra.yield"
+    },
+    "collision.pedestrian": {
+      "severity": "critical",
+      "points": 0,
+      "messageKey": "fault.collision.pedestrian"
     }
   }
 }

@@ -31,4 +31,9 @@ export const RULE_IDS = {
   turnLate: 'turn.indicator-late',
   turnWrongLane: 'turn.wrong-lane',
   turnClean: 'turn.clean',
+  zebraPassedCrossing: 'zebra.passed-crossing',
+  zebraPassedWaiting: 'zebra.passed-waiting',
+  zebraStoppedOnCrossing: 'zebra.stopped-on-crossing',
+  zebraYield: 'zebra.yield',
+  collisionPedestrian: 'collision.pedestrian',
 } as const;

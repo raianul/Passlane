@@ -13,7 +13,8 @@ import euDeScoring from '../../../src/regions/eu-de/scoring.json';
 import { followPath } from '../../helpers/autopilot';
 
 const DT = 1 / 60;
-const world = parseTiledMap(JSON.parse(testLoop));
+// Without pedestrians: these tests are about turns; the zebra has its own tests.
+const world = { ...parseTiledMap(JSON.parse(testLoop)), pedestrians: [] };
 const lane = (id: string) => world.lanes.find((l) => l.id === id)!;
 
 /** Cross street southbound lanes: outer (index 2) at x = 124.75, inner (index 1) at x = 128.25. */

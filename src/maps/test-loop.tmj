@@ -10,8 +10,8 @@
  "height": 65,
  "tilewidth": 16,
  "tileheight": 16,
- "nextlayerid": 5,
- "nextobjectid": 29,
+ "nextlayerid": 7,
+ "nextobjectid": 32,
  "properties": [
   {
    "name": "pixelsPerMeter",
@@ -504,6 +504,10 @@
       },
       {
        "x": -325,
+       "y": -465
+      },
+      {
+       "x": -325,
        "y": -612.85
       },
       {
@@ -694,6 +698,10 @@
       },
       {
        "x": -339,
+       "y": 255
+      },
+      {
+       "x": -339,
        "y": 627.15
       },
       {
@@ -792,7 +800,7 @@
      ]
     },
     {
-     "id": 15,
+     "id": 16,
      "name": "R3-fwd-1",
      "type": "",
      "x": 513,
@@ -830,7 +838,7 @@
      ]
     },
     {
-     "id": 16,
+     "id": 17,
      "name": "R3-rev-1",
      "type": "",
      "x": 527,
@@ -868,7 +876,7 @@
      ]
     },
     {
-     "id": 17,
+     "id": 18,
      "name": "R3-fwd-2",
      "type": "",
      "x": 499,
@@ -906,7 +914,7 @@
      ]
     },
     {
-     "id": 18,
+     "id": 19,
      "name": "R3-rev-2",
      "type": "",
      "x": 541,
@@ -1323,13 +1331,34 @@
       },
       {
        "x": 0,
-       "y": -520
+       "y": -372
       }
      ]
     },
     {
      "id": 13,
      "name": "R2-center-4",
+     "type": "dashed",
+     "x": 160,
+     "y": 392,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -132
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "name": "R2-center-5",
      "type": "solid",
      "x": 160,
      "y": 260,
@@ -1417,8 +1446,8 @@
      ]
     },
     {
-     "id": 14,
-     "name": "R2-center-5",
+     "id": 15,
+     "name": "R2-center-6",
      "type": "dashed",
      "x": 260,
      "y": 160,
@@ -1438,7 +1467,7 @@
      ]
     },
     {
-     "id": 19,
+     "id": 20,
      "name": "R3-center-1",
      "type": "solid",
      "x": 520,
@@ -1459,7 +1488,7 @@
      ]
     },
     {
-     "id": 20,
+     "id": 21,
      "name": "R3-divider-1",
      "type": "dashed",
      "x": 506,
@@ -1480,7 +1509,7 @@
      ]
     },
     {
-     "id": 21,
+     "id": 22,
      "name": "R3-divider-2",
      "type": "solid",
      "x": 506,
@@ -1501,7 +1530,7 @@
      ]
     },
     {
-     "id": 22,
+     "id": 23,
      "name": "R3-divider-3",
      "type": "dashed",
      "x": 534,
@@ -1522,7 +1551,7 @@
      ]
     },
     {
-     "id": 23,
+     "id": 24,
      "name": "R3-divider-4",
      "type": "solid",
      "x": 534,
@@ -1555,7 +1584,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 24,
+     "id": 25,
      "name": "J-top",
      "type": "",
      "x": 492,
@@ -1591,7 +1620,7 @@
      ]
     },
     {
-     "id": 25,
+     "id": 26,
      "name": "J-bottom",
      "type": "",
      "x": 492,
@@ -1639,7 +1668,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 26,
+     "id": 29,
      "name": "start",
      "type": "",
      "point": true,
@@ -1658,7 +1687,7 @@
      ]
     },
     {
-     "id": 27,
+     "id": 30,
      "name": "wp1",
      "type": "",
      "point": true,
@@ -1670,7 +1699,7 @@
      "visible": true
     },
     {
-     "id": 28,
+     "id": 31,
      "name": "finish",
      "type": "",
      "point": true,
@@ -1680,6 +1709,82 @@
      "height": 0,
      "rotation": 0,
      "visible": true
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name": "crossings",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 27,
+     "name": "Z-west",
+     "type": "zebra",
+     "x": 146,
+     "y": 400,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 28,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "name": "pedestrians",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 28,
+     "name": "ped-1",
+     "type": "",
+     "point": true,
+     "x": 178,
+     "y": 400,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "crossing",
+       "type": "string",
+       "value": "Z-west"
+      },
+      {
+       "name": "triggerDistance",
+       "type": "float",
+       "value": 45
+      }
+     ]
     }
    ]
   }

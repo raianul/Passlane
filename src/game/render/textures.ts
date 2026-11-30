@@ -6,6 +6,22 @@ export const TEX_PLAYER_CAR = 'car-player';
 export const TEX_BRAKE_LIGHTS = 'car-brake-lights';
 export const TEX_INDICATOR_LEFT = 'car-indicator-left';
 export const TEX_INDICATOR_RIGHT = 'car-indicator-right';
+export const TEX_PEDESTRIAN = 'pedestrian';
+
+/** A person seen from above, facing +x: shoulders, arms and head. `radius` is the body radius in meters. */
+export function createPedestrianTexture(scene: Phaser.Scene, radius: number): void {
+  const size = Math.round(toPx(radius * 2));
+  const c = size / 2;
+  const g = scene.make.graphics({}, false);
+  // Shoulders: an ellipse wider across than deep.
+  g.fillStyle(0xd9534f);
+  g.fillEllipse(c, c, size * 0.55, size * 0.98);
+  // Head.
+  g.fillStyle(0x6b4a2b);
+  g.fillCircle(c + size * 0.04, c, size * 0.2);
+  g.generateTexture(TEX_PEDESTRIAN, size, size);
+  g.destroy();
+}
 
 /**
  * Draws the player car seen from above, pointing to +x (heading 0), and a

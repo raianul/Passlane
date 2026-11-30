@@ -26,10 +26,30 @@ import {
   type JunctionTurnContext,
   type JunctionTurnState,
 } from '../rules/junctionTurns';
+import { INITIAL_COLLISION_STATE, checkPedestrianCollisions, type CollisionState } from '../rules/collision';
+import { INITIAL_ZEBRA_STATE, checkZebras, type ZebraParams, type ZebraRules, type ZebraState } from '../rules/zebra';
+import { crossingFrame, type CrossingFrame } from '../world/crossing';
 import { buildRoadGraph, type RoadGraph } from '../world/graph';
 import { junctionAt, laneAt } from '../world/queries';
 import type { Marking, World } from '../world/world';
-import { DEFAULT_CAR_PARAMS, createCar, stepCar, wheelPositions, type CarInput, type CarParams, type CarState } from './car';
+import {
+  DEFAULT_CAR_PARAMS,
+  bodyCorners,
+  createCar,
+  isStopped,
+  stepCar,
+  wheelPositions,
+  type CarInput,
+  type CarParams,
+  type CarState,
+} from './car';
+import {
+  DEFAULT_PEDESTRIAN_PARAMS,
+  createPedestrians,
+  stepPedestrians,
+  type PedestrianParams,
+  type PedestrianState,
+} from './pedestrian';
 import {
   DEFAULT_INDICATOR_PARAMS,
   INDICATOR_OFF,
@@ -57,6 +77,11 @@ export interface DriveContext {
   graph: RoadGraph;
   nav: NavPlan;
   markingsById: ReadonlyMap<string, Marking>;
+  crossingFrames: ReadonlyMap<string, CrossingFrame>;
+  zebras: CrossingFrame[];
+  zebraRules: ZebraRules;
+  zebraParams: ZebraParams;
+  pedestrianParams: PedestrianParams;
 }
 
 /** After leaving a junction, how long to wait for the car to settle in a lane before judging the turn, s. */
@@ -97,6 +122,13 @@ export function createDriveContext(
       wrongLane: isRuleEnabled(region, RULE_IDS.turnWrongLane),
     },
   };
+  const zebraRules: ZebraRules = {
+    passedCrossing: isRuleEnabled(region, RULE_IDS.zebraPassedCrossing),
+    passedWaiting: isRuleEnabled(region, RULE_IDS.zebraPassedWaiting),
+    stoppedOnCrossing: isRuleEnabled(region, RULE_IDS.zebraStoppedOnCrossing),
+    yieldReward: isRuleEnabled(region, RULE_IDS.zebraYield),
+  };
+  const crossingFrames = new Map(world.crossings.map((c) => [c.id, crossingFrame(c)]));
   return {
     world,
     region,
@@ -110,6 +142,13 @@ export function createDriveContext(
     graph,
     nav: createNavPlan(graph, world.route, region.drivingSide),
     markingsById: new Map(world.markings.map((m) => [m.id, m])),
+    crossingFrames,
+    zebras: [...crossingFrames.values()].filter((f) => f.crossing.type === 'zebra'),
+    zebraRules,
+    zebraParams: {
+      approachMeters: zebraRules.yieldReward ? ruleParam(region, RULE_IDS.zebraYield, 'approachMeters') : 0,
+    },
+    pedestrianParams: DEFAULT_PEDESTRIAN_PARAMS,
   };
 }
 
@@ -124,6 +163,9 @@ export interface DriveState {
   laneChange: LaneChangeState;
   junctionTurns: JunctionTurnState;
   nav: NavState;
+  pedestrians: PedestrianState[];
+  zebra: ZebraState;
+  collisions: CollisionState;
 }
 
 export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): DriveState {
@@ -139,6 +181,9 @@ export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): Dri
     laneChange: INITIAL_LANE_CHANGE_STATE,
     junctionTurns: INITIAL_JUNCTION_TURN_STATE,
     nav: createNavState(ctx.nav, position),
+    pedestrians: createPedestrians(ctx.world.pedestrians, ctx.crossingFrames),
+    zebra: INITIAL_ZEBRA_STATE,
+    collisions: INITIAL_COLLISION_STATE,
   };
 }
 
@@ -159,6 +204,16 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
   const car = stepCar(state.car, input.car, ctx.carParams, dt);
   const indicator = stepIndicator(state.indicator, input.indicatorTap, car.heading, car.steerAngle, time, ctx.indicatorParams);
   const wheels = wheelPositions(car, ctx.carParams);
+  const pedestrians = stepPedestrians(
+    state.pedestrians,
+    ctx.world.pedestrians,
+    ctx.crossingFrames,
+    car,
+    ctx.carParams,
+    ctx.pedestrianParams,
+    time,
+    dt,
+  );
 
   const lane = laneAt(ctx.world, car, car.heading);
   const camera = stepCamera(
@@ -194,6 +249,24 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
   const turnResult = checkJunctionTurns(state.junctionTurns, car, lane, junction, indicator, time, ctx.junctionTurns);
   hits.push(...turnResult.hits);
 
+  const zebraResult = checkZebras(
+    state.zebra,
+    ctx.zebras,
+    { ...car, frontOffset: ctx.carParams.length / 2, stopped: isStopped(car, ctx.carParams), wheels },
+    pedestrians,
+    ctx.zebraParams,
+    ctx.zebraRules,
+  );
+  hits.push(...zebraResult.hits);
+
+  const collisionResult = checkPedestrianCollisions(
+    state.collisions,
+    bodyCorners(car, ctx.carParams),
+    pedestrians,
+    ctx.pedestrianParams.radius,
+  );
+  hits.push(...collisionResult.hits);
+
   const navResult = stepNav(state.nav, { car, lane: lane?.lane ?? null, pass: turnResult.pass, time }, ctx.nav);
   hits.push(...navResult.hits);
 
@@ -208,6 +281,9 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
       laneChange: laneResult.state,
       junctionTurns: turnResult.state,
       nav: navResult.nav,
+      pedestrians,
+      zebra: zebraResult.state,
+      collisions: collisionResult.state,
     },
     // Only rules the region enables are scored.
     events: hits.filter((h) => isRuleEnabled(ctx.region, h.ruleId)).map((hit) => resolveHit(ctx.scoring, hit)),

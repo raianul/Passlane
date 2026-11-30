@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { dashPolyline, offsetPolyline, type Vec2 } from '../../core/geometry';
-import type { Marking, World } from '../../core/world/world';
+import { crossingFrame } from '../../core/world/crossing';
+import type { Crossing, Marking, World } from '../../core/world/world';
 import { toPx } from './scale';
 
 const COLORS = {
@@ -17,6 +18,10 @@ const SEAM_OVERLAP_M = 0.05;
 // TODO(rules): check typical urban dash/gap lengths for Leitlinie (Zeichen 340).
 const DASH_M = 3;
 const GAP_M = 6;
+// Zebra stripes and gaps across the road. Visual only.
+// TODO(rules): check the standard stripe and gap widths for Zeichen 293.
+const ZEBRA_STRIPE_M = 0.5;
+const ZEBRA_GAP_M = 0.5;
 
 const toPxPoints = (pts: readonly Vec2[]): Phaser.Math.Vector2[] =>
   pts.map((p) => ({ x: toPx(p.x), y: toPx(p.y) }) as Phaser.Math.Vector2);
@@ -42,7 +47,28 @@ export function drawWorld(scene: Phaser.Scene, world: World): Phaser.GameObjects
   for (const j of world.junctions) g.fillPoints(toPxPoints(j.polygon), true);
 
   for (const m of world.markings) drawMarking(g, m);
+  g.fillStyle(COLORS.marking);
+  for (const c of world.crossings) if (c.type === 'zebra') drawZebra(g, c);
   return g;
+}
+
+/** White bars running with the traffic, spaced across the road from kerb to kerb, centered. */
+function drawZebra(g: Phaser.GameObjects.Graphics, crossing: Crossing): void {
+  const f = crossingFrame(crossing);
+  const [a] = crossing.points;
+  const pitch = ZEBRA_STRIPE_M + ZEBRA_GAP_M;
+  const count = Math.max(1, Math.floor((f.length + ZEBRA_GAP_M) / pitch));
+  const first = (f.length - (count * pitch - ZEBRA_GAP_M)) / 2;
+  const h = crossing.width / 2;
+  for (let i = 0; i < count; i++) {
+    const s0 = first + i * pitch;
+    const s1 = s0 + ZEBRA_STRIPE_M;
+    const p = (s: number, d: number): Vec2 => ({
+      x: a.x + f.across.x * s + f.along.x * d,
+      y: a.y + f.across.y * s + f.along.y * d,
+    });
+    g.fillPoints(toPxPoints([p(s0, -h), p(s1, -h), p(s1, h), p(s0, h)]), true);
+  }
 }
 
 function drawMarking(g: Phaser.GameObjects.Graphics, m: Marking): void {

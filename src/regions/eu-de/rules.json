@@ -43,6 +43,29 @@
     "turn.clean": {
       "enabled": true,
       "source": "Game reward, not a legal rule: a route turn with a timely indicator from the correct lane"
+    },
+    "zebra.passed-crossing": {
+      "enabled": true,
+      "source": "StVO §26 Abs. 1: at zebra crossings (Zeichen 293) vehicles must let people who are crossing, or recognisably want to cross, cross the road; approach at moderate speed and wait if necessary"
+    },
+    "zebra.passed-waiting": {
+      "enabled": true,
+      "source": "StVO §26 Abs. 1: at zebra crossings (Zeichen 293) vehicles must let people who are crossing, or recognisably want to cross, cross the road; approach at moderate speed and wait if necessary"
+    },
+    "zebra.stopped-on-crossing": {
+      "enabled": true,
+      "source": "StVO §26 Abs. 2: when traffic is held up, vehicles must not drive onto the crossing if they would have to wait on it"
+    },
+    "zebra.yield": {
+      "enabled": true,
+      "source": "Game reward, not a legal rule: let a pedestrian cross at a zebra crossing (StVO §26 Abs. 1). approachMeters is a game setting",
+      "params": {
+        "approachMeters": 30
+      }
+    },
+    "collision.pedestrian": {
+      "enabled": true,
+      "source": "StVO §1 Abs. 2: behave so that no one else is harmed or endangered"
     }
   }
 }

@@ -7,6 +7,10 @@
 // Loop center line: dashed on straights, solid on curves. Cross street:
 // solid center line; dashed lane dividers, solid on the approach to a junction.
 //
+// A zebra crossing spans the west side of the loop at y = ZEBRA_Y, on the
+// route north from the start, with a pedestrian waiting on the east kerb.
+// (German guidance puts zebras only on roads with one lane each way.)
+//
 // The map is data, so it may say which side traffic drives on. Everything
 // else in the game reads lanes from the map instead of assuming a side.
 
@@ -70,6 +74,10 @@ const CROSS_HALF = CROSS_LANES * LANE_WIDTH;
 const CROSS_X = 130;
 const CROSS_TOP = 40 + LOOP_HALF;
 const CROSS_BOTTOM = 220 - LOOP_HALF;
+const ZEBRA_Y = 100;
+const ZEBRA_WIDTH = 4;
+/** The pedestrian appears when the car is this far from the zebra, m. */
+const ZEBRA_TRIGGER = 45;
 /** Lane dividers are solid this far before each junction (no lane changes there). */
 const NO_CHANGE_ZONE = 15;
 
@@ -91,7 +99,9 @@ const roads = {
     pieces: [
       ['dashed', [P(CROSS_X - CROSS_HALF, 220), P(65, 220)]],
       ['solid', arc(65, 195, 25, 90, 180)],
-      ['dashed', [P(40, 195), P(40, 65)]],
+      // Center line breaks at the zebra crossing.
+      ['dashed', [P(40, 195), P(40, ZEBRA_Y + ZEBRA_WIDTH / 2)]],
+      ['dashed', [P(40, ZEBRA_Y - ZEBRA_WIDTH / 2), P(40, 65)]],
       ['solid', arc(65, 65, 25, 180, 270)],
       ['dashed', [P(65, 40), P(CROSS_X - CROSS_HALF, 40)]],
     ],
@@ -184,6 +194,27 @@ const junctionObjects = junctions.map(({ name, cx, cy }) =>
   ),
 );
 
+// Zebra across the west side of the loop, kerb to kerb (west to east).
+const crossingObjects = [
+  polyObject('Z-west', 'zebra', [P(40 - LOOP_HALF, ZEBRA_Y), P(40 + LOOP_HALF, ZEBRA_Y)], [prop('width', 'float', ZEBRA_WIDTH)]),
+];
+// Pedestrian on the east kerb: steps first into the northbound lane.
+const pedestrianObjects = [
+  {
+    id: nextId++,
+    name: 'ped-1',
+    type: '',
+    point: true,
+    x: px(40 + LOOP_HALF + 1),
+    y: px(ZEBRA_Y),
+    width: 0,
+    height: 0,
+    rotation: 0,
+    visible: true,
+    properties: [prop('crossing', 'string', 'Z-west'), prop('triggerDistance', 'float', ZEBRA_TRIGGER)],
+  },
+];
+
 // Start on the west side of the loop, in the northbound lane.
 const startObject = {
   id: nextId++,
@@ -232,7 +263,7 @@ const map = {
   height: tiles,
   tilewidth: TILE,
   tileheight: TILE,
-  nextlayerid: 5,
+  nextlayerid: 7,
   nextobjectid: nextId,
   properties: [prop('pixelsPerMeter', 'float', PIXELS_PER_METER)],
   tilesets: [],
@@ -241,6 +272,8 @@ const map = {
     layer(2, 'markings', markingObjects),
     layer(3, 'junctions', junctionObjects),
     layer(4, 'route', routeObjects),
+    layer(5, 'crossings', crossingObjects),
+    layer(6, 'pedestrians', pedestrianObjects),
   ],
 };
 

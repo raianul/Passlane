@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseTiledMap } from '../../../src/core/world/tiled';
 import testLoop from '../../../src/maps/test-loop.tmj?raw';
-import { tiledMap } from '../../helpers/tiled';
+import { tiledMap, zebraRoadMap } from '../../helpers/tiled';
 
 describe('parseTiledMap', () => {
   it('reads lanes, markings, junctions and the start point', () => {
@@ -45,7 +45,7 @@ describe('parseTiledMap', () => {
 
   it('rejects a map without a start point', () => {
     const raw = tiledMap({});
-    (raw.layers as { name: string; objects: unknown[] }[])[3]!.objects = [];
+    (raw.layers as { name: string; objects: unknown[] }[]).find((l) => l.name === 'route')!.objects = [];
     expect(() => parseTiledMap(raw)).toThrow(/start/);
   });
 
@@ -56,5 +56,37 @@ describe('parseTiledMap', () => {
     expect(world.junctions).toHaveLength(2);
     expect(world.markings.some((m) => m.type === 'solid')).toBe(true);
     expect(world.markings.some((m) => m.type === 'dashed')).toBe(true);
+    expect(world.crossings.map((c) => c.type)).toEqual(['zebra']);
+    expect(world.pedestrians).toHaveLength(1);
+  });
+
+  it('reads crossings and pedestrians', () => {
+    const world = parseTiledMap(zebraRoadMap());
+    expect(world.crossings[0]).toEqual({
+      id: 'Z',
+      type: 'zebra',
+      width: 4,
+      points: [{ x: 46.5, y: 50 }, { x: 53.5, y: 50 }],
+    });
+    // The pedestrian point is beside the east kerb, so they start from points[1].
+    expect(world.pedestrians[0]).toEqual({ id: 'P', crossingId: 'Z', startEnd: 1, triggerDistance: 40 });
+  });
+
+  it('treats crossings and pedestrians as optional layers', () => {
+    const world = parseTiledMap(tiledMap({}));
+    expect(world.crossings).toEqual([]);
+    expect(world.pedestrians).toEqual([]);
+  });
+
+  it('rejects a bad crossing type, a bent crossing, and a pedestrian for an unknown crossing', () => {
+    expect(() => parseTiledMap(tiledMap({ crossings: [{ name: 'Z', type: 'pelican', points: [[0, 0], [7, 0]] }] }))).toThrow(
+      /zebra, signal/,
+    );
+    expect(() => parseTiledMap(tiledMap({ crossings: [{ name: 'Z', points: [[0, 0], [3, 0], [7, 1]] }] }))).toThrow(
+      /exactly 2 points/,
+    );
+    expect(() =>
+      parseTiledMap(tiledMap({ pedestrians: [{ name: 'P', x: 0, y: 0, crossing: 'nope', triggerDistance: 10 }] })),
+    ).toThrow(/no crossing named "nope"/);
   });
 });
