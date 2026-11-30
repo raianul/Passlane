@@ -21,6 +21,7 @@ import {
   type Signal,
   type SignalPlan,
   type Spawn,
+  type VehicleSpec,
   type Zone,
   type ZoneType,
   type World,
@@ -52,6 +53,11 @@ import {
  *   speed-zone need `limit` (the number on the sign); speed-limit may set
  *   `directionDeg` (compass travel direction it applies to). Limits are in
  *   the map property `speedUnit` (kmh or mph), required when any are set.
+ * - `vehicles` layer (optional): points on a lane where a vehicle starts.
+ *   Properties `lanes` (comma-separated lane names in driving order),
+ *   `speed` (desired speed, in `speedUnit`), and either `startSeconds`
+ *   (default 0) or `triggerDistance` (m: appears when the player is this
+ *   close to the point).
  * - `crossings` layer (optional): two-point polylines from kerb to kerb.
  *   The object type is the crossing type (zebra, signal). Optional `width`
  *   (float, m): depth of the striped band along the road.
@@ -337,6 +343,30 @@ export function parseTiledMap(raw: unknown): World {
     return { id: obj.name || `pedestrian-${obj.id}`, crossingId, startEnd, triggerDistance };
   });
 
+  const vehicles: VehicleSpec[] = objectLayer(layers, 'vehicles', false).map((obj) => {
+    const where = objectLabel('vehicles', obj);
+    if (!obj.point) fail(`${where} must be a point`);
+    const laneIds = stringProp(obj.properties, 'lanes', where)
+      .split(',')
+      .map((id) => id.trim())
+      .filter((id) => id !== '');
+    for (const id of laneIds) if (!lanes.some((l) => l.id === id)) fail(`${where}: no lane named "${id}"`);
+    if (laneIds.length === 0) fail(`${where}: "lanes" must name at least one lane`);
+    if (!speedUnit) fail('map: vehicles need the map property "speedUnit"');
+    const trigger = prop(obj.properties, 'triggerDistance');
+    if (trigger !== undefined && (typeof trigger !== 'number' || !(trigger > 0))) fail(`${where}: triggerDistance must be positive`);
+    const startSeconds = prop(obj.properties, 'startSeconds') ?? 0;
+    if (typeof startSeconds !== 'number' || startSeconds < 0) fail(`${where}: startSeconds must be a number >= 0`);
+    return {
+      id: obj.name || `vehicle-${obj.id}`,
+      laneIds,
+      start: { x: obj.x / ppm, y: obj.y / ppm },
+      speed: speedFromDisplay(speedValue(obj.properties, where, 'speed'), speedUnit),
+      startSeconds,
+      triggerDistance: typeof trigger === 'number' ? trigger : null,
+    };
+  });
+
   const routeObjects = objectLayer(layers, 'route', true);
   const start = routeObjects.find((o) => o.name === 'start' && o.point);
   if (!start) fail('route layer needs a point object named "start"');
@@ -354,5 +384,5 @@ export function parseTiledMap(raw: unknown): World {
   const finishObj = routeObjects.find((o) => o.point && o.name === 'finish');
   const route = { waypoints, finish: finishObj ? toPoint(finishObj) : null };
 
-  return { width: widthPx / ppm, height: heightPx / ppm, lanes, markings, junctions, crossings, pedestrians, signals, signs, zones, spawn, route };
+  return { width: widthPx / ppm, height: heightPx / ppm, lanes, markings, junctions, crossings, pedestrians, signals, signs, zones, vehicles, spawn, route };
 }

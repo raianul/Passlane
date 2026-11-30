@@ -1,12 +1,20 @@
 import { pointInPolygon, type Vec2 } from '../geometry';
 import { approachTo, type CrossingFrame } from '../world/crossing';
 import type { PedestrianSpec } from '../world/world';
-import { bodyCorners, type CarParams, type CarState } from './car';
+import { bodyCorners, type CarParams } from './car';
+
+/** A car pedestrians watch: position, heading and speed are enough. */
+export interface MovingCar {
+  x: number;
+  y: number;
+  heading: number;
+  speed: number;
+}
 
 /**
  * Pedestrians who use crossings. They are deterministic and obey the rules
  * (StVO §25 Abs. 3: cross with regard to vehicle traffic): a pedestrian
- * waits at the kerb, visibly wanting to cross, and steps out only when the
+ * waits at the kerb, visibly wanting to cross, and steps out only when every
  * approaching car can still stop comfortably. A driver who comes in too
  * fast meets a pedestrian waiting at the kerb, never one stepping out in
  * front of the car.
@@ -71,7 +79,7 @@ export function createPedestrians(specs: readonly PedestrianSpec[], frames: Read
 }
 
 /** Whether the car could stop short of the crossing if a pedestrian stepped out now. */
-export function carCanStop(frame: CrossingFrame, car: CarState, carParams: CarParams, params: PedestrianParams): boolean {
+export function carCanStop(frame: CrossingFrame, car: MovingCar, carParams: Pick<CarParams, 'length' | 'width'>, params: PedestrianParams): boolean {
   if (bodyCorners(car, carParams).some((p) => pointInPolygon(p, frame.band))) return false;
   const approach = approachTo(frame, car, carParams.length / 2);
   if (!approach || approach.closingSpeed < params.standingSpeed) return true;
@@ -83,11 +91,13 @@ export function stepPedestrians(
   peds: readonly PedestrianState[],
   specs: readonly PedestrianSpec[],
   frames: ReadonlyMap<string, CrossingFrame>,
-  car: CarState,
-  carParams: CarParams,
+  car: MovingCar,
+  carParams: Pick<CarParams, 'length' | 'width'>,
   params: PedestrianParams,
   time: number,
   dt: number,
+  /** Other traffic (same size as the player's car): everyone approaching must be able to stop. */
+  others: readonly MovingCar[] = [],
 ): PedestrianState[] {
   return peds.map((ped, i) => {
     const spec = specs[i] as PedestrianSpec;
@@ -98,7 +108,7 @@ export function stepPedestrians(
         return approach && approach.distance <= spec.triggerDistance ? { ...ped, phase: 'waiting', since: time } : ped;
       }
       case 'waiting':
-        return time - ped.since >= params.waitSeconds && carCanStop(frame, car, carParams, params)
+        return time - ped.since >= params.waitSeconds && [car, ...others].every((c) => carCanStop(frame, c, carParams, params))
           ? { ...ped, phase: 'crossing', since: time }
           : ped;
       case 'crossing': {

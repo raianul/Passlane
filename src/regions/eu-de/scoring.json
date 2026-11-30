@@ -104,6 +104,16 @@
       "severity": "serious",
       "points": -30,
       "messageKey": "fault.speed.over-serious"
+    },
+    "collision.vehicle": {
+      "severity": "critical",
+      "points": 0,
+      "messageKey": "fault.collision.vehicle"
+    },
+    "following.too-close": {
+      "severity": "minor",
+      "points": -10,
+      "messageKey": "fault.following.too-close"
     }
   }
 }

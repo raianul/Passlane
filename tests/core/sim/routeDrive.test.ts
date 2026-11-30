@@ -13,8 +13,8 @@ import euDeScoring from '../../../src/regions/eu-de/scoring.json';
 import { followPath } from '../../helpers/autopilot';
 
 const DT = 1 / 60;
-// Without pedestrians, lights and signs: these tests are about turns; the others have their own tests.
-const world = { ...parseTiledMap(JSON.parse(testLoop)), pedestrians: [], signals: [], signs: [] };
+// Without pedestrians, lights, signs and traffic: these tests are about turns; the others have their own tests.
+const world = { ...parseTiledMap(JSON.parse(testLoop)), pedestrians: [], signals: [], signs: [], vehicles: [] };
 const lane = (id: string) => world.lanes.find((l) => l.id === id)!;
 
 /** Cross street southbound lanes: outer (index 2) at x = 124.75, inner (index 1) at x = 128.25. */

@@ -28,7 +28,13 @@ import {
   type JunctionTurnContext,
   type JunctionTurnState,
 } from '../rules/junctionTurns';
-import { INITIAL_COLLISION_STATE, checkPedestrianCollisions, type CollisionState } from '../rules/collision';
+import {
+  INITIAL_COLLISION_STATE,
+  checkPedestrianCollisions,
+  checkVehicleCollisions,
+  type CollisionState,
+} from '../rules/collision';
+import { INITIAL_FOLLOWING_STATE, checkFollowing, type FollowingParams, type FollowingState } from '../rules/following';
 import { INITIAL_ZEBRA_STATE, checkZebras, type ZebraParams, type ZebraRules, type ZebraState } from '../rules/zebra';
 import {
   INITIAL_TRAFFIC_LIGHT_STATE,
@@ -66,6 +72,15 @@ import {
   type CarParams,
   type CarState,
 } from './car';
+import {
+  DEFAULT_TRAFFIC_PARAMS,
+  createVehicles,
+  planVehicles,
+  stepTraffic,
+  type TrafficParams,
+  type VehiclePlan,
+  type VehicleState,
+} from './traffic';
 import {
   DEFAULT_PEDESTRIAN_PARAMS,
   createPedestrians,
@@ -116,6 +131,10 @@ export interface DriveContext {
   maxScore: number;
   speedingParams: SpeedingParams;
   speedingRules: SpeedingRules;
+  vehiclePlans: VehiclePlan[];
+  trafficParams: TrafficParams;
+  followingParams: FollowingParams;
+  followingEnabled: boolean;
 }
 
 /** After leaving a junction, how long to wait for the car to settle in a lane before judging the turn, s. */
@@ -203,6 +222,8 @@ export function createDriveContext(
       : Infinity,
     minSeconds: speedingRules.minor ? ruleParam(region, RULE_IDS.speedOverMinor, 'minSeconds') : 0,
   };
+  const followingEnabled = isRuleEnabled(region, RULE_IDS.followingTooClose);
+  const trafficParams: TrafficParams = { ...DEFAULT_TRAFFIC_PARAMS, length: carParams.length, width: carParams.width };
   return {
     world,
     region,
@@ -245,6 +266,15 @@ export function createDriveContext(
     maxScore,
     speedingParams,
     speedingRules,
+    vehiclePlans: planVehicles(world.vehicles, world.lanes, world.junctions, world.signals, world.signs, markingsById, zebras),
+    trafficParams,
+    followingParams: {
+      minSeconds: followingEnabled ? ruleParam(region, RULE_IDS.followingTooClose, 'minSeconds') : 0,
+      holdSeconds: followingEnabled ? ruleParam(region, RULE_IDS.followingTooClose, 'holdSeconds') : 0,
+      minSpeed: followingEnabled ? speedFromDisplay(ruleParam(region, RULE_IDS.followingTooClose, 'minSpeed'), region.speedUnit) : 0,
+      carLength: carParams.length,
+    },
+    followingEnabled,
   };
 }
 
@@ -269,6 +299,9 @@ export interface DriveState {
   /** The limit where the car is now. */
   speedLimit: SpeedLimit;
   speeding: SpeedingState;
+  vehicles: VehicleState[];
+  vehicleCollisions: CollisionState;
+  following: FollowingState;
   score: ScoreState;
   /** Set when the run is over; the drive no longer advances. */
   ended: RunEnd | null;
@@ -299,6 +332,9 @@ export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): Dri
     stopSigns: INITIAL_STOP_SIGN_STATE,
     speedLimit: speedLimitAt(ctx.world.zones, ctx.region.speedLimits, position, heading),
     speeding: INITIAL_SPEEDING_STATE,
+    vehicles: createVehicles(ctx.vehiclePlans),
+    vehicleCollisions: INITIAL_COLLISION_STATE,
+    following: INITIAL_FOLLOWING_STATE,
     score: INITIAL_SCORE,
     ended: null,
   };
@@ -322,6 +358,18 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
   const car = stepCar(state.car, input.car, ctx.carParams, dt);
   const indicator = stepIndicator(state.indicator, input.indicatorTap, car.heading, car.steerAngle, time, ctx.indicatorParams);
   const wheels = wheelPositions(car, ctx.carParams);
+  // Lights first: traffic reacts to them.
+  const signalAspects = aspectsAt(ctx, time);
+  const vehicles = stepTraffic(
+    state.vehicles,
+    ctx.vehiclePlans,
+    { id: 'player', x: car.x, y: car.y, heading: car.heading, speed: car.speed },
+    { zones: ctx.world.zones, speedLimits: ctx.region.speedLimits, aspects: signalAspects, pedestrians: state.pedestrians },
+    ctx.trafficParams,
+    time,
+    dt,
+  );
+  const driving = vehicles.filter((v) => v.phase === 'driving');
   const pedestrians = stepPedestrians(
     state.pedestrians,
     ctx.world.pedestrians,
@@ -331,6 +379,7 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
     ctx.pedestrianParams,
     time,
     dt,
+    driving,
   );
 
   const lane = laneAt(ctx.world, car, car.heading);
@@ -385,7 +434,15 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
   );
   hits.push(...collisionResult.hits);
 
-  const signalAspects = aspectsAt(ctx, time);
+  const vehicleCollisionResult = checkVehicleCollisions(
+    state.vehicleCollisions,
+    bodyCorners(car, ctx.carParams),
+    driving.map((v) => ({ id: v.id, body: bodyCorners(v, ctx.carParams) })),
+  );
+  hits.push(...vehicleCollisionResult.hits);
+  const followingResult = checkFollowing(state.following, car, driving, time, ctx.followingParams, ctx.followingEnabled);
+  hits.push(...followingResult.hits);
+
   const stopped = isStopped(car, ctx.carParams);
   const front = carFront(car, ctx.carParams.length);
   const lightResult = checkTrafficLights(
@@ -437,6 +494,9 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
       stopSigns: stopResult.state,
       speedLimit,
       speeding: speedingResult.state,
+      vehicles,
+      vehicleCollisions: vehicleCollisionResult.state,
+      following: followingResult.state,
       score,
       ended,
     },

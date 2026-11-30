@@ -136,7 +136,7 @@ describe('Zone 30 on the test-loop map (full drive step)', () => {
 
   it('driving through the Zone 30 at 50 km/h is a serious speeding fault', () => {
     // Place the car on the southbound cross-street lane, at 50 km/h, before the zone starts.
-    const ctx = createDriveContext({ ...world, pedestrians: [], signals: [], signs: [] }, region, scoring);
+    const ctx = createDriveContext({ ...world, pedestrians: [], signals: [], signs: [], vehicles: [] }, region, scoring);
     let state = createDriveState(ctx, 'car-up');
     state = { ...state, car: { ...state.car, x: 124.75, y: 44, heading: Math.PI / 2, speed: kmh(50) } };
     const events: string[] = [];

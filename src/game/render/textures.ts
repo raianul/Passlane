@@ -8,6 +8,40 @@ export const TEX_INDICATOR_LEFT = 'car-indicator-left';
 export const TEX_INDICATOR_RIGHT = 'car-indicator-right';
 export const TEX_PEDESTRIAN = 'pedestrian';
 
+/** Body and roof colours for other traffic (the player's car is blue). */
+const TRAFFIC_COLORS: readonly (readonly [number, number])[] = [
+  [0xd8d8d8, 0xeeeeee],
+  [0xc0392b, 0xd9594c],
+  [0x2e2e33, 0x4a4a52],
+  [0x2f8f5b, 0x47a874],
+  [0xe0a030, 0xf0bd5a],
+];
+
+/** Texture key of the i-th traffic car colour (wraps around). */
+export function trafficTexture(i: number): string {
+  return `car-traffic-${i % TRAFFIC_COLORS.length}`;
+}
+
+/** A car seen from above, pointing to +x. */
+function drawCarBody(g: Phaser.GameObjects.Graphics, w: number, h: number, body: number, roof: number): void {
+  g.fillStyle(body);
+  g.fillRoundedRect(0, 0, w, h, h * 0.3);
+  g.fillStyle(roof);
+  g.fillRoundedRect(w * 0.3, h * 0.14, w * 0.38, h * 0.72, h * 0.12);
+  // Windscreen (front, right side of the texture) and rear window
+  g.fillStyle(0x1b2333);
+  g.fillRoundedRect(w * 0.68, h * 0.12, w * 0.12, h * 0.76, h * 0.1);
+  g.fillRoundedRect(w * 0.16, h * 0.16, w * 0.1, h * 0.68, h * 0.08);
+  // Headlights
+  g.fillStyle(0xfff3c4);
+  g.fillRect(w - 4, h * 0.1, 3, h * 0.2);
+  g.fillRect(w - 4, h * 0.7, 3, h * 0.2);
+  // Tail lights (dim, always on)
+  g.fillStyle(0x8a2020);
+  g.fillRect(1, h * 0.1, 3, h * 0.2);
+  g.fillRect(1, h * 0.7, 3, h * 0.2);
+}
+
 /** A person seen from above, facing +x: shoulders, arms and head. `radius` is the body radius in meters. */
 export function createPedestrianTexture(scene: Phaser.Scene, radius: number): void {
   const size = Math.round(toPx(radius * 2));
@@ -32,26 +66,15 @@ export function createCarTextures(scene: Phaser.Scene, params: CarParams): void 
   const h = Math.round(toPx(params.width));
   const g = scene.make.graphics({}, false);
 
-  // Body
-  g.fillStyle(0x3b6fd8);
-  g.fillRoundedRect(0, 0, w, h, h * 0.3);
-  // Roof
-  g.fillStyle(0x5d89e6);
-  g.fillRoundedRect(w * 0.3, h * 0.14, w * 0.38, h * 0.72, h * 0.12);
-  // Windscreen (front, right side of the texture) and rear window
-  g.fillStyle(0x1b2333);
-  g.fillRoundedRect(w * 0.68, h * 0.12, w * 0.12, h * 0.76, h * 0.1);
-  g.fillRoundedRect(w * 0.16, h * 0.16, w * 0.1, h * 0.68, h * 0.08);
-  // Headlights
-  g.fillStyle(0xfff3c4);
-  g.fillRect(w - 4, h * 0.1, 3, h * 0.2);
-  g.fillRect(w - 4, h * 0.7, 3, h * 0.2);
-  // Tail lights (dim, always on)
-  g.fillStyle(0x8a2020);
-  g.fillRect(1, h * 0.1, 3, h * 0.2);
-  g.fillRect(1, h * 0.7, 3, h * 0.2);
+  drawCarBody(g, w, h, 0x3b6fd8, 0x5d89e6);
   g.generateTexture(TEX_PLAYER_CAR, w, h);
   g.clear();
+  // Other traffic: the same car in other colours.
+  TRAFFIC_COLORS.forEach(([body, roof], i) => {
+    drawCarBody(g, w, h, body, roof);
+    g.generateTexture(trafficTexture(i), w, h);
+    g.clear();
+  });
 
   // Brake lights: bright red at the rear, transparent elsewhere.
   g.fillStyle(0xff3030);

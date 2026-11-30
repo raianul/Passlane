@@ -331,6 +331,24 @@ zoneObjects.push(
   ),
 );
 
+// --- Traffic (rule-abiding, deterministic) -------------------------------------
+// A lead car about 25 m ahead of the start, driving the same way: right at the
+// top into the cross street, stop sign and right at the bottom, then up the
+// west side again. And an oncoming car down the west side and straight across
+// the bottom junction.
+const vehicle = (name, x, y, lanes, speed, startSeconds = 0) =>
+  pointObject(name, '', P(x, y), [
+    prop('lanes', 'string', lanes),
+    prop('speed', 'float', speed),
+    prop('startSeconds', 'float', startSeconds),
+  ]);
+const westNorthbound = 40 + side * (LANE_WIDTH / 2);
+const topWestbound = 40 - side * (LANE_WIDTH / 2);
+const vehicleObjects = [
+  vehicle('lead', westNorthbound, 145, 'R2-fwd,R3-fwd-2,R2-fwd', 40),
+  vehicle('oncoming', 100, topWestbound, 'R2-rev,R1-rev', 45, 2),
+];
+
 const JUNCTION_CONTROL = {
   'J-top': [prop('priority', 'string', 'signals'), prop('greenSeconds', 'float', SIGNAL_GREEN_SECONDS)],
   'J-bottom': [prop('priority', 'string', 'priority-road')],
@@ -420,7 +438,7 @@ const map = {
   height: tiles,
   tilewidth: TILE,
   tileheight: TILE,
-  nextlayerid: 10,
+  nextlayerid: 11,
   nextobjectid: nextId,
   properties: [prop('pixelsPerMeter', 'float', PIXELS_PER_METER), prop('speedUnit', 'string', 'kmh')],
   tilesets: [],
@@ -434,6 +452,7 @@ const map = {
     layer(7, 'signals', signalObjects),
     layer(8, 'signs', signObjects),
     layer(9, 'zones', zoneObjects),
+    layer(10, 'vehicles', vehicleObjects),
   ],
 };
 

@@ -19,7 +19,9 @@ import {
   TEX_INDICATOR_RIGHT,
   TEX_PEDESTRIAN,
   TEX_PLAYER_CAR,
+  trafficTexture,
 } from '../render/textures';
+import type { VehicleState } from '../../core/sim/traffic';
 import { createSignalViews, drawSigns, type SignalViews } from '../render/junctionControl';
 import { drawWorld } from '../render/worldRenderer';
 
@@ -49,6 +51,9 @@ export class DriveScene extends Phaser.Scene {
   /** Overlays drawn with the car's transform: brake lights, left and right indicators. */
   private brakeSprite!: Phaser.GameObjects.Image;
   private indicatorSprites!: Record<IndicatorSide, Phaser.GameObjects.Image>;
+  /** Other traffic: body, brake lights and indicators per vehicle, and the state before the last step. */
+  private vehicleSprites: { body: Phaser.GameObjects.Image; brake: Phaser.GameObjects.Image; ind: Record<IndicatorSide, Phaser.GameObjects.Image> }[] = [];
+  private prevVehicles: VehicleState[] = [];
   private pedestrianSprites: Phaser.GameObjects.Image[] = [];
   private signalViews!: SignalViews;
   private resultsScheduled = false;
@@ -79,6 +84,15 @@ export class DriveScene extends Phaser.Scene {
     drawSigns(this, world.signs);
     this.signalViews = createSignalViews(this, world.signals);
     this.pedestrianSprites = this.drive.pedestrians.map(() => this.add.image(0, 0, TEX_PEDESTRIAN).setVisible(false));
+    this.prevVehicles = this.drive.vehicles;
+    this.vehicleSprites = this.drive.vehicles.map((_, i) => ({
+      body: this.add.image(0, 0, trafficTexture(i)).setVisible(false),
+      brake: this.add.image(0, 0, TEX_BRAKE_LIGHTS).setVisible(false),
+      ind: {
+        left: this.add.image(0, 0, TEX_INDICATOR_LEFT).setVisible(false),
+        right: this.add.image(0, 0, TEX_INDICATOR_RIGHT).setVisible(false),
+      },
+    }));
     this.carSprite = this.add.image(0, 0, TEX_PLAYER_CAR);
     this.brakeSprite = this.add.image(0, 0, TEX_BRAKE_LIGHTS).setVisible(false);
     this.indicatorSprites = {
@@ -126,6 +140,7 @@ export class DriveScene extends Phaser.Scene {
       this.pendingGear = null;
       this.pendingIndicator = null;
       this.prevCar = this.drive.car;
+      this.prevVehicles = this.drive.vehicles;
       this.prevUpHeading = this.drive.camera.upHeading;
       const result = stepDrive(this.drive, { car, indicatorTap, cameraMode: this.cameraMode }, this.ctx, dt);
       this.drive = result.state;
@@ -176,6 +191,7 @@ export class DriveScene extends Phaser.Scene {
     for (const side of ['left', 'right'] as const) {
       this.indicatorSprites[side].setPosition(x, y).setRotation(heading).setVisible(lit === side);
     }
+    this.renderVehicles(alpha);
     this.signalViews.update(this.drive.signalAspects);
     // Pedestrians walk ~2 cm per step, so they are drawn at the latest state without blending.
     this.drive.pedestrians.forEach((ped, i) => {
@@ -187,6 +203,26 @@ export class DriveScene extends Phaser.Scene {
     const cam = this.cameras.main;
     cam.setRotation(cameraRotationFor(up));
     cam.centerOn(x + Math.cos(up) * toPx(LOOK_AHEAD_M), y + Math.sin(up) * toPx(LOOK_AHEAD_M));
+  }
+
+  /** Other traffic, blended between the last two sim steps like the player's car. */
+  private renderVehicles(alpha: number): void {
+    // Indicators blink with the same rhythm as the player's (1.5 Hz).
+    const blinkOn = this.drive.time * this.ctx.indicatorParams.blinkHz * 2 % 2 < 1;
+    this.drive.vehicles.forEach((v, i) => {
+      const sprites = this.vehicleSprites[i];
+      if (!sprites) return;
+      const prev = this.prevVehicles[i] ?? v;
+      const visible = v.phase === 'driving';
+      const vx = toPx(lerp(prev.x, v.x, alpha));
+      const vy = toPx(lerp(prev.y, v.y, alpha));
+      const h = lerpAngle(prev.heading, v.heading, alpha);
+      sprites.body.setVisible(visible).setPosition(vx, vy).setRotation(h);
+      sprites.brake.setVisible(visible && v.braking).setPosition(vx, vy).setRotation(h);
+      for (const side of ['left', 'right'] as const) {
+        sprites.ind[side].setVisible(visible && blinkOn && v.indicator === side).setPosition(vx, vy).setRotation(h);
+      }
+    });
   }
 
   private indicatorLit(): IndicatorSide | null {

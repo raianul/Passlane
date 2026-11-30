@@ -134,6 +134,7 @@ region, leave it out and add a `TODO(rules):` comment for the human to check.
 - `markings`: line segments of type `solid`, `dashed`, `double-solid` or `stop-line`
 - `crossings`: `zebra` or `signal` (crosswalk with a pedestrian light)
 - `pedestrians`: pedestrians who use a crossing, and when they appear
+- `vehicles`: other traffic, each with a fixed path of lanes
 - `signals`: traffic lights with a phase group ID
 - `signs`: sign ID, position, and the lanes it applies to
 - `zones`: speed-limit polygons
@@ -164,6 +165,11 @@ Conventions (parser: `src/core/world/tiled.ts`):
   specific wins (play street, signed limit, speed zone, built-up). Limits
   are in the map property `speedUnit`. Signs at zone edges are for the
   player; the rules read the zones.
+- A vehicle is a point on its first lane with `lanes` (comma-separated lane
+  names in driving order; consecutive lanes meet end to start or at one
+  junction), `speed` (desired, in `speedUnit`; it never exceeds the limit)
+  and `startSeconds` or `triggerDistance`. Vehicles obey lights, stop signs,
+  zebras and limits and never drive into anyone.
 - A crossing is a two-point polyline from kerb to kerb; its Tiled object
   type is `zebra` or `signal`; optional `width` (m) is the depth of the
   striped band along the road.

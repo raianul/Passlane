@@ -10,8 +10,8 @@
  "height": 65,
  "tilewidth": 16,
  "tileheight": 16,
- "nextlayerid": 10,
- "nextobjectid": 50,
+ "nextlayerid": 11,
+ "nextobjectid": 52,
  "properties": [
   {
    "name": "pixelsPerMeter",
@@ -1673,7 +1673,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 43,
+     "id": 45,
      "name": "J-top",
      "type": "",
      "x": 492,
@@ -1714,7 +1714,7 @@
      ]
     },
     {
-     "id": 44,
+     "id": 46,
      "name": "J-bottom",
      "type": "",
      "x": 492,
@@ -1762,7 +1762,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 47,
+     "id": 49,
      "name": "start",
      "type": "",
      "point": true,
@@ -1781,7 +1781,7 @@
      ]
     },
     {
-     "id": 48,
+     "id": 50,
      "name": "wp1",
      "type": "",
      "point": true,
@@ -1793,7 +1793,7 @@
      "visible": true
     },
     {
-     "id": 49,
+     "id": 51,
      "name": "finish",
      "type": "",
      "point": true,
@@ -1817,7 +1817,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 45,
+     "id": 47,
      "name": "Z-west",
      "type": "zebra",
      "x": 146,
@@ -1857,7 +1857,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 46,
+     "id": 48,
      "name": "ped-1",
      "type": "",
      "point": true,
@@ -2313,6 +2313,76 @@
        "name": "directionDeg",
        "type": "float",
        "value": 45
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "name": "vehicles",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 43,
+     "name": "lead",
+     "type": "",
+     "point": true,
+     "x": 167,
+     "y": 580,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "lanes",
+       "type": "string",
+       "value": "R2-fwd,R3-fwd-2,R2-fwd"
+      },
+      {
+       "name": "speed",
+       "type": "float",
+       "value": 40
+      },
+      {
+       "name": "startSeconds",
+       "type": "float",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "id": 44,
+     "name": "oncoming",
+     "type": "",
+     "point": true,
+     "x": 400,
+     "y": 153,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "lanes",
+       "type": "string",
+       "value": "R2-rev,R1-rev"
+      },
+      {
+       "name": "speed",
+       "type": "float",
+       "value": 45
+      },
+      {
+       "name": "startSeconds",
+       "type": "float",
+       "value": 2
       }
      ]
     }

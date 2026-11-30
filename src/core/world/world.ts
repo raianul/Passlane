@@ -163,6 +163,24 @@ export interface PedestrianSpec {
   triggerDistance: number;
 }
 
+/**
+ * A vehicle that drives a fixed path of lanes (joined through junctions).
+ * Vehicles are deterministic and obey the rules (CLAUDE.md: no chaotic traffic).
+ */
+export interface VehicleSpec {
+  id: string;
+  /** Lanes in driving order; consecutive lanes meet at a junction or end to start. */
+  laneIds: string[];
+  /** Where it starts: a point on the first lane. */
+  start: Vec2;
+  /** Desired speed, m/s; it never goes over the limit either. */
+  speed: number;
+  /** Appears at this sim time, s... */
+  startSeconds: number;
+  /** ...or, if set, once the player's car is this close to its start point, m. */
+  triggerDistance: number | null;
+}
+
 export interface Spawn {
   position: Vec2;
   heading: number;
@@ -186,6 +204,7 @@ export interface World {
   signals: Signal[];
   signs: Sign[];
   zones: Zone[];
+  vehicles: VehicleSpec[];
   spawn: Spawn;
   route: RouteSpec;
 }

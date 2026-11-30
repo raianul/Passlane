@@ -158,7 +158,7 @@ export function wheelPositions(car: CarState, params: CarParams): Vec2[] {
 }
 
 /** Corners of the car body: front-left, front-right, rear-right, rear-left (a polygon in order). */
-export function bodyCorners(car: CarState, params: CarParams): Vec2[] {
+export function bodyCorners(car: { x: number; y: number; heading: number }, params: Pick<CarParams, 'length' | 'width'>): Vec2[] {
   const fx = Math.cos(car.heading);
   const fy = Math.sin(car.heading);
   const rx = -fy;

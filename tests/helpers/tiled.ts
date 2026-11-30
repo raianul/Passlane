@@ -10,6 +10,9 @@ export interface TestMapSpec {
   pedestrians?: { name: string; x: number; y: number; crossing: string; triggerDistance: number }[];
   signals?: { name: string; x: number; y: number; junction: string; group: string; stopLine: string; facingDeg: number }[];
   signs?: { name: string; type: string; x: number; y: number; facingDeg: number; stopLine?: string }[];
+  vehicles?: { name: string; x: number; y: number; lanes: string; speed: number; startSeconds?: number; triggerDistance?: number }[];
+  /** Map property `speedUnit`; set automatically when there are vehicles. */
+  speedUnit?: string;
   start?: { x: number; y: number; headingDeg: number };
 }
 
@@ -29,7 +32,10 @@ export function tiledMap(spec: TestMapSpec, sizeM = 100): Record<string, unknown
     height: sizeM,
     tilewidth: 1,
     tileheight: 1,
-    properties: [{ name: 'pixelsPerMeter', type: 'float', value: 1 }],
+    properties: [
+      { name: 'pixelsPerMeter', type: 'float', value: 1 },
+      ...(spec.speedUnit || spec.vehicles?.length ? [{ name: 'speedUnit', type: 'string', value: spec.speedUnit ?? 'kmh' }] : []),
+    ],
     layers: [
       {
         name: 'lanes',
@@ -122,6 +128,23 @@ export function tiledMap(spec: TestMapSpec, sizeM = 100): Record<string, unknown
         })),
       },
       {
+        name: 'vehicles',
+        type: 'objectgroup',
+        objects: (spec.vehicles ?? []).map((v) => ({
+          id: id++,
+          name: v.name,
+          point: true,
+          x: v.x,
+          y: v.y,
+          properties: [
+            { name: 'lanes', type: 'string', value: v.lanes },
+            { name: 'speed', type: 'float', value: v.speed },
+            ...(v.startSeconds === undefined ? [] : [{ name: 'startSeconds', type: 'float', value: v.startSeconds }]),
+            ...(v.triggerDistance === undefined ? [] : [{ name: 'triggerDistance', type: 'float', value: v.triggerDistance }]),
+          ],
+        })),
+      },
+      {
         name: 'route',
         type: 'objectgroup',
         objects: [
@@ -160,16 +183,17 @@ export function straightRoadMap(centerType = 'solid'): Record<string, unknown> {
  * the east kerb who appears when the car is `triggerDistance` m away. The car starts
  * northbound at y = 180, far enough to reach 50 km/h before the crossing.
  */
-export function zebraRoadMap(withPedestrian = true, triggerDistance = 40): Record<string, unknown> {
+export function zebraRoadMap(withPedestrian = true, triggerDistance = 40, extra: Partial<TestMapSpec> = {}): Record<string, unknown> {
   return tiledMap(
     {
+      ...extra,
       lanes: [
         { name: 'north', points: [[51.75, 200], [51.75, 0]] },
         { name: 'south', points: [[48.25, 0], [48.25, 200]] },
       ],
       crossings: [{ name: 'Z', type: 'zebra', width: 4, points: [[46.5, 50], [53.5, 50]] }],
       pedestrians: withPedestrian ? [{ name: 'P', x: 54.5, y: 50, crossing: 'Z', triggerDistance }] : [],
-      start: { x: 51.75, y: 180, headingDeg: 0 },
+      start: extra.start ?? { x: 51.75, y: 180, headingDeg: 0 },
     },
     200,
   );
@@ -182,9 +206,10 @@ export function zebraRoadMap(withPedestrian = true, triggerDistance = 40): Recor
  * light (northbound group A, southbound group B, green 10 s); with 'stop'
  * the northbound approach has a stop sign. The car starts northbound at y = 180.
  */
-export function junctionRoadMap(control: 'signals' | 'stop'): Record<string, unknown> {
+export function junctionRoadMap(control: 'signals' | 'stop', extra: Partial<TestMapSpec> = {}): Record<string, unknown> {
   return tiledMap(
     {
+      ...extra,
       lanes: [
         { name: 'north-in', points: [[51.75, 200], [51.75, 48]] },
         { name: 'north-out', points: [[51.75, 41], [51.75, 0]] },
@@ -211,7 +236,7 @@ export function junctionRoadMap(control: 'signals' | 'stop'): Record<string, unk
             ]
           : [],
       signs: control === 'stop' ? [{ name: 'stop', type: 'stop', x: 54.5, y: 50, facingDeg: 180, stopLine: 'stop-n' }] : [],
-      start: { x: 51.75, y: 180, headingDeg: 0 },
+      start: extra.start ?? { x: 51.75, y: 180, headingDeg: 0 },
     },
     200,
   );
