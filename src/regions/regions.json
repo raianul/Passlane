@@ -1,0 +1,7 @@
+{
+  "_comment": "Regions the player can choose, in order. An available region needs its folder (rules.json, scoring.json, progression.json, levels/levels.json).",
+  "regions": [
+    { "id": "eu-de", "status": "available" },
+    { "id": "bd", "status": "coming-soon" }
+  ]
+}

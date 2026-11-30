@@ -24,3 +24,22 @@ export function saveProgress(regionId: string, progress: Progress): void {
     // Not saved; the run still counts for this session.
   }
 }
+
+const REGION_KEY = 'passlane.region.v1';
+
+/** The region the player chose last time, or null. */
+export function loadRegionChoice(): string | null {
+  try {
+    return globalThis.localStorage?.getItem(REGION_KEY) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveRegionChoice(regionId: string): void {
+  try {
+    globalThis.localStorage?.setItem(REGION_KEY, regionId);
+  } catch {
+    // Not remembered; the default region is offered next time.
+  }
+}

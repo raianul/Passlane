@@ -113,6 +113,16 @@ export const en = {
   'why.turn.oncoming-failed': 'When turning across the road, let oncoming traffic pass first, even at a green light (StVO §9 Abs. 3).',
   'fault.turn.pedestrian-failed': 'Turned into a pedestrian crossing the road',
   'why.turn.pedestrian-failed': 'When turning, let people on the footway cross the road you turn into first; wait if necessary (StVO §9 Abs. 3).',
+  'regions.title': 'Choose your region',
+  'regions.subtitle': 'Traffic rules, signs and roads follow the region you pick',
+  'regions.help': 'Left/Right or mouse to choose, Enter to play',
+  'regions.back': 'Esc: back',
+  'regions.play': 'Enter: play',
+  'regions.soon': 'Coming soon',
+  'region.eu-de.name': 'Germany (EU)',
+  'region.eu-de.detail': 'Right-hand traffic · km/h\nGerman rules (StVO)',
+  'region.bd.name': 'Bangladesh',
+  'region.bd.detail': 'Left-hand traffic · km/h\nBangladesh rules (BRTA)',
 } as const;
 
 export type StringKey = keyof typeof en;

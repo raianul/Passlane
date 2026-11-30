@@ -3,7 +3,7 @@ import { t } from '../../i18n';
 
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
-/** Title screen. Region select comes in Milestone 12; EU/German is active for now. */
+/** Title screen; Enter goes on to the region select. */
 export class MenuScene extends Phaser.Scene {
   constructor() {
     super('Menu');
@@ -22,7 +22,7 @@ export class MenuScene extends Phaser.Scene {
       .text(width / 2, height / 2 + 110, t('menu.start'), { fontFamily: FONT, fontSize: '20px', color: '#ffcc00' })
       .setOrigin(0.5)
       .setInteractive({ useHandCursor: true });
-    const go = () => this.scene.start('LevelSelect');
+    const go = () => this.scene.start('RegionSelect');
     start.on('pointerdown', go);
     this.input.keyboard?.once('keydown-ENTER', go);
   }

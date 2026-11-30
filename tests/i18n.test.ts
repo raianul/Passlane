@@ -4,6 +4,7 @@ import { en } from '../src/i18n/en';
 import { isStringKey, setLocale, t } from '../src/i18n';
 import euDeRules from '../src/regions/eu-de/rules.json';
 import euDeScoring from '../src/regions/eu-de/scoring.json';
+import regions from '../src/regions/regions.json';
 
 describe('i18n', () => {
   afterEach(() => setLocale('en'));
@@ -23,5 +24,12 @@ describe('i18n', () => {
       if (entry.severity !== 'reward') expect(isStringKey(`why.${ruleId}`), `why.${ruleId}`).toBe(true);
     }
     expect(Object.keys(euDeRules.rules).every((id) => id in euDeScoring.events)).toBe(true);
+  });
+
+  it('every region in regions.json has a name and a description', () => {
+    for (const { id } of regions.regions) {
+      expect(isStringKey(`region.${id}.name`), id).toBe(true);
+      expect(isStringKey(`region.${id}.detail`), id).toBe(true);
+    }
   });
 });

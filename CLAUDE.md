@@ -110,6 +110,12 @@ Default mode is **car-up with delayed rotation**; north-up is a setting.
 
 ## Region config
 
+`src/regions/regions.json` lists the regions in the order the region
+select shows them, each `available` or `coming-soon`; an available region
+needs a complete folder (checked at start-up). Its name and description
+are the i18n keys `region.<id>.name` and `region.<id>.detail`. The choice
+is remembered in `localStorage`.
+
 Each region folder holds:
 
 - `rules.json`: driving side, speed units, default speed limits per zone,

@@ -114,7 +114,7 @@ export class LevelSelectScene extends Phaser.Scene {
       this.focus = 'levels';
       this.redraw();
     } else {
-      this.scene.start('Menu');
+      this.scene.start('RegionSelect');
     }
   }
 
