@@ -10,13 +10,18 @@
  "height": 65,
  "tilewidth": 16,
  "tileheight": 16,
- "nextlayerid": 9,
- "nextobjectid": 40,
+ "nextlayerid": 10,
+ "nextobjectid": 50,
  "properties": [
   {
    "name": "pixelsPerMeter",
    "type": "float",
    "value": 4
+  },
+  {
+   "name": "speedUnit",
+   "type": "string",
+   "value": "kmh"
   }
  ],
  "tilesets": [],
@@ -1668,7 +1673,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 33,
+     "id": 43,
      "name": "J-top",
      "type": "",
      "x": 492,
@@ -1709,7 +1714,7 @@
      ]
     },
     {
-     "id": 34,
+     "id": 44,
      "name": "J-bottom",
      "type": "",
      "x": 492,
@@ -1757,7 +1762,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 37,
+     "id": 47,
      "name": "start",
      "type": "",
      "point": true,
@@ -1776,7 +1781,7 @@
      ]
     },
     {
-     "id": 38,
+     "id": 48,
      "name": "wp1",
      "type": "",
      "point": true,
@@ -1788,7 +1793,7 @@
      "visible": true
     },
     {
-     "id": 39,
+     "id": 49,
      "name": "finish",
      "type": "",
      "point": true,
@@ -1812,7 +1817,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 35,
+     "id": 45,
      "name": "Z-west",
      "type": "zebra",
      "x": 146,
@@ -1852,7 +1857,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 36,
+     "id": 46,
      "name": "ped-1",
      "type": "",
      "point": true,
@@ -2022,6 +2027,292 @@
        "name": "facingDeg",
        "type": "float",
        "value": 0
+      }
+     ]
+    },
+    {
+     "id": 35,
+     "name": "zone-30-start-south",
+     "type": "speed-zone",
+     "point": true,
+     "x": 488,
+     "y": 198,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": 30
+      }
+     ]
+    },
+    {
+     "id": 36,
+     "name": "zone-30-end-south",
+     "type": "speed-zone-end",
+     "point": true,
+     "x": 488,
+     "y": 842,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": 30
+      }
+     ]
+    },
+    {
+     "id": 37,
+     "name": "zone-30-start-north",
+     "type": "speed-zone",
+     "point": true,
+     "x": 552,
+     "y": 842,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 180
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": 30
+      }
+     ]
+    },
+    {
+     "id": 38,
+     "name": "zone-30-end-north",
+     "type": "speed-zone-end",
+     "point": true,
+     "x": 552,
+     "y": 198,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 180
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": 30
+      }
+     ]
+    },
+    {
+     "id": 39,
+     "name": "limit-50-start",
+     "type": "speed-limit",
+     "point": true,
+     "x": 178,
+     "y": 640,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 180
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": 50
+      }
+     ]
+    },
+    {
+     "id": 40,
+     "name": "limit-30-bend",
+     "type": "speed-limit",
+     "point": true,
+     "x": 178,
+     "y": 320,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 180
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": 30
+      }
+     ]
+    },
+    {
+     "id": 41,
+     "name": "limit-50-after-bend",
+     "type": "speed-limit",
+     "point": true,
+     "x": 320,
+     "y": 178,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 270
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": 50
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "name": "zones",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 33,
+     "name": "town",
+     "type": "built-up",
+     "x": 0,
+     "y": 0,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polygon": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 1040,
+       "y": 0
+      },
+      {
+       "x": 1040,
+       "y": 1040
+      },
+      {
+       "x": 0,
+       "y": 1040
+      }
+     ]
+    },
+    {
+     "id": 34,
+     "name": "zone-30-R3",
+     "type": "speed-zone",
+     "x": 490,
+     "y": 198,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polygon": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 60,
+       "y": 0
+      },
+      {
+       "x": 60,
+       "y": 644
+      },
+      {
+       "x": 0,
+       "y": 644
+      }
+     ],
+     "properties": [
+      {
+       "name": "limit",
+       "type": "int",
+       "value": 30
+      }
+     ]
+    },
+    {
+     "id": 42,
+     "name": "limit-30-bend",
+     "type": "speed-limit",
+     "x": 120,
+     "y": 120,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polygon": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 200,
+       "y": 0
+      },
+      {
+       "x": 200,
+       "y": 200
+      },
+      {
+       "x": 0,
+       "y": 200
+      }
+     ],
+     "properties": [
+      {
+       "name": "limit",
+       "type": "int",
+       "value": 30
+      },
+      {
+       "name": "directionDeg",
+       "type": "float",
+       "value": 45
       }
      ]
     }

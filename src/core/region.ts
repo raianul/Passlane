@@ -1,4 +1,4 @@
-import type { SpeedUnit } from './units';
+import { speedFromDisplay, type SpeedUnit } from './units';
 
 export type DrivingSide = 'left' | 'right';
 
@@ -15,11 +15,19 @@ export interface RuleConfig {
  * The parts of a region's rules.json that the game reads so far.
  * Rule entries are added milestone by milestone, each with a cited source.
  */
+/** Default limits where no signed limit applies, m/s (rules.json "speedLimits", given in the region's unit). */
+export interface DefaultSpeedLimits {
+  builtUp: number;
+  rural: number;
+  playStreet: number;
+}
+
 export interface RegionRules {
   id: string;
   drivingSide: DrivingSide;
   speedUnit: SpeedUnit;
   rules: ReadonlyMap<string, RuleConfig>;
+  speedLimits: DefaultSpeedLimits;
 }
 
 export function isRuleEnabled(region: RegionRules, ruleId: string): boolean {
@@ -66,5 +74,20 @@ export function parseRegionRules(raw: unknown): RegionRules {
     rules.set(ruleId, { enabled: v.enabled, source: v.source, params });
   }
 
-  return { id: r.id, drivingSide: r.drivingSide, speedUnit: r.speedUnit, rules };
+  // Each default limit is { value, source }, like rules: every number cites where it comes from.
+  const rawLimits = r.speedLimits;
+  if (typeof rawLimits !== 'object' || rawLimits === null) throw new Error(`rules.json (${r.id}): "speedLimits" must be an object`);
+  const unit = r.speedUnit;
+  const limit = (name: string): number => {
+    const v = (rawLimits as Record<string, unknown>)[name];
+    const where = `rules.json (${r.id}) speedLimits.${name}`;
+    if (typeof v !== 'object' || v === null) throw new Error(`${where}: expected { value, source }`);
+    const e = v as Record<string, unknown>;
+    if (typeof e.value !== 'number' || !(e.value > 0)) throw new Error(`${where}: "value" must be a positive number`);
+    if (typeof e.source !== 'string' || e.source === '') throw new Error(`${where}: "source" is required`);
+    return speedFromDisplay(e.value, unit);
+  };
+  const speedLimits = { builtUp: limit('built-up'), rural: limit('rural'), playStreet: limit('play-street') };
+
+  return { id: r.id, drivingSide: r.drivingSide, speedUnit: r.speedUnit, rules, speedLimits };
 }

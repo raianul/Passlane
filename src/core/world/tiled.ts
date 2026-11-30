@@ -1,9 +1,12 @@
 import type { Vec2 } from '../geometry';
 import { dist } from '../geometry';
+import { speedFromDisplay, type SpeedUnit } from '../units';
 import {
   CROSSING_TYPES,
   JUNCTION_PRIORITIES,
   SIGN_TYPES,
+  SIGNS_WITH_LIMIT,
+  ZONE_TYPES,
   MARKING_TYPES,
   type Crossing,
   type CrossingType,
@@ -18,6 +21,8 @@ import {
   type Signal,
   type SignalPlan,
   type Spawn,
+  type Zone,
+  type ZoneType,
   type World,
 } from './world';
 
@@ -39,8 +44,14 @@ import {
  *   stop-line marking) and `facingDeg` (compass direction the light faces,
  *   towards the traffic it controls).
  * - `signs` layer (optional): points. The object type is the sign type
- *   (stop, give-way, priority-road). Property `facingDeg`; `stopLine`
- *   (required for stop signs).
+ *   (see SIGN_TYPES). Property `facingDeg`; `stopLine` (required for stop
+ *   signs); `value` (int, required for speed signs: the number shown);
+ *   optional `text` (a town name).
+ * - `zones` layer (optional): polygons whose type is the zone type
+ *   (built-up, speed-limit, speed-zone, play-street). speed-limit and
+ *   speed-zone need `limit` (the number on the sign); speed-limit may set
+ *   `directionDeg` (compass travel direction it applies to). Limits are in
+ *   the map property `speedUnit` (kmh or mph), required when any are set.
  * - `crossings` layer (optional): two-point polylines from kerb to kerb.
  *   The object type is the crossing type (zebra, signal). Optional `width`
  *   (float, m): depth of the striped band along the road.
@@ -248,6 +259,15 @@ export function parseTiledMap(raw: unknown): World {
     };
   });
 
+  const rawUnit = prop(mapProps, 'speedUnit');
+  if (rawUnit !== undefined && rawUnit !== 'kmh' && rawUnit !== 'mph') fail('map: "speedUnit" must be "kmh" or "mph"');
+  const speedUnit = rawUnit as SpeedUnit | undefined;
+  const speedValue = (props: TiledProperty[] | undefined, where: string, name: string): number => {
+    const v = numberProp(props, name, where);
+    if (!(v > 0)) fail(`${where}: "${name}" must be positive`);
+    return v;
+  };
+
   const signs: Sign[] = objectLayer(layers, 'signs', false).map((obj) => {
     const where = objectLabel('signs', obj);
     if (!obj.point) fail(`${where} must be a point`);
@@ -255,12 +275,38 @@ export function parseTiledMap(raw: unknown): World {
     if (!SIGN_TYPES.includes(type as SignType)) fail(`${where}: type must be one of ${SIGN_TYPES.join(', ')} (got "${String(type)}")`);
     const rawStopLine = prop(obj.properties, 'stopLine');
     if (type === 'stop' && rawStopLine === undefined) fail(`${where}: a stop sign needs a "stopLine"`);
+    const text = prop(obj.properties, 'text');
     return {
       id: obj.name || `sign-${obj.id}`,
       type: type as SignType,
       position: { x: obj.x / ppm, y: obj.y / ppm },
       facing: compassToHeading(numberProp(obj.properties, 'facingDeg', where)),
       stopLineId: rawStopLine === undefined ? null : stopLine(rawStopLine, where),
+      value: SIGNS_WITH_LIMIT.includes(type as SignType) ? speedValue(obj.properties, where, 'value') : null,
+      text: typeof text === 'string' && text !== '' ? text : null,
+    };
+  });
+
+  const zones: Zone[] = objectLayer(layers, 'zones', false).map((obj) => {
+    const where = objectLabel('zones', obj);
+    if (!obj.polygon || obj.polygon.length < 3) fail(`${where} must be a polygon`);
+    const type = obj.type ?? obj.class;
+    if (!ZONE_TYPES.includes(type as ZoneType)) fail(`${where}: type must be one of ${ZONE_TYPES.join(', ')} (got "${String(type)}")`);
+    let limit: number | null = null;
+    if (type === 'speed-limit' || type === 'speed-zone') {
+      if (!speedUnit) fail(`map: zones with a limit need the map property "speedUnit"`);
+      limit = speedFromDisplay(speedValue(obj.properties, where, 'limit'), speedUnit);
+    }
+    const dir = prop(obj.properties, 'directionDeg');
+    if (dir !== undefined && (typeof dir !== 'number' || type !== 'speed-limit')) {
+      fail(`${where}: "directionDeg" must be a number, and only speed-limit zones take it`);
+    }
+    return {
+      id: obj.name || `zone-${obj.id}`,
+      type: type as ZoneType,
+      polygon: toMeters(obj, obj.polygon, ppm),
+      limit,
+      direction: typeof dir === 'number' ? compassToHeading(dir) : null,
     };
   });
 
@@ -308,5 +354,5 @@ export function parseTiledMap(raw: unknown): World {
   const finishObj = routeObjects.find((o) => o.point && o.name === 'finish');
   const route = { waypoints, finish: finishObj ? toPoint(finishObj) : null };
 
-  return { width: widthPx / ppm, height: heightPx / ppm, lanes, markings, junctions, crossings, pedestrians, signals, signs, spawn, route };
+  return { width: widthPx / ppm, height: heightPx / ppm, lanes, markings, junctions, crossings, pedestrians, signals, signs, zones, spawn, route };
 }

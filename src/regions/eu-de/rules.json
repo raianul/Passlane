@@ -2,6 +2,20 @@
   "id": "eu-de",
   "drivingSide": "right",
   "speedUnit": "kmh",
+  "speedLimits": {
+    "built-up": {
+      "value": 50,
+      "source": "StVO §3 Abs. 3 Nr. 1: 50 km/h inside built-up areas (from the town sign, Zeichen 310)"
+    },
+    "rural": {
+      "value": 100,
+      "source": "StVO §3 Abs. 3 Nr. 2 c: 100 km/h outside built-up areas for cars up to 3.5 t. TODO(rules): does not apply on motorways or roads with separated carriageways; those are not modelled yet"
+    },
+    "play-street": {
+      "value": 7,
+      "source": "StVO Anlage 3, Zeichen 325.1: walking pace (Schrittgeschwindigkeit). TODO(rules): the StVO gives no number; 7 km/h is a game setting, confirm with a driving instructor"
+    }
+  },
   "rules": {
     "lane.solid-line": {
       "enabled": true,
@@ -101,6 +115,21 @@
     "sign.stop-correct": {
       "enabled": true,
       "source": "Game reward, not a legal rule: a full stop at a stop sign (Zeichen 206)"
+    },
+    "speed.over-minor": {
+      "enabled": true,
+      "source": "StVO §3 Abs. 3 (default limits) and Anlage 2, Zeichen 274 / 274.1 (signed limits); Zeichen 325.1 (walking pace). TODO(rules): overBy (how far over the limit, km/h) and minSeconds are game settings; confirm with a driving instructor",
+      "params": {
+        "overBy": 5,
+        "minSeconds": 1
+      }
+    },
+    "speed.over-serious": {
+      "enabled": true,
+      "source": "As speed.over-minor, for a clear overrun. TODO(rules): overBy (km/h) is a game setting; confirm with a driving instructor",
+      "params": {
+        "overBy": 15
+      }
     }
   }
 }

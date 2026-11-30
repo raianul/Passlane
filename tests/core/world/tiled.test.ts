@@ -121,4 +121,35 @@ describe('parseTiledMap', () => {
       /stop, give-way, priority-road/,
     );
   });
+
+  it('reads zones with limits in the map speed unit, and speed signs with their number', () => {
+    const raw = tiledMap({
+      signs: [{ name: 'S', type: 'speed-limit', x: 1, y: 1, facingDeg: 0 }],
+    }) as { properties: unknown[]; layers: { name: string; objects: { properties?: unknown[] }[] }[] };
+    // Without a value the speed sign is rejected.
+    expect(() => parseTiledMap(raw)).toThrow(/"value"/);
+    raw.layers.find((l) => l.name === 'signs')!.objects[0]!.properties!.push({ name: 'value', type: 'int', value: 70 });
+    raw.layers.push({
+      name: 'zones',
+      type: 'objectgroup',
+      objects: [
+        {
+          id: 900,
+          name: 'Z30',
+          type: 'speed-zone',
+          x: 0,
+          y: 0,
+          polygon: [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }],
+          properties: [{ name: 'limit', type: 'int', value: 30 }],
+        },
+      ],
+    } as never);
+    // A limit needs to know its unit.
+    expect(() => parseTiledMap(raw)).toThrow(/speedUnit/);
+    raw.properties.push({ name: 'speedUnit', type: 'string', value: 'kmh' });
+    const world = parseTiledMap(raw);
+    expect(world.signs[0]).toMatchObject({ type: 'speed-limit', value: 70 });
+    expect(world.zones[0]).toMatchObject({ id: 'Z30', type: 'speed-zone', direction: null });
+    expect(world.zones[0]!.limit).toBeCloseTo(30 / 3.6);
+  });
 });

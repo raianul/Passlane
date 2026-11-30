@@ -18,6 +18,7 @@ const NAV_W = 440;
 const NAV_H = 92;
 const NAV_ICON = 64;
 
+
 const SCORE_W = 320;
 const SCORE_H = 104;
 const LOG_W = 340;

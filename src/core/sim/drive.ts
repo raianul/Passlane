@@ -46,6 +46,9 @@ import {
   type StopSignRules,
   type StopSignState,
 } from '../rules/stopSign';
+import { INITIAL_SPEEDING_STATE, checkSpeeding, type SpeedingParams, type SpeedingRules, type SpeedingState } from '../rules/speeding';
+import { speedFromDisplay } from '../units';
+import { speedLimitAt, type SpeedLimit } from '../world/speedLimits';
 import { crossingFrame, type CrossingFrame } from '../world/crossing';
 import { signalAspect, signalTimings, type Aspect, type SignalTiming } from '../world/signals';
 import { carFront } from '../world/stopLine';
@@ -111,6 +114,8 @@ export interface DriveContext {
   stopSignRules: StopSignRules;
   /** Reward points the planned route offers (CLAUDE.md, Progression). */
   maxScore: number;
+  speedingParams: SpeedingParams;
+  speedingRules: SpeedingRules;
 }
 
 /** After leaving a junction, how long to wait for the car to settle in a lane before judging the turn, s. */
@@ -186,6 +191,18 @@ export function createDriveContext(
       return isRuleEnabled(region, ruleId) && entry?.severity === 'reward' ? entry.points : 0;
     },
   });
+  const speedingRules: SpeedingRules = {
+    minor: isRuleEnabled(region, RULE_IDS.speedOverMinor),
+    serious: isRuleEnabled(region, RULE_IDS.speedOverSerious),
+  };
+  // Margins are in the region's speed unit in rules.json; the sim works in m/s.
+  const speedingParams: SpeedingParams = {
+    minorOver: speedingRules.minor ? speedFromDisplay(ruleParam(region, RULE_IDS.speedOverMinor, 'overBy'), region.speedUnit) : Infinity,
+    seriousOver: speedingRules.serious
+      ? speedFromDisplay(ruleParam(region, RULE_IDS.speedOverSerious, 'overBy'), region.speedUnit)
+      : Infinity,
+    minSeconds: speedingRules.minor ? ruleParam(region, RULE_IDS.speedOverMinor, 'minSeconds') : 0,
+  };
   return {
     world,
     region,
@@ -226,6 +243,8 @@ export function createDriveContext(
     },
     stopSignRules,
     maxScore,
+    speedingParams,
+    speedingRules,
   };
 }
 
@@ -247,6 +266,9 @@ export interface DriveState {
   signalAspects: ReadonlyMap<string, Aspect>;
   trafficLights: TrafficLightState;
   stopSigns: StopSignState;
+  /** The limit where the car is now. */
+  speedLimit: SpeedLimit;
+  speeding: SpeedingState;
   score: ScoreState;
   /** Set when the run is over; the drive no longer advances. */
   ended: RunEnd | null;
@@ -275,6 +297,8 @@ export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): Dri
     signalAspects: aspectsAt(ctx, 0),
     trafficLights: INITIAL_TRAFFIC_LIGHT_STATE,
     stopSigns: INITIAL_STOP_SIGN_STATE,
+    speedLimit: speedLimitAt(ctx.world.zones, ctx.region.speedLimits, position, heading),
+    speeding: INITIAL_SPEEDING_STATE,
     score: INITIAL_SCORE,
     ended: null,
   };
@@ -377,6 +401,10 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
   const stopResult = checkStopSigns(state.stopSigns, ctx.stopApproaches, { heading: car.heading, stopped, front }, ctx.stopSignParams, ctx.stopSignRules);
   hits.push(...stopResult.hits);
 
+  const speedLimit = speedLimitAt(ctx.world.zones, ctx.region.speedLimits, car, car.heading);
+  const speedingResult = checkSpeeding(state.speeding, car.speed, speedLimit.limit, { x: car.x, y: car.y }, time, ctx.speedingParams, ctx.speedingRules);
+  hits.push(...speedingResult.hits);
+
   const navResult = stepNav(state.nav, { car, lane: lane?.lane ?? null, pass: turnResult.pass, time }, ctx.nav);
   hits.push(...navResult.hits);
 
@@ -407,6 +435,8 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
       signalAspects,
       trafficLights: lightResult.state,
       stopSigns: stopResult.state,
+      speedLimit,
+      speeding: speedingResult.state,
       score,
       ended,
     },

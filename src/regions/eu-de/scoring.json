@@ -94,6 +94,16 @@
       "severity": "reward",
       "points": 10,
       "messageKey": "reward.sign.stop-correct"
+    },
+    "speed.over-minor": {
+      "severity": "minor",
+      "points": -10,
+      "messageKey": "fault.speed.over-minor"
+    },
+    "speed.over-serious": {
+      "severity": "serious",
+      "points": -30,
+      "messageKey": "fault.speed.over-serious"
     }
   }
 }

@@ -153,8 +153,17 @@ Conventions (parser: `src/core/world/tiled.ts`):
 - A signal is a point with `junction`, `group`, `stopLine` (name of a
   `stop-line` marking) and `facingDeg` (compass direction it faces, towards
   the traffic it controls). A sign is a point whose type is the sign type
-  (`stop`, `give-way`, `priority-road`), with `facingDeg` and, for `stop`,
-  `stopLine`.
+  (`stop`, `give-way`, `priority-road`, `speed-limit`, `speed-limit-end`,
+  `speed-zone`, `speed-zone-end`, `town`, `town-end`, `play-street`,
+  `play-street-end`), with `facingDeg`; `stopLine` for `stop`; `value` (the
+  number shown) for speed signs; optional `text` (a town name).
+- A zone is a polygon whose type is `built-up`, `speed-limit`, `speed-zone`
+  or `play-street`. `speed-limit` and `speed-zone` need `limit`; a
+  `speed-limit` may set `directionDeg` to apply one way only. Outside all
+  zones the region's rural limit applies; where zones overlap the most
+  specific wins (play street, signed limit, speed zone, built-up). Limits
+  are in the map property `speedUnit`. Signs at zone edges are for the
+  player; the rules read the zones.
 - A crossing is a two-point polyline from kerb to kerb; its Tiled object
   type is `zebra` or `signal`; optional `width` (m) is the depth of the
   striped band along the road.
@@ -297,7 +306,8 @@ V1: core systems and levels 1 to 3.
 7. Scoring, fault log, Results screen (pass rules and stars)
 8. Progression: level and route select, unlocking, saving to `localStorage`
 8a. Speed limits: `zones` layer, speed-limit / zone / town signs, speeding
-    rule, current limit in the HUD (needed by levels 1 and 2)
+    rule (needed by levels 1 and 2). The HUD never shows the limit: the
+    player reads it from the road signs and remembers it, as in a real test
 8b. Minimal AI traffic: scripted, rule-abiding vehicles that follow lanes,
     keep to limits and stop at lines and lights (needed for following
     distance, give way, no overtaking and level 3)

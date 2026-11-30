@@ -64,8 +64,63 @@ export interface Signal {
   stopLineId: string;
 }
 
-export type SignType = 'stop' | 'give-way' | 'priority-road';
-export const SIGN_TYPES: readonly SignType[] = ['stop', 'give-way', 'priority-road'];
+export type SignType =
+  | 'stop'
+  | 'give-way'
+  | 'priority-road'
+  /** Zeichen 274 / 278: start and end of a speed limit. */
+  | 'speed-limit'
+  | 'speed-limit-end'
+  /** Zeichen 274.1 / 274.2: start and end of a speed zone (Tempo 30-Zone). */
+  | 'speed-zone'
+  | 'speed-zone-end'
+  /** Zeichen 310 / 311: town sign front and back (start and end of the built-up area). */
+  | 'town'
+  | 'town-end'
+  /** Zeichen 325.1 / 325.2: start and end of a play street (verkehrsberuhigter Bereich). */
+  | 'play-street'
+  | 'play-street-end';
+export const SIGN_TYPES: readonly SignType[] = [
+  'stop',
+  'give-way',
+  'priority-road',
+  'speed-limit',
+  'speed-limit-end',
+  'speed-zone',
+  'speed-zone-end',
+  'town',
+  'town-end',
+  'play-street',
+  'play-street-end',
+];
+/** Sign types that show a speed number. */
+export const SIGNS_WITH_LIMIT: readonly SignType[] = ['speed-limit', 'speed-limit-end', 'speed-zone', 'speed-zone-end'];
+
+/**
+ * Where a speed limit applies. Outside every zone the region's rural
+ * limit applies. Signs mark the edges for the player; the zone polygon is
+ * what the rules read.
+ */
+export type ZoneType =
+  /** Geschlossene Ortschaft: the region's built-up limit (between town signs). */
+  | 'built-up'
+  /** A signed limit (Zeichen 274), optionally for one direction only. */
+  | 'speed-limit'
+  /** A speed zone (Zeichen 274.1). */
+  | 'speed-zone'
+  /** A play street (Zeichen 325.1): walking pace. */
+  | 'play-street';
+export const ZONE_TYPES: readonly ZoneType[] = ['built-up', 'speed-limit', 'speed-zone', 'play-street'];
+
+export interface Zone {
+  id: string;
+  type: ZoneType;
+  polygon: Vec2[];
+  /** The zone's own limit, m/s (speed-limit and speed-zone), or null for the region default. */
+  limit: number | null;
+  /** For a one-way limit: the travel direction it applies to, rad. Null: both ways. */
+  direction: number | null;
+}
 
 /** A traffic sign. Which traffic it applies to follows from the way it faces. */
 export interface Sign {
@@ -76,6 +131,10 @@ export interface Sign {
   facing: number;
   /** Stop line belonging to the sign (needed for `stop`), or null. */
   stopLineId: string | null;
+  /** The number on a speed sign, in the map's speed unit; null for other signs. */
+  value: number | null;
+  /** Text on the sign (a town name), or null. */
+  text: string | null;
 }
 
 export type CrossingType = 'zebra' | 'signal';
@@ -126,6 +185,7 @@ export interface World {
   pedestrians: PedestrianSpec[];
   signals: Signal[];
   signs: Sign[];
+  zones: Zone[];
   spawn: Spawn;
   route: RouteSpec;
 }

@@ -66,8 +66,23 @@ export function drawSigns(scene: Phaser.Scene, signs: readonly Sign[]): void {
   for (const sign of signs) {
     const x = toPx(sign.position.x);
     const y = toPx(sign.position.y);
-    const g = scene.add.graphics({ x, y }).setRotation(rotationFor(sign.facing));
+    const rotation = rotationFor(sign.facing);
+    const g = scene.add.graphics({ x, y }).setRotation(rotation);
     const s = toPx(SIGN_M) / 2;
+    /** Text on the sign face at (dx, dy) in the sign's own frame. Sign faces are sign art, not UI text. */
+    const label = (text: string, dx: number, dy: number, size: number, color: string): void => {
+      const c = Math.cos(rotation);
+      const sn = Math.sin(rotation);
+      scene.add
+        .text(x + dx * c - dy * sn, y + dx * sn + dy * c, text, {
+          fontFamily: 'Arial, Helvetica, sans-serif',
+          fontSize: `${Math.max(6, Math.round(size))}px`,
+          fontStyle: 'bold',
+          color,
+        })
+        .setOrigin(0.5)
+        .setRotation(rotation);
+    };
     switch (sign.type) {
       case 'stop': {
         // Zeichen 206: red octagon, white border, "STOP".
@@ -80,15 +95,7 @@ export function drawSigns(scene: Phaser.Scene, signs: readonly Sign[]): void {
         g.fillPoints(oct(s), true);
         g.fillStyle(0xc8102e);
         g.fillPoints(oct(s * 0.86), true);
-        scene.add
-          .text(x, y, 'STOP', {
-            fontFamily: 'Arial, Helvetica, sans-serif',
-            fontSize: `${Math.round(s * 0.62)}px`,
-            fontStyle: 'bold',
-            color: '#ffffff',
-          })
-          .setOrigin(0.5)
-          .setRotation(rotationFor(sign.facing));
+        label('STOP', 0, 0, s * 0.62, '#ffffff');
         break;
       }
       case 'give-way': {
@@ -108,6 +115,68 @@ export function drawSigns(scene: Phaser.Scene, signs: readonly Sign[]): void {
         g.fillPoints([{ x: 0, y: -k }, { x: k, y: 0 }, { x: 0, y: k }, { x: -k, y: 0 }] as Phaser.Math.Vector2[], true);
         break;
       }
+      case 'speed-limit':
+      case 'speed-limit-end':
+        // Zeichen 274: white disc, red ring, the limit. Zeichen 278 (end): grey, struck through.
+        drawLimitDisc(g, 0, 0, s, sign.type === 'speed-limit');
+        label(String(sign.value ?? ''), 0, 0, s * 0.8, sign.type === 'speed-limit' ? '#111111' : '#777777');
+        if (sign.type === 'speed-limit-end') strike(g, s * 0.75);
+        break;
+      case 'speed-zone':
+      case 'speed-zone-end': {
+        // Zeichen 274.1 / 274.2: white panel with the limit disc and "ZONE"; the end sign is grey and struck through.
+        const active = sign.type === 'speed-zone';
+        g.fillStyle(0xffffff);
+        g.fillRect(-s * 0.85, -s * 1.15, s * 1.7, s * 2.3);
+        g.lineStyle(2, 0x333333);
+        g.strokeRect(-s * 0.85, -s * 1.15, s * 1.7, s * 2.3);
+        drawLimitDisc(g, 0, -s * 0.3, s * 0.65, active);
+        label(String(sign.value ?? ''), 0, -s * 0.3, s * 0.55, active ? '#111111' : '#777777');
+        label('ZONE', 0, s * 0.72, s * 0.38, active ? '#111111' : '#777777');
+        if (!active) strike(g, s);
+        break;
+      }
+      case 'town':
+      case 'town-end':
+        // Zeichen 310 / 311: yellow panel with the town name; the back (end) is struck through in red.
+        g.fillStyle(0xf6c300);
+        g.fillRect(-s * 1.3, -s * 0.7, s * 2.6, s * 1.4);
+        g.lineStyle(2, 0x111111);
+        g.strokeRect(-s * 1.3, -s * 0.7, s * 2.6, s * 1.4);
+        label(sign.text ?? '', 0, 0, s * 0.45, '#111111');
+        if (sign.type === 'town-end') {
+          g.lineStyle(s * 0.16, 0xc8102e);
+          g.lineBetween(-s * 1.2, s * 0.6, s * 1.2, -s * 0.6);
+        }
+        break;
+      case 'play-street':
+      case 'play-street-end':
+        // Zeichen 325.1 / 325.2: blue panel with a house and a ball (simplified); the end sign is struck through.
+        g.fillStyle(0x1d5fbf);
+        g.fillRect(-s * 1.2, -s * 0.8, s * 2.4, s * 1.6);
+        g.fillStyle(0xffffff);
+        g.fillTriangle(-s * 0.9, -s * 0.1, -s * 0.45, -s * 0.55, 0, -s * 0.1);
+        g.fillRect(-s * 0.8, -s * 0.1, s * 0.7, s * 0.6);
+        g.fillCircle(s * 0.6, s * 0.3, s * 0.22);
+        if (sign.type === 'play-street-end') {
+          g.lineStyle(s * 0.16, 0xc8102e);
+          g.lineBetween(-s * 1.1, s * 0.7, s * 1.1, -s * 0.7);
+        }
+        break;
     }
   }
+}
+
+/** Round speed sign: white disc with a red ring (active) or a thin grey ring (end of limit). */
+function drawLimitDisc(g: Phaser.GameObjects.Graphics, cx: number, cy: number, r: number, active: boolean): void {
+  g.fillStyle(0xffffff);
+  g.fillCircle(cx, cy, r);
+  g.lineStyle(active ? r * 0.2 : r * 0.06, active ? 0xc8102e : 0x777777);
+  g.strokeCircle(cx, cy, active ? r * 0.88 : r * 0.96);
+}
+
+/** The diagonal stripes of an end-of-restriction sign. */
+function strike(g: Phaser.GameObjects.Graphics, r: number): void {
+  g.lineStyle(Math.max(1.5, r * 0.08), 0x333333);
+  for (const off of [-0.25, 0, 0.25]) g.lineBetween(-r * 0.7 + off * r, r * 0.7 + off * r, r * 0.7 + off * r, -r * 0.7 + off * r);
 }

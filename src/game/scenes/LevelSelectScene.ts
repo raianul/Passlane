@@ -9,6 +9,7 @@ import {
 import { isStringKey, t } from '../../i18n';
 import type { RouteRef } from '../events';
 import { activeLevels, activeRegion } from '../region';
+import { DEV_UNLOCK_ALL } from '../devFlags';
 import { loadProgress } from '../save';
 
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -47,6 +48,16 @@ export class LevelSelectScene extends Phaser.Scene {
     super('LevelSelect');
   }
 
+  // Unlock checks go through these, so the dev switch (?unlockAll) can open everything that is built.
+  private levelOpen(i: number): boolean {
+    return DEV_UNLOCK_ALL || isLevelUnlocked(activeLevels, this.progress, i);
+  }
+
+  private routeOpen(levelIndex: number, routeIndex: number): boolean {
+    const exists = routeIndex < (activeLevels.levels[levelIndex]?.routes.length ?? 0);
+    return exists && (DEV_UNLOCK_ALL || isRouteUnlocked(activeLevels, this.progress, levelIndex, routeIndex));
+  }
+
   create(data?: Partial<RouteRef>): void {
     this.cameras.main.setBackgroundColor(0x1b1d22);
     this.progress = loadProgress(activeRegion.id);
@@ -74,7 +85,7 @@ export class LevelSelectScene extends Phaser.Scene {
   private lastUnlockedLevel(): number {
     let last = 0;
     activeLevels.levels.forEach((l, i) => {
-      if (l.routes.length > 0 && isLevelUnlocked(activeLevels, this.progress, i)) last = i;
+      if (l.routes.length > 0 && this.levelOpen(i)) last = i;
     });
     return last;
   }
@@ -93,7 +104,7 @@ export class LevelSelectScene extends Phaser.Scene {
 
   private enterRoutes(): void {
     if (this.focus === 'routes') return;
-    if (!isRouteUnlocked(activeLevels, this.progress, this.levelIndex, 0)) return;
+    if (!this.routeOpen(this.levelIndex, 0)) return;
     this.focus = 'routes';
     this.redraw();
   }
@@ -108,7 +119,7 @@ export class LevelSelectScene extends Phaser.Scene {
   }
 
   private startRoute(routeIndex: number): void {
-    if (!isRouteUnlocked(activeLevels, this.progress, this.levelIndex, routeIndex)) return;
+    if (!this.routeOpen(this.levelIndex, routeIndex)) return;
     const ref: RouteRef = { levelIndex: this.levelIndex, routeIndex };
     this.scene.start('Drive', ref);
   }
@@ -118,7 +129,7 @@ export class LevelSelectScene extends Phaser.Scene {
     const levels = activeLevels.levels;
 
     levels.forEach((level, i) => {
-      const unlocked = isLevelUnlocked(activeLevels, this.progress, i);
+      const unlocked = this.levelOpen(i);
       const built = level.routes.length > 0;
       const complete = isLevelComplete(activeLevels, this.progress, i);
       const topic = isStringKey(level.topicKey) ? t(level.topicKey) : level.topicKey;
@@ -163,7 +174,7 @@ export class LevelSelectScene extends Phaser.Scene {
     if (!level || level.routes.length === 0) return;
     level.routes.forEach((route, k) => {
       const y = LIST_Y + k * (CARD_H + 16);
-      const unlocked = isRouteUnlocked(activeLevels, this.progress, this.levelIndex, k);
+      const unlocked = this.routeOpen(this.levelIndex, k);
       const best = this.progress.routes[route.id];
       const selected = this.focus === 'routes' && k === this.routeIndex;
       const card = this.add

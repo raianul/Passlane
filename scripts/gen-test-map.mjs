@@ -7,6 +7,8 @@
 // Loop center line: dashed on straights, solid on curves. Cross street:
 // solid center line; dashed lane dividers, solid on the approach to a junction.
 //
+// The whole map is a built-up area (50 km/h); the cross street is a Zone 30.
+//
 // The top junction has traffic lights (loop and cross street take turns);
 // at the bottom junction the cross street has a stop sign.
 //
@@ -271,6 +273,64 @@ for (const ap of approachesTo(junctions[1])) {
   );
 }
 
+// --- Speed limits: the whole map is built-up (50); the cross street is a Zone 30 ---
+
+/** The Zone 30 starts and ends this far into the cross street from each junction edge, m. */
+const ZONE_INSET = 6;
+const ZONE_LIMIT = 30;
+const zoneTop = CROSS_TOP + ZONE_INSET;
+const zoneBottom = CROSS_BOTTOM - ZONE_INSET;
+const zoneObjects = [
+  polyObject('town', 'built-up', [P(0, 0), P(MAP_SIZE_M, 0), P(MAP_SIZE_M, MAP_SIZE_M), P(0, MAP_SIZE_M)], [], 'polygon'),
+  polyObject(
+    'zone-30-R3',
+    'speed-zone',
+    [P(CROSS_X - CROSS_HALF - 0.5, zoneTop), P(CROSS_X + CROSS_HALF + 0.5, zoneTop), P(CROSS_X + CROSS_HALF + 0.5, zoneBottom), P(CROSS_X - CROSS_HALF - 0.5, zoneBottom)],
+    [prop('limit', 'int', ZONE_LIMIT)],
+    'polygon',
+  ),
+];
+// Signs on the driving side of each direction: the southbound lanes run in the
+// street's polyline direction, so their kerb is on the driving side of it.
+const southKerb = CROSS_X - side * (CROSS_HALF + POST_OFFSET);
+const northKerb = CROSS_X + side * (CROSS_HALF + POST_OFFSET);
+const zoneSign = (name, type, x, y, facingDeg) =>
+  pointObject(name, type, P(x, y), [prop('facingDeg', 'float', facingDeg), prop('value', 'int', ZONE_LIMIT)]);
+signObjects.push(
+  zoneSign('zone-30-start-south', 'speed-zone', southKerb, zoneTop, 0),
+  zoneSign('zone-30-end-south', 'speed-zone-end', southKerb, zoneBottom, 0),
+  zoneSign('zone-30-start-north', 'speed-zone', northKerb, zoneBottom, 180),
+  zoneSign('zone-30-end-north', 'speed-zone-end', northKerb, zoneTop, 180),
+);
+
+// A 50 sign on the right just after the start (a reminder of the town limit),
+// and a 30 limit (Zeichen 274) through the north-west bend for traffic driving
+// clockwise (north, then east): 30 before the bend, back to 50 after it.
+const BEND_LIMIT = 30;
+const TOWN_LIMIT = 50;
+const START_SIGN_Y = 160;
+const BEND_LIMIT_START_Y = 80; // on the west side, before the bend
+const BEND_LIMIT_END_X = 80; // on the top side, after the bend
+// The driving-side kerb of the loop: east of the west side going north, south of the top going east.
+const loopKerb = 40 + side * (LOOP_HALF + POST_OFFSET);
+const limitSign = (name, value, x, y, facingDeg) =>
+  pointObject(name, 'speed-limit', P(x, y), [prop('facingDeg', 'float', facingDeg), prop('value', 'int', value)]);
+signObjects.push(
+  limitSign('limit-50-start', TOWN_LIMIT, loopKerb, START_SIGN_Y, 180),
+  limitSign('limit-30-bend', BEND_LIMIT, loopKerb, BEND_LIMIT_START_Y, 180),
+  limitSign('limit-50-after-bend', TOWN_LIMIT, BEND_LIMIT_END_X, loopKerb, 270),
+);
+zoneObjects.push(
+  polyObject(
+    'limit-30-bend',
+    'speed-limit',
+    [P(30, 30), P(BEND_LIMIT_END_X, 30), P(BEND_LIMIT_END_X, BEND_LIMIT_START_Y), P(30, BEND_LIMIT_START_Y)],
+    // Clockwise travel round this bend heads between north and east.
+    [prop('limit', 'int', BEND_LIMIT), prop('directionDeg', 'float', 45)],
+    'polygon',
+  ),
+);
+
 const JUNCTION_CONTROL = {
   'J-top': [prop('priority', 'string', 'signals'), prop('greenSeconds', 'float', SIGNAL_GREEN_SECONDS)],
   'J-bottom': [prop('priority', 'string', 'priority-road')],
@@ -360,9 +420,9 @@ const map = {
   height: tiles,
   tilewidth: TILE,
   tileheight: TILE,
-  nextlayerid: 9,
+  nextlayerid: 10,
   nextobjectid: nextId,
-  properties: [prop('pixelsPerMeter', 'float', PIXELS_PER_METER)],
+  properties: [prop('pixelsPerMeter', 'float', PIXELS_PER_METER), prop('speedUnit', 'string', 'kmh')],
   tilesets: [],
   layers: [
     layer(1, 'lanes', laneObjects),
@@ -373,6 +433,7 @@ const map = {
     layer(6, 'pedestrians', pedestrianObjects),
     layer(7, 'signals', signalObjects),
     layer(8, 'signs', signObjects),
+    layer(9, 'zones', zoneObjects),
   ],
 };
 

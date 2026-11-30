@@ -42,4 +42,6 @@ export const RULE_IDS = {
   signalStoppedAtRed: 'signal.stopped-at-red',
   stopSignNoStop: 'sign.stop-no-stop',
   stopSignCorrect: 'sign.stop-correct',
+  speedOverMinor: 'speed.over-minor',
+  speedOverSerious: 'speed.over-serious',
 } as const;
