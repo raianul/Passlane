@@ -144,6 +144,16 @@
       "severity": "critical",
       "points": 0,
       "messageKey": "fault.turn.pedestrian-failed"
+    },
+    "road.kerb": {
+      "severity": "minor",
+      "points": -5,
+      "messageKey": "fault.road.kerb"
+    },
+    "road.off-road": {
+      "severity": "critical",
+      "points": 0,
+      "messageKey": "fault.road.off-road"
     }
   }
 }

@@ -123,6 +123,10 @@ export const en = {
   'region.eu-de.detail': 'Right-hand traffic · km/h\nGerman rules (StVO)',
   'region.bd.name': 'Bangladesh',
   'region.bd.detail': 'Left-hand traffic · km/h\nBangladesh rules (BRTA)',
+  'fault.road.kerb': 'Drove onto the kerb',
+  'fault.road.off-road': 'Drove off the road',
+  'why.road.kerb': 'Keep all four wheels on the road, also when turning: the kerb and pavement are not for driving (StVO §2 Abs. 1).',
+  'why.road.off-road': 'Vehicles must use the roadway. The pavement and the verge are not part of it (StVO §2 Abs. 1).',
 } as const;
 
 export type StringKey = keyof typeof en;

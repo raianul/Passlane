@@ -125,4 +125,8 @@ export const de: Record<StringKey, string> = {
   'region.eu-de.detail': 'Rechtsverkehr · km/h\nDeutsche Regeln (StVO)',
   'region.bd.name': 'Bangladesch',
   'region.bd.detail': 'Linksverkehr · km/h\nRegeln in Bangladesch (BRTA)',
+  'fault.road.kerb': 'Auf den Bordstein gefahren',
+  'fault.road.off-road': 'Von der Fahrbahn abgekommen',
+  'why.road.kerb': 'Alle vier Räder bleiben auf der Fahrbahn, auch beim Abbiegen: Bordstein und Gehweg sind nicht zum Fahren da (StVO §2 Abs. 1).',
+  'why.road.off-road': 'Fahrzeuge müssen die Fahrbahn benutzen. Gehweg und Seitenstreifen gehören nicht dazu (StVO §2 Abs. 1).',
 };

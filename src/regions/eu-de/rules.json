@@ -183,6 +183,14 @@
     "turn.pedestrian-failed": {
       "enabled": true,
       "source": "StVO §9 Abs. 3 Satz 3: whoever turns must take special care of pedestrians and wait if necessary (people crossing the road being turned into go first). TODO(rules): severity (scoring.json: critical, like driving through a zebra while someone crosses) is a game choice; confirm with a driving instructor"
+    },
+    "road.kerb": {
+      "enabled": true,
+      "source": "StVO §2 Abs. 1 Satz 1: vehicles must use the roadway (Fahrbahn); kerb, pavement and verge are not part of it. Fault when a wheel leaves the roadway. TODO(rules): severity (scoring.json: minor) is a game choice; confirm with a driving instructor"
+    },
+    "road.off-road": {
+      "enabled": true,
+      "source": "StVO §2 Abs. 1 Satz 1: vehicles must use the roadway (Fahrbahn). Fault when the car itself is off it (on the pavement or the verge). TODO(rules): severity (scoring.json: critical, ends the run) is a game choice; confirm with a driving instructor"
     }
   }
 }

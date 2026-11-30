@@ -51,5 +51,7 @@ export const RULE_IDS = {
   giveWayRightFailed: 'priority.give-way-right-failed',
   turnOncomingFailed: 'turn.oncoming-failed',
   turnPedestrianFailed: 'turn.pedestrian-failed',
+  kerb: 'road.kerb',
+  offRoad: 'road.off-road',
   noOvertaking: 'sign.no-overtaking',
 } as const;

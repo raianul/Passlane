@@ -47,6 +47,7 @@ import {
 import type { PriorityRules } from '../rules/priority';
 import { distanceAlong, polylineLength, projectOnPolyline } from '../geometry';
 import { INITIAL_NO_OVERTAKING_STATE, checkNoOvertaking, type NoOvertakingParams, type NoOvertakingState } from '../rules/noOvertaking';
+import { INITIAL_OFF_ROAD_STATE, checkOffRoad, type OffRoadState } from '../rules/offRoad';
 import { INITIAL_TURN_PEDESTRIAN_STATE, checkTurnPedestrians, type TurnPedestrianState } from '../rules/turnPedestrians';
 import { INITIAL_WRONG_WAY_STATE, checkWrongWay, oneWayLanes, type WrongWayState } from '../rules/wrongWay';
 import { INITIAL_ZEBRA_STATE, checkZebras, type ZebraParams, type ZebraRules, type ZebraState } from '../rules/zebra';
@@ -381,6 +382,7 @@ export interface DriveState {
   giveWay: GiveWayState;
   noOvertaking: NoOvertakingState;
   turnPedestrians: TurnPedestrianState;
+  offRoad: OffRoadState;
   score: ScoreState;
   /** Set when the run is over; the drive no longer advances. */
   ended: RunEnd | null;
@@ -418,6 +420,7 @@ export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): Dri
     giveWay: INITIAL_GIVE_WAY_STATE,
     noOvertaking: INITIAL_NO_OVERTAKING_STATE,
     turnPedestrians: INITIAL_TURN_PEDESTRIAN_STATE,
+    offRoad: INITIAL_OFF_ROAD_STATE,
     score: INITIAL_SCORE,
     ended: null,
   };
@@ -564,6 +567,8 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
     ctx.priorityRules,
   );
   hits.push(...giveWayResult.hits);
+  const offRoadResult = checkOffRoad(state.offRoad, ctx.world, car, wheels);
+  hits.push(...offRoadResult.hits);
   const turnPedestrianResult = checkTurnPedestrians(
     state.turnPedestrians,
     wheels,
@@ -616,6 +621,7 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
       giveWay: giveWayResult.state,
       noOvertaking: noOvertakingResult.state,
       turnPedestrians: turnPedestrianResult.state,
+      offRoad: offRoadResult.state,
       score,
       ended,
     },

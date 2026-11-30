@@ -58,7 +58,8 @@ describe('stepDrive', () => {
 
   it('drifting across a solid center line is a serious fault, reported once', () => {
     const { events } = drive(straightRoadMap('solid'), driftLeft(true, 3));
-    expect(events.map((e) => e.ruleId)).toEqual(['lane.solid-line']);
+    // (The drift goes on to the far kerb too; that has its own rule.)
+    expect(events.map((e) => e.ruleId).filter((id) => id.startsWith('lane.'))).toEqual(['lane.solid-line']);
     expect(events[0]).toMatchObject({ severity: 'serious', points: -30 });
   });
 
