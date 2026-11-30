@@ -29,6 +29,17 @@ describe('laneAt (test-loop map)', () => {
     expect(laneAt(world, { x: 130, y: 41.75 }, EAST)).toBeNull();
   });
 
+  it('does not count a point past the end of a lane as in the lane', () => {
+    // R2-fwd (eastbound along the top) ends at the junction edge, (123, 41.75). Just after
+    // leaving J-top through its south edge while turning right, the car is still near that
+    // end point but already past it: it must not match R2-fwd (the turn would read as straight).
+    const p = { x: 123.9, y: 43.6 };
+    expect(junctionAt(world, p)).toBeNull();
+    expect(laneAt(world, p, (40 * Math.PI) / 180)?.lane.id).not.toBe('R2-fwd');
+    // Just before the end it still matches.
+    expect(laneAt(world, { x: 122.5, y: 41.75 }, EAST)?.lane.id).toBe('R2-fwd');
+  });
+
   it('returns null off the road', () => {
     expect(laneAt(world, { x: 100, y: 100 }, NORTH)).toBeNull();
   });

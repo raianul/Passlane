@@ -1,3 +1,4 @@
+import type { NavInstruction } from '../core/route/navigation';
 import type { RuleEvent } from '../core/rules/types';
 import type { CarState } from '../core/sim/car';
 import type { IndicatorSide } from '../core/sim/indicator';
@@ -14,4 +15,6 @@ export interface DriveSnapshot {
   indicatorLit: IndicatorSide | null;
   /** Rule events from the sim steps run this frame (usually none). */
   events: readonly RuleEvent[];
+  /** What the navigation panel should say. */
+  nav: NavInstruction;
 }

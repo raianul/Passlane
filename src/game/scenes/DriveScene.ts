@@ -3,6 +3,7 @@ import { lerp, lerpAngle } from '../../core/math';
 import type { RuleEvent } from '../../core/rules/types';
 import type { CarState, Gear } from '../../core/sim/car';
 import { createDriveContext, createDriveState, stepDrive, type DriveContext, type DriveState } from '../../core/sim/drive';
+import { navInstruction } from '../../core/route/navigation';
 import { FixedStepper } from '../../core/sim/fixedStep';
 import { isIndicatorLit, type IndicatorSide } from '../../core/sim/indicator';
 import type { CameraMode } from '../../core/view/camera';
@@ -107,6 +108,7 @@ export class DriveScene extends Phaser.Scene {
       cameraMode: this.cameraMode,
       indicatorLit: this.indicatorLit(),
       events,
+      nav: navInstruction(this.drive.nav, this.drive.car, this.ctx.nav, this.drive.time),
     };
     this.game.events.emit(DRIVE_UPDATE, snapshot);
   }

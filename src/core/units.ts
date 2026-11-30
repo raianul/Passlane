@@ -18,3 +18,15 @@ export function speedToDisplay(metersPerSecond: number, unit: SpeedUnit): number
 export function speedFromDisplay(value: number, unit: SpeedUnit): number {
   return unit === 'kmh' ? value / MS_TO_KMH : value / MS_TO_MPH;
 }
+
+/**
+ * A navigation distance (m) as the panel shows it, rounded the way sat-navs
+ * do: to 5 m when close, 10 m mid-range, 50 m far out. Meters for now; mph
+ * regions (US, later) will need their own unit here.
+ */
+export function navDistanceToDisplay(meters: number): number {
+  const m = Math.max(0, meters);
+  if (m < 50) return Math.round(m / 5) * 5;
+  if (m < 200) return Math.round(m / 10) * 10;
+  return Math.round(m / 50) * 50;
+}

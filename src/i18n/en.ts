@@ -12,6 +12,17 @@ export const en = {
   'fault.lane.change-no-indicator': 'Changed lanes without indicating',
   'fault.lane.change-indicator-late': 'Indicated too late',
   'fault.lane.straddling': 'Drove on the lane line too long',
+  'fault.turn.no-indicator': 'Turned without indicating',
+  'fault.turn.indicator-late': 'Indicated too late before turning',
+  'fault.turn.wrong-lane': 'Turned from the wrong lane',
+  'reward.turn.clean': 'Clean turn',
+  'nav.turn.left': 'In {distance} m, turn left',
+  'nav.turn.right': 'In {distance} m, turn right',
+  'nav.lane.left': 'Use the left lane',
+  'nav.lane.right': 'Use the right lane',
+  'nav.finish': 'In {distance} m, you reach the destination',
+  'nav.arrived': 'You have arrived',
+  'nav.rerouted': 'Route recalculated',
 } as const;
 
 export type StringKey = keyof typeof en;

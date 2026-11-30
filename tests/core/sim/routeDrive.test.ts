@@ -20,11 +20,18 @@ const lane = (id: string) => world.lanes.find((l) => l.id === id)!;
 const OUTER_X = 124.75;
 const INNER_X = 128.25;
 
+/** Middle of the bottom junction. The path runs straight to it before turning left, so the turn doesn't cut the corner over the lines. */
+const BOTTOM_TURN_Y = 220;
+
 /** The route's path: west side north, right into the cross street, optionally into the left lane, left at the bottom. */
 function routePath(changeToInner: boolean): Vec2[] {
-  const r3: Vec2[] = changeToInner
-    ? [{ x: OUTER_X, y: 43.5 }, { x: OUTER_X, y: 110 }, { x: INNER_X, y: 135 }, { x: INNER_X, y: 216.5 }]
-    : [{ x: OUTER_X, y: 43.5 }, { x: OUTER_X, y: 216.5 }];
+  const x = changeToInner ? INNER_X : OUTER_X;
+  const r3: Vec2[] = [
+    { x: OUTER_X, y: 43.5 },
+    ...(changeToInner ? [{ x: OUTER_X, y: 110 }, { x: INNER_X, y: 135 }] : []),
+    { x, y: 216.5 },
+    { x, y: BOTTOM_TURN_Y },
+  ];
   return [...lane('R2-fwd').points, ...r3, ...lane('R1-rev').points];
 }
 
@@ -46,7 +53,6 @@ function driveRoute(path: Vec2[], taps: Tap[]) {
     const r = stepDrive(state, input, ctx, DT);
     state = r.state;
     events.push(...r.events.map((e) => e.ruleId));
-    if (process.env.DEBUG_ROUTE) for (const e of r.events) console.log(e.ruleId, e.position.x.toFixed(1), e.position.y.toFixed(1), "speed", state.car.speed.toFixed(1));
   }
   return { events, state, ctx };
 }

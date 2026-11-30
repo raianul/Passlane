@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { speedToDisplay } from '../../core/units';
+import type { NavInstruction } from '../../core/route/navigation';
+import { navDistanceToDisplay, speedToDisplay } from '../../core/units';
 import type { RuleEvent } from '../../core/rules/types';
 import type { IndicatorSide } from '../../core/sim/indicator';
 import { isStringKey, t } from '../../i18n';
@@ -11,6 +12,11 @@ const PANEL_ALPHA = 0.88;
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const MARGIN = 24;
 const TOAST_MS = 2500;
+const NAV_W = 440;
+const NAV_H = 92;
+const NAV_ICON = 64;
+
+type NavIconKind = 'left' | 'right' | 'finish' | 'none';
 const SEVERITY_COLORS: Record<RuleEvent['severity'], number> = {
   reward: 0x2f7d4f,
   minor: 0xb7791f,
@@ -30,6 +36,10 @@ export class HudScene extends Phaser.Scene {
   private toast: Phaser.GameObjects.Container | null = null;
   private indicatorArrows!: Record<IndicatorSide, Phaser.GameObjects.Graphics>;
   private shownIndicator: IndicatorSide | null | undefined = undefined;
+  private navIcon!: Phaser.GameObjects.Graphics;
+  private navMain!: Phaser.GameObjects.Text;
+  private navSub!: Phaser.GameObjects.Text;
+  private shownNav = '';
 
   constructor() {
     super('Hud');
@@ -38,14 +48,33 @@ export class HudScene extends Phaser.Scene {
   create(): void {
     const { width, height } = this.scale;
 
-    // Controls hint, top left.
-    const hint = this.add.text(MARGIN + 16, MARGIN + 12, t('hud.controls'), {
+    // Navigation, top left.
+    this.panel(MARGIN, MARGIN, NAV_W, NAV_H);
+    this.navIcon = this.add.graphics({ x: MARGIN + 14 + NAV_ICON / 2, y: MARGIN + NAV_H / 2 });
+    this.navMain = this.add.text(MARGIN + NAV_ICON + 30, MARGIN + 16, '', {
+      fontFamily: FONT,
+      fontSize: '22px',
+      fontStyle: 'bold',
+      color: '#ffffff',
+      wordWrap: { width: NAV_W - NAV_ICON - 44 },
+    });
+    this.navSub = this.add.text(MARGIN + NAV_ICON + 30, MARGIN + NAV_H - 34, '', {
       fontFamily: FONT,
       fontSize: '15px',
-      color: '#e8eaee',
-      lineSpacing: 6,
+      color: '#ffb020',
     });
-    this.panel(MARGIN, MARGIN, hint.width + 32, hint.height + 24).setDepth(-1);
+
+    // Controls hint, bottom center. TODO(M8): show it on the first route only.
+    const hint = this.add
+      .text(width / 2, height - MARGIN - 12, t('hud.controls'), {
+        fontFamily: FONT,
+        fontSize: '14px',
+        color: '#e8eaee',
+        lineSpacing: 5,
+        align: 'center',
+      })
+      .setOrigin(0.5, 1);
+    this.panel(hint.x - hint.width / 2 - 16, hint.y - hint.height - 12, hint.width + 32, hint.height + 24).setDepth(-1);
 
     // Camera mode, top right.
     this.cameraText = this.add
@@ -100,7 +129,68 @@ export class HudScene extends Phaser.Scene {
     this.gearText.setColor(snapshot.car.gear === 'R' ? '#ffb347' : '#ffffff');
     this.cameraText.setText(t(`hud.camera.${snapshot.cameraMode}`));
     this.drawIndicators(snapshot.indicatorLit);
+    this.drawNav(snapshot.nav);
     for (const event of snapshot.events) this.showToast(event);
+  }
+
+  /** Navigation panel: icon, instruction, and a lane hint or reroute notice. Redrawn only when its text changes. */
+  private drawNav(nav: NavInstruction): void {
+    let main = '';
+    let sub = '';
+    let icon: NavIconKind = 'none';
+    switch (nav.kind) {
+      case 'turn':
+        main = t(`nav.turn.${nav.turn}`, { distance: navDistanceToDisplay(nav.distance) });
+        sub = nav.rerouted ? t('nav.rerouted') : nav.laneHint ? t(`nav.lane.${nav.laneHint}`) : '';
+        icon = nav.turn;
+        break;
+      case 'finish':
+        main = t('nav.finish', { distance: navDistanceToDisplay(nav.distance) });
+        sub = nav.rerouted ? t('nav.rerouted') : '';
+        icon = 'finish';
+        break;
+      case 'arrived':
+        main = t('nav.arrived');
+        icon = 'finish';
+        break;
+      case 'none':
+        break;
+    }
+    const key = `${icon}|${main}|${sub}`;
+    if (key === this.shownNav) return;
+    this.shownNav = key;
+    this.navMain.setText(main);
+    this.navSub.setText(sub);
+    this.drawNavIcon(icon);
+  }
+
+  private drawNavIcon(kind: NavIconKind): void {
+    const g = this.navIcon.clear();
+    if (kind === 'none') return;
+    const h = NAV_ICON / 2;
+    g.fillStyle(0x2c3039);
+    g.fillRoundedRect(-h, -h, NAV_ICON, NAV_ICON, 10);
+    g.fillStyle(0xffffff);
+    if (kind === 'finish') {
+      // Chequered flag on a pole.
+      g.fillRect(-14, -18, 3, 36);
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 4; col++) {
+          if ((row + col) % 2 === 0) g.fillRect(-11 + col * 7, -18 + row * 7, 7, 7);
+        }
+      }
+      g.lineStyle(1.5, 0xffffff);
+      g.strokeRect(-11, -18, 28, 21);
+      return;
+    }
+    // Turn arrow, drawn for a right turn and mirrored for a left one: a shaft
+    // coming up from below, bending towards the turn, with the head at the end.
+    const dir = kind === 'left' ? -1 : 1;
+    const rect = (x0: number, x1: number, y: number, hgt: number) =>
+      g.fillRect(Math.min(dir * x0, dir * x1), y, Math.abs(x1 - x0), hgt);
+    rect(-11, -4, -8, 26);
+    rect(-11, 6, -8, 7);
+    g.fillTriangle(dir * 18, -4.5, dir * 6, -16, dir * 6, 7);
   }
 
   /** Two arrow buttons; the lit one glows amber. Redrawn only when the lit side changes. */
