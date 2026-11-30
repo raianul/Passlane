@@ -79,7 +79,14 @@ export type SignType =
   | 'town-end'
   /** Zeichen 325.1 / 325.2: start and end of a play street (verkehrsberuhigter Bereich). */
   | 'play-street'
-  | 'play-street-end';
+  | 'play-street-end'
+  /** Zeichen 220: one-way street, in the direction of the arrow (the way the traffic it faces travels). */
+  | 'one-way'
+  /** Zeichen 267: no entry (at the exit end of a one-way street). */
+  | 'no-entry'
+  /** Zeichen 276 / 280: start and end of a no-overtaking stretch. */
+  | 'no-overtaking'
+  | 'no-overtaking-end';
 export const SIGN_TYPES: readonly SignType[] = [
   'stop',
   'give-way',
@@ -92,12 +99,16 @@ export const SIGN_TYPES: readonly SignType[] = [
   'town-end',
   'play-street',
   'play-street-end',
+  'one-way',
+  'no-entry',
+  'no-overtaking',
+  'no-overtaking-end',
 ];
 /** Sign types that show a speed number. */
 export const SIGNS_WITH_LIMIT: readonly SignType[] = ['speed-limit', 'speed-limit-end', 'speed-zone', 'speed-zone-end'];
 
 /**
- * Where a speed limit applies. Outside every zone the region's rural
+ * Areas the rules read. Most are speed limits: where one applies. Outside every zone the region's rural
  * limit applies. Signs mark the edges for the player; the zone polygon is
  * what the rules read.
  */
@@ -109,8 +120,10 @@ export type ZoneType =
   /** A speed zone (Zeichen 274.1). */
   | 'speed-zone'
   /** A play street (Zeichen 325.1): walking pace. */
-  | 'play-street';
-export const ZONE_TYPES: readonly ZoneType[] = ['built-up', 'speed-limit', 'speed-zone', 'play-street'];
+  | 'play-street'
+  /** A no-overtaking stretch (Zeichen 276 to 280), optionally for one direction only. Not a speed limit. */
+  | 'no-overtaking';
+export const ZONE_TYPES: readonly ZoneType[] = ['built-up', 'speed-limit', 'speed-zone', 'play-street', 'no-overtaking'];
 
 export interface Zone {
   id: string;
@@ -118,7 +131,7 @@ export interface Zone {
   polygon: Vec2[];
   /** The zone's own limit, m/s (speed-limit and speed-zone), or null for the region default. */
   limit: number | null;
-  /** For a one-way limit: the travel direction it applies to, rad. Null: both ways. */
+  /** For a one-way zone (speed-limit, no-overtaking): the travel direction it applies to, rad. Null: both ways. */
   direction: number | null;
 }
 

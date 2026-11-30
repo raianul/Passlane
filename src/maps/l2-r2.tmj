@@ -1,0 +1,1328 @@
+{
+ "compressionlevel": -1,
+ "type": "map",
+ "version": "1.10",
+ "tiledversion": "1.11.2",
+ "orientation": "orthogonal",
+ "renderorder": "right-down",
+ "infinite": false,
+ "width": 115,
+ "height": 115,
+ "tilewidth": 16,
+ "tileheight": 16,
+ "nextlayerid": 12,
+ "nextobjectid": 41,
+ "properties": [
+  {
+   "name": "pixelsPerMeter",
+   "type": "float",
+   "value": 4
+  },
+  {
+   "name": "speedUnit",
+   "type": "string",
+   "value": "kmh"
+  }
+ ],
+ "tilesets": [],
+ "layers": [
+  {
+   "id": 1,
+   "name": "lanes",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 1,
+     "name": "station-w-fwd-1",
+     "type": "",
+     "x": 40,
+     "y": 327,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 570,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "station-w"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "name": "station-w-rev-1",
+     "type": "",
+     "x": 610,
+     "y": 313,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -570,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "station-w"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "name": "station-m-fwd-1",
+     "type": "",
+     "x": 670,
+     "y": 327,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 580,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "station-m"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 5,
+     "name": "station-m-rev-1",
+     "type": "",
+     "x": 1250,
+     "y": 313,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -580,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "station-m"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 7,
+     "name": "station-e-fwd-1",
+     "type": "",
+     "x": 1310,
+     "y": 327,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 490,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "station-e"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 8,
+     "name": "station-e-rev-1",
+     "type": "",
+     "x": 1800,
+     "y": 313,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -490,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "station-e"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "name": "mill-fwd-1",
+     "type": "",
+     "x": 640,
+     "y": 1424,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -1088
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "mill"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 11,
+     "name": "birch-fwd-1",
+     "type": "",
+     "x": 1280,
+     "y": 336,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 1088
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "birch"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "name": "high-w-fwd-1",
+     "type": "",
+     "x": 40,
+     "y": 1447,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 570,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "high-w"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 13,
+     "name": "high-w-rev-1",
+     "type": "",
+     "x": 610,
+     "y": 1433,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -570,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "high-w"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 15,
+     "name": "high-m-fwd-1",
+     "type": "",
+     "x": 670,
+     "y": 1447,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 580,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "high-m"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "name": "high-m-rev-1",
+     "type": "",
+     "x": 1250,
+     "y": 1433,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -580,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "high-m"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "name": "high-e-fwd-1",
+     "type": "",
+     "x": 1310,
+     "y": 1447,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 490,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "high-e"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 19,
+     "name": "high-e-rev-1",
+     "type": "",
+     "x": 1800,
+     "y": 1433,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -490,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "high-e"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "markings",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 3,
+     "name": "station-w-center-1",
+     "type": "dashed",
+     "x": 40,
+     "y": 320,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 570,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "id": 6,
+     "name": "station-m-center-1",
+     "type": "dashed",
+     "x": 670,
+     "y": 320,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 580,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "id": 9,
+     "name": "station-e-center-1",
+     "type": "dashed",
+     "x": 1310,
+     "y": 320,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 490,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "name": "high-w-center-1",
+     "type": "dashed",
+     "x": 40,
+     "y": 1440,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 570,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "id": 17,
+     "name": "high-m-center-1",
+     "type": "dashed",
+     "x": 670,
+     "y": 1440,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 580,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "id": 20,
+     "name": "high-e-center-1",
+     "type": "dashed",
+     "x": 1310,
+     "y": 1440,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 490,
+       "y": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "junctions",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 21,
+     "name": "A",
+     "type": "",
+     "x": 610,
+     "y": 306,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polygon": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 60,
+       "y": 0
+      },
+      {
+       "x": 60,
+       "y": 28
+      },
+      {
+       "x": 37,
+       "y": 30
+      },
+      {
+       "x": 23,
+       "y": 30
+      },
+      {
+       "x": 0,
+       "y": 28
+      }
+     ],
+     "properties": [
+      {
+       "name": "priority",
+       "type": "string",
+       "value": "priority-road"
+      }
+     ]
+    },
+    {
+     "id": 23,
+     "name": "B",
+     "type": "",
+     "x": 1250,
+     "y": 306,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polygon": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 60,
+       "y": 0
+      },
+      {
+       "x": 60,
+       "y": 28
+      },
+      {
+       "x": 37,
+       "y": 30
+      },
+      {
+       "x": 23,
+       "y": 30
+      },
+      {
+       "x": 0,
+       "y": 28
+      }
+     ],
+     "properties": [
+      {
+       "name": "priority",
+       "type": "string",
+       "value": "priority-road"
+      }
+     ]
+    },
+    {
+     "id": 24,
+     "name": "K1",
+     "type": "",
+     "x": 610,
+     "y": 1426,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polygon": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 23,
+       "y": -2
+      },
+      {
+       "x": 37,
+       "y": -2
+      },
+      {
+       "x": 60,
+       "y": 0
+      },
+      {
+       "x": 60,
+       "y": 28
+      },
+      {
+       "x": 0,
+       "y": 28
+      }
+     ],
+     "properties": [
+      {
+       "name": "priority",
+       "type": "string",
+       "value": "priority-road"
+      }
+     ]
+    },
+    {
+     "id": 25,
+     "name": "K2",
+     "type": "",
+     "x": 1250,
+     "y": 1426,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polygon": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 23,
+       "y": -2
+      },
+      {
+       "x": 37,
+       "y": -2
+      },
+      {
+       "x": 60,
+       "y": 0
+      },
+      {
+       "x": 60,
+       "y": 28
+      },
+      {
+       "x": 0,
+       "y": 28
+      }
+     ],
+     "properties": [
+      {
+       "name": "priority",
+       "type": "string",
+       "value": "priority-road"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "route",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 39,
+     "name": "start",
+     "type": "",
+     "point": true,
+     "x": 80,
+     "y": 327,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "headingDeg",
+       "type": "float",
+       "value": 90
+      }
+     ]
+    },
+    {
+     "id": 40,
+     "name": "finish",
+     "type": "",
+     "point": true,
+     "x": 1670,
+     "y": 1447,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name": "crossings",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": []
+  },
+  {
+   "id": 6,
+   "name": "pedestrians",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": []
+  },
+  {
+   "id": 7,
+   "name": "signals",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": []
+  },
+  {
+   "id": 8,
+   "name": "signs",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 22,
+     "name": "give-way-mill-A",
+     "type": "give-way",
+     "point": true,
+     "x": 651,
+     "y": 344,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 180
+      }
+     ]
+    },
+    {
+     "id": 26,
+     "name": "give-way-birch-K2",
+     "type": "give-way",
+     "point": true,
+     "x": 1269,
+     "y": 1416,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "id": 27,
+     "name": "sign-station-w-fwd-30",
+     "type": "priority-road",
+     "point": true,
+     "x": 160,
+     "y": 338,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 270
+      }
+     ]
+    },
+    {
+     "id": 28,
+     "name": "sign-high-w-fwd-30",
+     "type": "priority-road",
+     "point": true,
+     "x": 160,
+     "y": 1458,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 270
+      }
+     ]
+    },
+    {
+     "id": 29,
+     "name": "sign-high-e-rev-100",
+     "type": "priority-road",
+     "point": true,
+     "x": 1680,
+     "y": 1422,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 90
+      }
+     ]
+    },
+    {
+     "id": 30,
+     "name": "one-way-mill",
+     "type": "one-way",
+     "point": true,
+     "x": 651,
+     "y": 1412,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 180
+      }
+     ]
+    },
+    {
+     "id": 31,
+     "name": "no-entry-mill",
+     "type": "no-entry",
+     "point": true,
+     "x": 629,
+     "y": 340,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "id": 32,
+     "name": "one-way-birch",
+     "type": "one-way",
+     "point": true,
+     "x": 1269,
+     "y": 348,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "id": 33,
+     "name": "no-entry-birch",
+     "type": "no-entry",
+     "point": true,
+     "x": 1291,
+     "y": 1420,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 180
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "name": "zones",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 34,
+     "name": "town",
+     "type": "built-up",
+     "x": -40,
+     "y": -40,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polygon": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 1920,
+       "y": 0
+      },
+      {
+       "x": 1920,
+       "y": 1920
+      },
+      {
+       "x": 0,
+       "y": 1920
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "name": "vehicles",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 35,
+     "name": "east-1",
+     "type": "",
+     "point": true,
+     "x": 80,
+     "y": 1447,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "lanes",
+       "type": "string",
+       "value": "high-w-fwd-1,high-m-fwd-1,high-e-fwd-1"
+      },
+      {
+       "name": "speed",
+       "type": "float",
+       "value": 45
+      },
+      {
+       "name": "startSeconds",
+       "type": "float",
+       "value": 22
+      }
+     ]
+    },
+    {
+     "id": 36,
+     "name": "east-2",
+     "type": "",
+     "point": true,
+     "x": 80,
+     "y": 1447,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "lanes",
+       "type": "string",
+       "value": "high-w-fwd-1,high-m-fwd-1,high-e-fwd-1"
+      },
+      {
+       "name": "speed",
+       "type": "float",
+       "value": 45
+      },
+      {
+       "name": "startSeconds",
+       "type": "float",
+       "value": 34
+      }
+     ]
+    },
+    {
+     "id": 37,
+     "name": "west-1",
+     "type": "",
+     "point": true,
+     "x": 1780,
+     "y": 1433,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "lanes",
+       "type": "string",
+       "value": "high-e-rev-1,high-m-rev-1,high-w-rev-1"
+      },
+      {
+       "name": "speed",
+       "type": "float",
+       "value": 45
+      },
+      {
+       "name": "triggerDistance",
+       "type": "float",
+       "value": 210
+      }
+     ]
+    },
+    {
+     "id": 38,
+     "name": "west-2",
+     "type": "",
+     "point": true,
+     "x": 1780,
+     "y": 1433,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "lanes",
+       "type": "string",
+       "value": "high-e-rev-1,high-m-rev-1,high-w-rev-1"
+      },
+      {
+       "name": "speed",
+       "type": "float",
+       "value": 40
+      },
+      {
+       "name": "triggerDistance",
+       "type": "float",
+       "value": 135
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

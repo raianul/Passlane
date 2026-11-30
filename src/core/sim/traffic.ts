@@ -22,7 +22,8 @@ import type { Junction, Lane, Marking, Sign, Signal, VehicleSpec, Zone } from '.
  * distance (Intelligent Driver Model), stop at red and at stop signs, let
  * pedestrians cross at zebras, and never drive into anyone, the player
  * included. They are lessons, not chaos (CLAUDE.md).
- * TODO(M10/M11): giving way at give-way and priority junctions.
+ * TODO(M11): giving way at give-way and priority junctions (level maps keep
+ * traffic on priority roads until then).
  */
 
 export interface TrafficParams {

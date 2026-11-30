@@ -103,4 +103,10 @@ export const de: Record<StringKey, string> = {
   'nav.finish': 'In {distance} m haben Sie Ihr Ziel erreicht',
   'nav.arrived': 'Sie haben Ihr Ziel erreicht',
   'nav.rerouted': 'Route neu berechnet',
+  'fault.sign.wrong-way': 'Falsch in eine Einbahnstraße gefahren',
+  'fault.priority.give-way-failed': 'Vorfahrt nicht beachtet',
+  'fault.sign.no-overtaking': 'Trotz Überholverbot überholt',
+  'why.sign.wrong-way': 'Eine Einbahnstraße darf nur in Pfeilrichtung befahren werden; am anderen Ende gilt das Verbot der Einfahrt (StVO, Zeichen 220 und 267).',
+  'why.priority.give-way-failed': 'An „Vorfahrt gewähren“ oder Stopp: den Vorfahrtberechtigten zuerst fahren lassen. Nur weiterfahren, wenn er nicht behindert wird (StVO §8 Abs. 2).',
+  'why.sign.no-overtaking': 'Nach dem Überholverbot dürfen Sie keine Kraftfahrzeuge überholen, bis das Verbot endet (StVO, Zeichen 276 und 280).',
 };

@@ -114,6 +114,21 @@
       "severity": "minor",
       "points": -10,
       "messageKey": "fault.following.too-close"
+    },
+    "sign.wrong-way": {
+      "severity": "serious",
+      "points": -30,
+      "messageKey": "fault.sign.wrong-way"
+    },
+    "priority.give-way-failed": {
+      "severity": "critical",
+      "points": 0,
+      "messageKey": "fault.priority.give-way-failed"
+    },
+    "sign.no-overtaking": {
+      "severity": "serious",
+      "points": -30,
+      "messageKey": "fault.sign.no-overtaking"
     }
   }
 }

@@ -163,6 +163,35 @@ export function drawSigns(scene: Phaser.Scene, signs: readonly Sign[]): void {
           g.lineBetween(-s * 1.1, s * 0.7, s * 1.1, -s * 0.7);
         }
         break;
+      case 'one-way':
+        // Zeichen 220: blue panel with a white arrow pointing the allowed way (ahead for the traffic it faces).
+        g.fillStyle(0x1d5fbf);
+        g.fillRect(-s * 0.6, -s * 1.2, s * 1.2, s * 2.4);
+        g.fillStyle(0xffffff);
+        g.fillRect(-s * 0.16, -s * 0.35, s * 0.32, s * 1.3);
+        g.fillTriangle(-s * 0.45, -s * 0.3, s * 0.45, -s * 0.3, 0, -s * 1.0);
+        break;
+      case 'no-entry':
+        // Zeichen 267: red disc with a white bar.
+        g.fillStyle(0xffffff);
+        g.fillCircle(0, 0, s);
+        g.fillStyle(0xc8102e);
+        g.fillCircle(0, 0, s * 0.92);
+        g.fillStyle(0xffffff);
+        g.fillRect(-s * 0.65, -s * 0.17, s * 1.3, s * 0.34);
+        break;
+      case 'no-overtaking':
+      case 'no-overtaking-end': {
+        // Zeichen 276: white disc, red ring, a red and a black car side by side. Zeichen 280 (end): grey, struck through.
+        const active = sign.type === 'no-overtaking';
+        drawLimitDisc(g, 0, 0, s, active);
+        g.fillStyle(active ? 0xc8102e : 0x999999);
+        g.fillRect(-s * 0.48, -s * 0.38, s * 0.34, s * 0.72);
+        g.fillStyle(active ? 0x111111 : 0x777777);
+        g.fillRect(s * 0.14, -s * 0.38, s * 0.34, s * 0.72);
+        if (!active) strike(g, s);
+        break;
+      }
     }
   }
 }

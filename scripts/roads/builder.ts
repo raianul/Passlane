@@ -222,6 +222,7 @@ export class MapBuilder {
   private readonly extraSigns: { road: string; dir: Dir; at: number; type: string; value?: number; text?: string }[] = [];
   private readonly areas: { id: string; type: 'built-up' | 'speed-zone' | 'play-street'; polygon: V[]; limit?: number; townName?: string }[] = [];
   private readonly limits: { id: string; road: string; dir: Dir | 'both'; from: number; to: number; limit: number; endValue?: number }[] = [];
+  private readonly noOvertakings: { id: string; road: string; dir: Dir | 'both'; from: number; to: number }[] = [];
   private readonly zebras: { id: string; road: string; at: number }[] = [];
   private readonly pedestrians: { id: string; crossing: string; side: 'left' | 'right'; triggerDistance: number }[] = [];
   private readonly vehicles: { id: string; o: VehicleOptions }[] = [];
@@ -286,6 +287,16 @@ export class MapBuilder {
    */
   limit(id: string, road: string, dir: Dir | 'both', from: number, to: number, limit: number, endValue?: number): this {
     this.limits.push({ id, road, dir, from, to, limit, ...(endValue === undefined ? {} : { endValue }) });
+    return this;
+  }
+
+  /**
+   * A no-overtaking stretch (Zeichen 276 to 280) from `from` to `to` m along a
+   * road, for one direction or both, with its signs. Meant for roads with one
+   * lane each way.
+   */
+  noOvertaking(id: string, road: string, dir: Dir | 'both', from: number, to: number): this {
+    this.noOvertakings.push({ id, road, dir, from, to });
     return this;
   }
 
@@ -576,6 +587,21 @@ export class MapBuilder {
       );
     }
 
+    // One-way roads: Zeichen 220 where traffic enters from a junction, Zeichen 267 (no entry) facing anyone
+    // who would drive in from the junction at the other end.
+    for (const r of this.roads.values()) {
+      if (!this.oneWay(r)) continue;
+      const len = length(r.center);
+      if (junctionPolys.has(r.from)) {
+        const post = this.post(r, 'fwd', r.cutStart + 3);
+        signs.push(point(`one-way-${r.id}`, 'one-way', post.p, [prop('facingDeg', 'float', post.facingDeg)]));
+      }
+      if (junctionPolys.has(r.to)) {
+        const post = this.post(r, 'rev', len - r.cutEnd - 1);
+        signs.push(point(`no-entry-${r.id}`, 'no-entry', post.p, [prop('facingDeg', 'float', post.facingDeg)]));
+      }
+    }
+
     // Areas: the zone, and start/end signs where each road crosses its edge.
     const zones: object[] = [];
     const AREA_SIGNS = { 'built-up': ['town', 'town-end'], 'speed-zone': ['speed-zone', 'speed-zone-end'], 'play-street': ['play-street', 'play-street-end'] } as const;
@@ -626,6 +652,26 @@ export class MapBuilder {
             prop('value', 'int', l.endValue ?? l.limit),
           ]),
         );
+      }
+    }
+
+    // No-overtaking stretches: a zone per direction, and the start and end signs.
+    for (const n of this.noOvertakings) {
+      const r = this.getRoad(n.road);
+      const [eL, eR] = this.edges(r);
+      const stretch = slice(r.center, n.from, n.to);
+      const band = [...offset(stretch, eL - 0.5), ...offset(stretch, eR + 0.5).reverse()];
+      const chord = Math.atan2(at0(stretch, stretch.length - 1).y - at0(stretch, 0).y, at0(stretch, stretch.length - 1).x - at0(stretch, 0).x);
+      const dirs: Dir[] = n.dir === 'both' ? ['fwd', 'rev'] : [n.dir];
+      for (const dir of dirs) {
+        if ((dir === 'fwd' ? r.fwd : r.rev) === 0) throw new Error(`no-overtaking "${n.id}": road "${r.id}" has no ${dir} lanes`);
+        const props = n.dir === 'both' ? [] : [prop('directionDeg', 'float', compass(dir === 'fwd' ? chord : chord + Math.PI))];
+        if (dir === dirs[0]) zones.push(poly(n.id, 'no-overtaking', band, props, 'polygon'));
+        const [startAt, endAt] = dir === 'fwd' ? [n.from, n.to] : [n.to, n.from];
+        const sp = this.post(r, dir, startAt);
+        const ep = this.post(r, dir, endAt);
+        signs.push(point(`${n.id}-${dir}-start`, 'no-overtaking', sp.p, [prop('facingDeg', 'float', sp.facingDeg)]));
+        signs.push(point(`${n.id}-${dir}-end`, 'no-overtaking-end', ep.p, [prop('facingDeg', 'float', ep.facingDeg)]));
       }
     }
 

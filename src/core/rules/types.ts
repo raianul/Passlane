@@ -46,4 +46,7 @@ export const RULE_IDS = {
   speedOverSerious: 'speed.over-serious',
   collisionVehicle: 'collision.vehicle',
   followingTooClose: 'following.too-close',
+  wrongWay: 'sign.wrong-way',
+  giveWayFailed: 'priority.give-way-failed',
+  noOvertaking: 'sign.no-overtaking',
 } as const;

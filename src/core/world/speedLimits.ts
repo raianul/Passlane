@@ -11,7 +11,7 @@ import type { Zone, ZoneType } from './world';
  * limit (Zeichen 274 can allow 70 inside a town).
  */
 
-export type LimitSource = ZoneType | 'rural';
+export type LimitSource = Exclude<ZoneType, 'no-overtaking'> | 'rural';
 
 export interface SpeedLimit {
   /** m/s */
@@ -19,7 +19,7 @@ export interface SpeedLimit {
   source: LimitSource;
 }
 
-const PRECEDENCE: readonly ZoneType[] = ['play-street', 'speed-limit', 'speed-zone', 'built-up'];
+const PRECEDENCE: readonly LimitSource[] = ['play-street', 'speed-limit', 'speed-zone', 'built-up'];
 
 /** A one-way limit applies to traffic heading within this angle of its direction. */
 const DIRECTION_TOLERANCE = Math.PI / 2;

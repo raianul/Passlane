@@ -143,6 +143,24 @@
         "holdSeconds": 3,
         "minSpeed": 20
       }
+    },
+    "sign.wrong-way": {
+      "enabled": true,
+      "source": "StVO Anlage 2, Zeichen 220 (Einbahnstraße): drive a one-way street only in the direction of the arrow; Zeichen 267 (Verbot der Einfahrt) at its exit end. TODO(rules): severity (scoring.json: serious) is a game choice; confirm against the driving test rules"
+    },
+    "priority.give-way-failed": {
+      "enabled": true,
+      "source": "StVO §8 Abs. 2 with Anlage 2, Zeichen 205 (Vorfahrt gewähren) and 206 (Halt. Vorfahrt gewähren): whoever must give way may only drive on when they can see that they will neither endanger nor substantially hinder traffic with priority. TODO(rules): gapSeconds (time until a priority vehicle reaches the junction) is a game setting, and the severity (scoring.json: critical, like a red light) a game choice; confirm with a driving instructor",
+      "params": {
+        "gapSeconds": 4
+      }
+    },
+    "sign.no-overtaking": {
+      "enabled": true,
+      "source": "StVO Anlage 2, Zeichen 276 (Überholverbot für Kraftfahrzeuge aller Art), up to Zeichen 280 (Ende des Überholverbots). minSpeed (km/h) is a game setting: passing a slower, standing vehicle is not overtaking. TODO(rules): severity (scoring.json: serious) is a game choice; confirm against the driving test rules",
+      "params": {
+        "minSpeed": 5
+      }
     }
   }
 }

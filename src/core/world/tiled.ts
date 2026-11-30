@@ -49,9 +49,10 @@ import {
  *   signs); `value` (int, required for speed signs: the number shown);
  *   optional `text` (a town name).
  * - `zones` layer (optional): polygons whose type is the zone type
- *   (built-up, speed-limit, speed-zone, play-street). speed-limit and
- *   speed-zone need `limit` (the number on the sign); speed-limit may set
- *   `directionDeg` (compass travel direction it applies to). Limits are in
+ *   (built-up, speed-limit, speed-zone, play-street, no-overtaking).
+ *   speed-limit and speed-zone need `limit` (the number on the sign);
+ *   speed-limit and no-overtaking may set `directionDeg` (compass travel
+ *   direction it applies to). Limits are in
  *   the map property `speedUnit` (kmh or mph), required when any are set.
  * - `vehicles` layer (optional): points on a lane where a vehicle starts.
  *   Properties `lanes` (comma-separated lane names in driving order),
@@ -304,8 +305,8 @@ export function parseTiledMap(raw: unknown): World {
       limit = speedFromDisplay(speedValue(obj.properties, where, 'limit'), speedUnit);
     }
     const dir = prop(obj.properties, 'directionDeg');
-    if (dir !== undefined && (typeof dir !== 'number' || type !== 'speed-limit')) {
-      fail(`${where}: "directionDeg" must be a number, and only speed-limit zones take it`);
+    if (dir !== undefined && (typeof dir !== 'number' || (type !== 'speed-limit' && type !== 'no-overtaking'))) {
+      fail(`${where}: "directionDeg" must be a number, and only speed-limit and no-overtaking zones take it`);
     }
     return {
       id: obj.name || `zone-${obj.id}`,

@@ -101,6 +101,12 @@ export const en = {
   'nav.finish': 'In {distance} m, you reach the destination',
   'nav.arrived': 'You have arrived',
   'nav.rerouted': 'Route recalculated',
+  'fault.sign.wrong-way': 'Drove the wrong way into a one-way street',
+  'fault.priority.give-way-failed': 'Did not give way',
+  'fault.sign.no-overtaking': 'Overtook where overtaking is banned',
+  'why.sign.wrong-way': 'A one-way street may only be driven in the direction of the arrow; the no-entry sign closes its other end (StVO, Zeichen 220 and 267).',
+  'why.priority.give-way-failed': 'At a give-way or stop sign, let traffic on the priority road go first. Only drive on when you won\'t hinder it (StVO §8 Abs. 2).',
+  'why.sign.no-overtaking': 'Behind the no-overtaking sign you must not overtake other motor vehicles until the ban ends (StVO, Zeichen 276 and 280).',
 } as const;
 
 export type StringKey = keyof typeof en;

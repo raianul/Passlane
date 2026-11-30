@@ -2,7 +2,7 @@ import { dist, headingOf, projectOnSegment, type Vec2 } from '../../src/core/geo
 import { angleDiff, clamp } from '../../src/core/math';
 import { maneuvers } from '../../src/core/route/planner';
 import { NO_INPUT, type CarInput } from '../../src/core/sim/car';
-import type { DriveContext, DriveState, DriveInput } from '../../src/core/sim/drive';
+import { trafficAtJunction, type DriveContext, type DriveState, type DriveInput } from '../../src/core/sim/drive';
 import type { IndicatorSide } from '../../src/core/sim/indicator';
 import type { LaneGroup } from '../../src/core/world/graph';
 import { laneAt } from '../../src/core/world/queries';
@@ -13,8 +13,9 @@ import type { Lane } from '../../src/core/world/world';
  * A careful test driver for whole routes on road-builder maps: follows the
  * planned path, picks the lane each turn needs and changes lanes well before
  * the solid section, indicates in good time for lane changes and turns,
- * keeps under the limit (slowing before a lower one), slows for turns and
- * keeps a safe gap to vehicles ahead. Used to show a route can be driven
+ * keeps under the limit (slowing before a lower one), slows for turns,
+ * keeps a safe gap to vehicles ahead, stops fully at stop signs, and at
+ * give-way and stop signs waits until priority traffic is well clear. Used to show a route can be driven
  * without faults; it is not part of the game.
  */
 
@@ -35,6 +36,12 @@ const GAP_SECONDS = 2.2;
 const GAP_STANDSTILL = 8;
 /** A vehicle counts as ahead on the path within this lateral distance of it, m. */
 const AHEAD_WIDTH = 2;
+/** Waits at a give-way or stop sign until priority traffic is this much further away than the rule's gap, s. */
+const GIVE_WAY_MARGIN = 4;
+/** Approach speed towards a give-way line, m/s. */
+const GIVE_WAY_SPEED = 3;
+/** Stands this long at a stop line, s. */
+const STOP_SECONDS = 1;
 
 interface Waypoint {
   /** Distance along the driver's path where the action begins, m. */
@@ -50,6 +57,15 @@ export interface CarefulPlan {
   actions: Waypoint[];
   /** Distances along the path of each turn's junction entry. */
   turnsAt: number[];
+  /** Junction entries behind a give-way or stop sign. */
+  holds: Hold[];
+}
+
+interface Hold {
+  /** Distance along the path where the lane ends at the junction, m. */
+  at: number;
+  junctionId: string;
+  stop: boolean;
 }
 
 function laneForEntry(group: LaneGroup, turn: 'left' | 'right' | 'straight', drivingSide: string, prev: Lane | null): Lane {
@@ -105,6 +121,7 @@ export function planCarefulDrive(ctx: DriveContext, state: DriveState): CarefulP
   const path: Vec2[] = [];
   const actions: Waypoint[] = [];
   const turnsAt: number[] = [];
+  const holds: Hold[] = [];
   let prev: Lane | null = start;
   let length = 0;
   const push = (pts: readonly Vec2[]) => {
@@ -135,9 +152,15 @@ export function planCarefulDrive(ctx: DriveContext, state: DriveState): CarefulP
       push(slice(exit.points, changeEnd, laneLen));
     }
     if (out && out.turn !== 'straight') actions.push({ at: length, side: out.turn });
+    const approach = ctx.yieldApproaches.find((a) => a.laneId === exit.id && a.junctionId === group.to);
+    if (approach) {
+      const end = exit.points[exit.points.length - 1] as Vec2;
+      const stop = ctx.world.signs.some((sg) => sg.type === 'stop' && dist(sg.position, end) < 10);
+      holds.push({ at: length, junctionId: approach.junctionId, stop });
+    }
     prev = exit;
   });
-  return { path, cum: cumulative(path), actions, turnsAt };
+  return { path, cum: cumulative(path), actions, turnsAt, holds };
 }
 
 /** Where the car is along the plan, searched near the last known position. */
@@ -162,6 +185,9 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
   const plan = planCarefulDrive(ctx, initial);
   const total = plan.cum.at(-1) as number;
   let s = 0;
+  let lastTime = initial.time;
+  /** Per hold: time stood at the line, and whether it has decided to go. */
+  const holdState = plan.holds.map(() => ({ stood: 0, go: false }));
 
   const limitAhead = (d: number): number => {
     const p = pointAlong(plan.path, plan.cum, d);
@@ -195,6 +221,25 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
         target = Math.min(target, gap < wanted ? v.speed * Math.max(0, gap / wanted) : v.speed + (gap - wanted) / 4);
       }
       if (total - s < 3) target = 0;
+
+      // Give-way and stop signs: the nearest one not yet passed.
+      const dt = state.time - lastTime;
+      lastTime = state.time;
+      const k = plan.holds.findIndex((h, i) => !holdState[i]!.go && h.at - s > -3);
+      const hold = plan.holds[k];
+      if (hold) {
+        const hs = holdState[k]!;
+        // Car center where the front is just before the stop line (2 m before the lane end) or the lane end.
+        const holdPoint = hold.at - (hold.stop ? 3 : 0.3) - ctx.carParams.length / 2;
+        target = Math.min(target, brakeFrom(hold.stop ? 0 : GIVE_WAY_SPEED, holdPoint - s));
+        if (hold.stop && car.speed < 0.05 && holdPoint - s < 3) hs.stood += dt;
+        const stopDone = !hold.stop || hs.stood >= STOP_SECONDS;
+        const clear = trafficAtJunction(ctx, state.vehicles, hold.junctionId).every(
+          (t) => t.yields || t.secondsToJunction === null || t.secondsToJunction > ctx.giveWayParams.gapSeconds + GIVE_WAY_MARGIN,
+        );
+        if (stopDone && clear && holdPoint - s < 6) hs.go = true;
+        else if (!stopDone || !clear) target = Math.min(target, brakeFrom(0, holdPoint - s));
+      }
 
       // Indicators: on in good time before each lane change or turn, unless already on that side.
       let indicatorTap: IndicatorSide | null = null;

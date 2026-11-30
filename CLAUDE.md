@@ -157,11 +157,13 @@ Conventions (parser: `src/core/world/tiled.ts`):
   the traffic it controls). A sign is a point whose type is the sign type
   (`stop`, `give-way`, `priority-road`, `speed-limit`, `speed-limit-end`,
   `speed-zone`, `speed-zone-end`, `town`, `town-end`, `play-street`,
-  `play-street-end`), with `facingDeg`; `stopLine` for `stop`; `value` (the
+  `play-street-end`, `one-way`, `no-entry`, `no-overtaking`,
+  `no-overtaking-end`), with `facingDeg`; `stopLine` for `stop`; `value` (the
   number shown) for speed signs; optional `text` (a town name).
-- A zone is a polygon whose type is `built-up`, `speed-limit`, `speed-zone`
-  or `play-street`. `speed-limit` and `speed-zone` need `limit`; a
-  `speed-limit` may set `directionDeg` to apply one way only. Outside all
+- A zone is a polygon whose type is `built-up`, `speed-limit`, `speed-zone`,
+  `play-street` or `no-overtaking` (not a limit: where overtaking is
+  banned). `speed-limit` and `speed-zone` need `limit`; a `speed-limit` or
+  `no-overtaking` zone may set `directionDeg` to apply one way only. Outside all
   zones the region's rural limit applies; where zones overlap the most
   specific wins (play street, signed limit, speed zone, built-up). Limits
   are in the map property `speedUnit`. Signs at zone edges are for the
@@ -187,11 +189,18 @@ Conventions (parser: `src/core/world/tiled.ts`):
   and the route are derived, for either driving side. Lane names are
   `<road>-<fwd|rev>-<index>`. In the dev server, `?map=<name>` drives a map
   directly and `?unlockAll` opens every built route. Use `bend()` from the
-  builder for curves in `via` (short pieces, no kinks).
-- Level maps are `l<level>-r<route>` (e.g. `l1-r2`). The player always
-  arrives on the road with priority at a junction until the level that
-  teaches the missing rule (give way, give way to the right: level 3), and
-  no oncoming traffic crosses a left turn before level 3.
+  builder for curves in `via` (short pieces, no kinks). One-way roads get
+  their one-way and no-entry signs where they meet junctions;
+  `noOvertaking()` adds a ban stretch with its signs.
+- A road is one-way when all its lanes run the same way (wrong-way rule).
+  A give-way or stop sign applies to the lane whose end it stands next to,
+  facing its traffic (give-way rule).
+- Level maps are `l<level>-r<route>` (e.g. `l1-r2`). Level 1: the player
+  always arrives on the road with priority. From level 2 the player gives
+  way at give-way and stop signs. No give-way-to-the-right junctions and no
+  oncoming traffic across the player's left turn from a priority road
+  before level 3. Until AI traffic gives way (M11), traffic drives only on
+  priority roads, or stops at a stop sign with no cross traffic due.
 - Every level route has a test (`tests/regions/`) that drives it with the
   careful test driver (`tests/helpers/carefulDriver.ts`): it must finish
   with only rewards, 100 % and 3 stars.

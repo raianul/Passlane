@@ -1,5 +1,5 @@
 {
-  "_comment": "Levels 2-8 have no routes yet (shown as coming soon).",
+  "_comment": "Levels 3-8 have no routes yet (shown as coming soon).",
   "routesPerLevel": 3,
   "levels": [
     {
@@ -25,7 +25,20 @@
       "id": "L2",
       "number": 2,
       "topicKey": "level.2.topic",
-      "routes": []
+      "routes": [
+        {
+          "id": "L2-R1",
+          "map": "l2-r1"
+        },
+        {
+          "id": "L2-R2",
+          "map": "l2-r2"
+        },
+        {
+          "id": "L2-R3",
+          "map": "l2-r3"
+        }
+      ]
     },
     {
       "id": "L3",

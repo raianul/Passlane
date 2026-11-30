@@ -155,6 +155,53 @@ describe('MapBuilder options', () => {
     expect(world.markings.some((m) => m.id.includes('center'))).toBe(false);
   });
 
+  it('a one-way road between junctions gets the one-way sign at its entry and no entry at its exit', () => {
+    // A -- J1 == oneway (eastbound) == J2 -- B, with side roads so J1 and J2 are junctions.
+    const b = new MapBuilder({ drivingSide: 'right', sizeM: 300 })
+      .node('A', 10, 100)
+      .node('J1', 100, 100)
+      .node('J2', 200, 100)
+      .node('B', 290, 100)
+      .node('N1', 100, 10)
+      .node('N2', 200, 10)
+      .road('a', { from: 'A', to: 'J1' })
+      .road('oneway', { from: 'J1', to: 'J2', lanes: { fwd: 1, rev: 0 } })
+      .road('b', { from: 'J2', to: 'B' })
+      .road('n1', { from: 'J1', to: 'N1' })
+      .road('n2', { from: 'J2', to: 'N2' })
+      .start('a', 'fwd', 1, 10);
+    const world = parseTiledMap(b.build());
+    const oneWaySign = world.signs.find((s) => s.type === 'one-way')!;
+    const noEntry = world.signs.find((s) => s.type === 'no-entry')!;
+    // The one-way sign faces eastbound traffic (it faces west) near J1; no entry faces westbound traffic near J2.
+    expect(oneWaySign.position.x).toBeLessThan(150);
+    expect(Math.cos(oneWaySign.facing)).toBeCloseTo(-1);
+    expect(noEntry.position.x).toBeGreaterThan(150);
+    expect(Math.cos(noEntry.facing)).toBeCloseTo(1);
+    // Both stand on the right-hand kerb of the traffic they face (south for eastbound, north for westbound).
+    expect(oneWaySign.position.y).toBeGreaterThan(100);
+    expect(noEntry.position.y).toBeLessThan(100);
+  });
+
+  it('a no-overtaking stretch is a zone with start and end signs, per direction', () => {
+    const world = parseTiledMap(
+      new MapBuilder({ drivingSide: 'right', sizeM: 300 })
+        .node('A', 10, 100)
+        .node('B', 290, 100)
+        .road('r', { from: 'A', to: 'B' })
+        .noOvertaking('no-ot', 'r', 'fwd', 50, 200)
+        .start('r', 'fwd', 1, 10)
+        .build(),
+    );
+    expect(world.zones).toHaveLength(1);
+    expect(world.zones[0]).toMatchObject({ id: 'no-ot', type: 'no-overtaking', limit: null });
+    expect(world.zones[0]!.direction).toBeCloseTo(0);
+    expect(world.signs.map((s) => [s.type, Math.round(s.position.x)])).toEqual([
+      ['no-overtaking', 60],
+      ['no-overtaking-end', 210],
+    ]);
+  });
+
   it('a signals junction gets a light and stop line per approach', () => {
     const world = parseTiledMap(
       new MapBuilder({ drivingSide: 'right', sizeM: 200 })
