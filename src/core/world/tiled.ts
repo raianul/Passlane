@@ -60,8 +60,9 @@ import {
  *   (default 0) or `triggerDistance` (m: appears when the player is this
  *   close to the point).
  * - `crossings` layer (optional): two-point polylines from kerb to kerb.
- *   The object type is the crossing type (zebra, signal). Optional `width`
- *   (float, m): depth of the striped band along the road.
+ *   The object type is the crossing type (zebra, signal, junction).
+ *   Optional `width` (float, m): depth of the band along the road. A
+ *   junction crossing needs `junction` (the junction's name).
  * - `pedestrians` layer (optional): points near a crossing's kerb end.
  *   Properties `crossing` (string, the crossing's name) and
  *   `triggerDistance` (float, m): the pedestrian appears at the kerb when
@@ -328,7 +329,12 @@ export function parseTiledMap(raw: unknown): World {
     if (pts.length !== 2) fail(`${where}: must be a straight line with exactly 2 points, kerb to kerb`);
     const width = prop(obj.properties, 'width') ?? DEFAULT_CROSSING_WIDTH;
     if (typeof width !== 'number' || !(width > 0)) fail(`${where}: width must be a positive number`);
-    return { id: obj.name, type: type as CrossingType, points: [pts[0] as Vec2, pts[1] as Vec2], width };
+    let junctionId: string | null = null;
+    if (type === 'junction') {
+      junctionId = stringProp(obj.properties, 'junction', where);
+      if (!junctions.some((j) => j.id === junctionId)) fail(`${where}: no junction named "${junctionId}"`);
+    }
+    return { id: obj.name, type: type as CrossingType, points: [pts[0] as Vec2, pts[1] as Vec2], width, junctionId };
   });
 
   const pedestrians: PedestrianSpec[] = objectLayer(layers, 'pedestrians', false).map((obj) => {

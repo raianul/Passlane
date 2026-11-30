@@ -109,4 +109,10 @@ export const de: Record<StringKey, string> = {
   'why.sign.wrong-way': 'Eine Einbahnstraße darf nur in Pfeilrichtung befahren werden; am anderen Ende gilt das Verbot der Einfahrt (StVO, Zeichen 220 und 267).',
   'why.priority.give-way-failed': 'An „Vorfahrt gewähren“ oder Stopp: den Vorfahrtberechtigten zuerst fahren lassen. Nur weiterfahren, wenn er nicht behindert wird (StVO §8 Abs. 2).',
   'why.sign.no-overtaking': 'Nach dem Überholverbot dürfen Sie keine Kraftfahrzeuge überholen, bis das Verbot endet (StVO, Zeichen 276 und 280).',
+  'fault.priority.give-way-right-failed': 'Rechts vor links nicht beachtet',
+  'fault.turn.oncoming-failed': 'Beim Abbiegen den Gegenverkehr nicht durchfahren lassen',
+  'why.priority.give-way-right-failed': 'Wo kein Zeichen die Vorfahrt regelt, hat Vorfahrt, wer von rechts kommt (StVO §8 Abs. 1).',
+  'why.turn.oncoming-failed': 'Wer links abbiegt, muss entgegenkommende Fahrzeuge durchfahren lassen, auch bei Grün (StVO §9 Abs. 3).',
+  'fault.turn.pedestrian-failed': 'Beim Abbiegen Fußgänger nicht durchgelassen',
+  'why.turn.pedestrian-failed': 'Beim Abbiegen auf Fußgänger besondere Rücksicht nehmen und wenn nötig warten (StVO §9 Abs. 3).',
 };

@@ -10,7 +10,7 @@ import {
 import { crossingFrame } from '../../../src/core/world/crossing';
 import type { Crossing, PedestrianSpec } from '../../../src/core/world/world';
 
-const zebra: Crossing = { id: 'Z', type: 'zebra', width: 4, points: [{ x: 46.5, y: 50 }, { x: 53.5, y: 50 }] };
+const zebra: Crossing = { id: 'Z', type: 'zebra', width: 4, points: [{ x: 46.5, y: 50 }, { x: 53.5, y: 50 }], junctionId: null };
 const frames = new Map([['Z', crossingFrame(zebra)]]);
 const specs: PedestrianSpec[] = [{ id: 'P', crossingId: 'Z', startEnd: 1, triggerDistance: 40 }];
 const params = DEFAULT_PEDESTRIAN_PARAMS;

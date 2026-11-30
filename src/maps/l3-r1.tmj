@@ -1,0 +1,1377 @@
+{
+ "compressionlevel": -1,
+ "type": "map",
+ "version": "1.10",
+ "tiledversion": "1.11.2",
+ "orientation": "orthogonal",
+ "renderorder": "right-down",
+ "infinite": false,
+ "width": 90,
+ "height": 90,
+ "tilewidth": 16,
+ "tileheight": 16,
+ "nextlayerid": 12,
+ "nextobjectid": 40,
+ "properties": [
+  {
+   "name": "pixelsPerMeter",
+   "type": "float",
+   "value": 4
+  },
+  {
+   "name": "speedUnit",
+   "type": "string",
+   "value": "kmh"
+  }
+ ],
+ "tilesets": [],
+ "layers": [
+  {
+   "id": 1,
+   "name": "lanes",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 1,
+     "name": "a-fwd-1",
+     "type": "",
+     "x": 727,
+     "y": 1400,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -332
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "name": "a-rev-1",
+     "type": "",
+     "x": 713,
+     "y": 1068,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 332
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "name": "b-fwd-1",
+     "type": "",
+     "x": 727,
+     "y": 1012,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -424
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "b"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 5,
+     "name": "b-rev-1",
+     "type": "",
+     "x": 713,
+     "y": 588,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 424
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "b"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 7,
+     "name": "c1w-fwd-1",
+     "type": "",
+     "x": 692,
+     "y": 1033,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -572,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "c1w"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 8,
+     "name": "c1w-rev-1",
+     "type": "",
+     "x": 120,
+     "y": 1047,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 572,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "c1w"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "name": "c1e-fwd-1",
+     "type": "",
+     "x": 748,
+     "y": 1047,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 572,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "c1e"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 11,
+     "name": "c1e-rev-1",
+     "type": "",
+     "x": 1320,
+     "y": 1033,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -572,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "c1e"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 13,
+     "name": "c2w-fwd-1",
+     "type": "",
+     "x": 692,
+     "y": 553,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -572,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "c2w"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "name": "c2w-rev-1",
+     "type": "",
+     "x": 120,
+     "y": 567,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 572,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "c2w"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "name": "c2e-fwd-1",
+     "type": "",
+     "x": 748,
+     "y": 567,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 424,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "c2e"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 17,
+     "name": "c2e-rev-1",
+     "type": "",
+     "x": 1172,
+     "y": 553,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -424,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "c2e"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 19,
+     "name": "d-n-fwd-1",
+     "type": "",
+     "x": 1207,
+     "y": 532,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -472
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "d-n"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 20,
+     "name": "d-n-rev-1",
+     "type": "",
+     "x": 1193,
+     "y": 60,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 472
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "d-n"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 22,
+     "name": "d-s-fwd-1",
+     "type": "",
+     "x": 1193,
+     "y": 588,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 312
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "d-s"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 23,
+     "name": "d-s-rev-1",
+     "type": "",
+     "x": 1207,
+     "y": 900,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -312
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "d-s"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 25,
+     "name": "c3e-fwd-1",
+     "type": "",
+     "x": 1228,
+     "y": 567,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 172,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "c3e"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 26,
+     "name": "c3e-rev-1",
+     "type": "",
+     "x": 1400,
+     "y": 553,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -172,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "c3e"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "markings",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 3,
+     "name": "a-center-1",
+     "type": "dashed",
+     "x": 720,
+     "y": 1400,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -332
+      }
+     ]
+    },
+    {
+     "id": 6,
+     "name": "b-center-1",
+     "type": "dashed",
+     "x": 720,
+     "y": 1012,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -424
+      }
+     ]
+    },
+    {
+     "id": 9,
+     "name": "c1w-center-1",
+     "type": "dashed",
+     "x": 692,
+     "y": 1040,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -572,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "name": "c1e-center-1",
+     "type": "dashed",
+     "x": 748,
+     "y": 1040,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 572,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "id": 15,
+     "name": "c2w-center-1",
+     "type": "dashed",
+     "x": 692,
+     "y": 560,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -572,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "name": "c2e-center-1",
+     "type": "dashed",
+     "x": 748,
+     "y": 560,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 424,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "id": 21,
+     "name": "d-n-center-1",
+     "type": "dashed",
+     "x": 1200,
+     "y": 532,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -472
+      }
+     ]
+    },
+    {
+     "id": 24,
+     "name": "d-s-center-1",
+     "type": "dashed",
+     "x": 1200,
+     "y": 588,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 312
+      }
+     ]
+    },
+    {
+     "id": 27,
+     "name": "c3e-center-1",
+     "type": "dashed",
+     "x": 1228,
+     "y": 560,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 172,
+       "y": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "junctions",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 28,
+     "name": "J1",
+     "type": "",
+     "x": 692,
+     "y": 1026,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polygon": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 14,
+       "y": -14
+      },
+      {
+       "x": 42,
+       "y": -14
+      },
+      {
+       "x": 56,
+       "y": 0
+      },
+      {
+       "x": 56,
+       "y": 28
+      },
+      {
+       "x": 42,
+       "y": 42
+      },
+      {
+       "x": 14,
+       "y": 42
+      },
+      {
+       "x": 0,
+       "y": 28
+      }
+     ],
+     "properties": [
+      {
+       "name": "priority",
+       "type": "string",
+       "value": "give-way-right"
+      }
+     ]
+    },
+    {
+     "id": 29,
+     "name": "J2",
+     "type": "",
+     "x": 692,
+     "y": 546,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polygon": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 56,
+       "y": 0
+      },
+      {
+       "x": 56,
+       "y": 28
+      },
+      {
+       "x": 42,
+       "y": 42
+      },
+      {
+       "x": 14,
+       "y": 42
+      },
+      {
+       "x": 0,
+       "y": 28
+      }
+     ],
+     "properties": [
+      {
+       "name": "priority",
+       "type": "string",
+       "value": "give-way-right"
+      }
+     ]
+    },
+    {
+     "id": 30,
+     "name": "J3",
+     "type": "",
+     "x": 1172,
+     "y": 546,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polygon": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 14,
+       "y": -14
+      },
+      {
+       "x": 42,
+       "y": -14
+      },
+      {
+       "x": 56,
+       "y": 0
+      },
+      {
+       "x": 56,
+       "y": 28
+      },
+      {
+       "x": 42,
+       "y": 42
+      },
+      {
+       "x": 14,
+       "y": 42
+      },
+      {
+       "x": 0,
+       "y": 28
+      }
+     ],
+     "properties": [
+      {
+       "name": "priority",
+       "type": "string",
+       "value": "give-way-right"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "route",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 37,
+     "name": "start",
+     "type": "",
+     "point": true,
+     "x": 727,
+     "y": 1360,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "headingDeg",
+       "type": "float",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "id": 38,
+     "name": "wp1",
+     "type": "",
+     "point": true,
+     "x": 908,
+     "y": 567,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 39,
+     "name": "finish",
+     "type": "",
+     "point": true,
+     "x": 1207,
+     "y": 212,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name": "crossings",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": []
+  },
+  {
+   "id": 6,
+   "name": "pedestrians",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": []
+  },
+  {
+   "id": 7,
+   "name": "signals",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": []
+  },
+  {
+   "id": 8,
+   "name": "signs",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 33,
+     "name": "zone30-a-fwd-20",
+     "type": "speed-zone",
+     "point": true,
+     "x": 738,
+     "y": 1320,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 180
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": 30
+      }
+     ]
+    },
+    {
+     "id": 34,
+     "name": "zone30-a-rev-20",
+     "type": "speed-zone-end",
+     "point": true,
+     "x": 702,
+     "y": 1320,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": 30
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "name": "zones",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 31,
+     "name": "town",
+     "type": "built-up",
+     "x": -40,
+     "y": -40,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polygon": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 1520,
+       "y": 0
+      },
+      {
+       "x": 1520,
+       "y": 1520
+      },
+      {
+       "x": 0,
+       "y": 1520
+      }
+     ]
+    },
+    {
+     "id": 32,
+     "name": "zone30",
+     "type": "speed-zone",
+     "x": -40,
+     "y": -40,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polygon": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 1520,
+       "y": 0
+      },
+      {
+       "x": 1520,
+       "y": 1360
+      },
+      {
+       "x": 0,
+       "y": 1360
+      }
+     ],
+     "properties": [
+      {
+       "name": "limit",
+       "type": "int",
+       "value": 30
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "name": "vehicles",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 35,
+     "name": "from-right",
+     "type": "",
+     "point": true,
+     "x": 1100,
+     "y": 1033,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "lanes",
+       "type": "string",
+       "value": "c1e-rev-1,c1w-fwd-1"
+      },
+      {
+       "name": "speed",
+       "type": "float",
+       "value": 30
+      }
+     ]
+    },
+    {
+     "id": 36,
+     "name": "from-left",
+     "type": "",
+     "point": true,
+     "x": 240,
+     "y": 567,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "lanes",
+       "type": "string",
+       "value": "c2w-rev-1,c2e-fwd-1,c3e-fwd-1"
+      },
+      {
+       "name": "speed",
+       "type": "float",
+       "value": 30
+      },
+      {
+       "name": "triggerDistance",
+       "type": "float",
+       "value": 175
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

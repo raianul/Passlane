@@ -1,7 +1,11 @@
-import { dist, headingOf, projectOnSegment, type Vec2 } from '../../src/core/geometry';
+import { dist, headingOf, pointInPolygon, projectOnSegment, type Vec2 } from '../../src/core/geometry';
 import { angleDiff, clamp } from '../../src/core/math';
 import { maneuvers } from '../../src/core/route/planner';
 import { NO_INPUT, type CarInput } from '../../src/core/sim/car';
+import { showsRed } from '../../src/core/world/signals';
+import { distanceToStopLine } from '../../src/core/world/stopLine';
+import { mustYield, type JunctionMove } from '../../src/core/rules/priority';
+import type { JunctionPriority } from '../../src/core/world/world';
 import { trafficAtJunction, type DriveContext, type DriveState, type DriveInput } from '../../src/core/sim/drive';
 import type { IndicatorSide } from '../../src/core/sim/indicator';
 import type { LaneGroup } from '../../src/core/world/graph';
@@ -14,8 +18,9 @@ import type { Lane } from '../../src/core/world/world';
  * planned path, picks the lane each turn needs and changes lanes well before
  * the solid section, indicates in good time for lane changes and turns,
  * keeps under the limit (slowing before a lower one), slows for turns,
- * keeps a safe gap to vehicles ahead, stops fully at stop signs, and at
- * give-way and stop signs waits until priority traffic is well clear. Used to show a route can be driven
+ * keeps a safe gap to vehicles ahead, stops fully at stop signs and at red,
+ * and at every junction gives way (by the game's own priority rules) until
+ * the traffic with priority is well clear. Used to show a route can be driven
  * without faults; it is not part of the game.
  */
 
@@ -57,7 +62,7 @@ export interface CarefulPlan {
   actions: Waypoint[];
   /** Distances along the path of each turn's junction entry. */
   turnsAt: number[];
-  /** Junction entries behind a give-way or stop sign. */
+  /** Every junction on the way: where to wait if needed. */
   holds: Hold[];
 }
 
@@ -65,7 +70,13 @@ interface Hold {
   /** Distance along the path where the lane ends at the junction, m. */
   at: number;
   junctionId: string;
-  stop: boolean;
+  priority: JunctionPriority;
+  /** How the car passes the junction (for giving way). */
+  move: JunctionMove;
+  /** What stands at the end of the lane: a stop sign or a light (stop at the line), a give-way sign, or nothing. */
+  control: { kind: 'stop' } | { kind: 'signal'; signalId: string } | { kind: 'give-way' } | { kind: 'none' };
+  /** Junction crossings on the way out of the junction (pedestrians there go first). */
+  crossingIds: string[];
 }
 
 function laneForEntry(group: LaneGroup, turn: 'left' | 'right' | 'straight', drivingSide: string, prev: Lane | null): Lane {
@@ -140,6 +151,16 @@ export function planCarefulDrive(ctx: DriveContext, state: DriveState): CarefulP
     const s0 = i === 0 ? along(entry.points, state.car) : 0;
     const laneLen = cumulative(entry.points).at(-1) as number;
     if (into && into.turn !== 'straight') turnsAt.push(length);
+    // Turning across the road: keep straight on into the junction before swinging round, don't cut the corner.
+    const last = path[path.length - 1];
+    if (into && into.turn !== 'straight' && into.turn !== side && prev && last) {
+      const a = prev.points[prev.points.length - 2] as Vec2;
+      const b = prev.points[prev.points.length - 1] as Vec2;
+      const h = Math.atan2(b.y - a.y, b.x - a.x);
+      const target = entry.points[0] as Vec2;
+      const ahead = (target.x - last.x) * Math.cos(h) + (target.y - last.y) * Math.sin(h);
+      push([{ x: last.x + Math.cos(h) * ahead * 0.6, y: last.y + Math.sin(h) * ahead * 0.6 }]);
+    }
     if (exit.id === entry.id) {
       push(slice(entry.points, s0, laneLen));
     } else {
@@ -152,15 +173,38 @@ export function planCarefulDrive(ctx: DriveContext, state: DriveState): CarefulP
       push(slice(exit.points, changeEnd, laneLen));
     }
     if (out && out.turn !== 'straight') actions.push({ at: length, side: out.turn });
-    const approach = ctx.yieldApproaches.find((a) => a.laneId === exit.id && a.junctionId === group.to);
-    if (approach) {
+    const approach = ctx.approaches.find((a) => a.laneId === exit.id && a.junctionId === group.to);
+    const junction = ctx.world.junctions.find((j) => j.id === group.to);
+    if (approach && junction && out) {
       const end = exit.points[exit.points.length - 1] as Vec2;
-      const stop = ctx.world.signs.some((sg) => sg.type === 'stop' && dist(sg.position, end) < 10);
-      holds.push({ at: length, junctionId: approach.junctionId, stop });
+      const signal = ctx.signalApproaches.find((sa) => {
+        const d = distanceToStopLine(sa.stopLine, sa.travelHeading, end, approach.heading);
+        return d !== null && d > -4 && d < 6;
+      });
+      const stop = approach.signed && ctx.world.signs.some((sg) => sg.type === 'stop' && dist(sg.position, end) < 10);
+      const control: Hold['control'] = signal
+        ? { kind: 'signal', signalId: signal.signalId }
+        : stop
+          ? { kind: 'stop' }
+          : approach.signed || junction.priority === 'give-way-right'
+            ? { kind: 'give-way' }
+            : { kind: 'none' };
+      const move: JunctionMove = { entryHeading: approach.heading, turn: out.turn, signed: approach.signed };
+      holds.push({ at: length, junctionId: junction.id, priority: junction.priority, move, control, crossingIds: [] });
     }
     prev = exit;
   });
-  return { path, cum: cumulative(path), actions, turnsAt, holds };
+  const cum = cumulative(path);
+  // Junction crossings the path runs over just after each junction.
+  for (const hold of holds) {
+    for (const frame of ctx.crossingFrames.values()) {
+      if (frame.crossing.junctionId !== hold.junctionId) continue;
+      const over = path.some((p, i) => (cum[i] as number) > hold.at && (cum[i] as number) < hold.at + 40 && pointInPolygon(p, frame.band));
+      const near = [0, 1, 2, 3, 4, 5, 6, 7, 8].some((k) => pointInPolygon(pointAlong(path, cum, hold.at + 5 + k * 3), frame.band));
+      if (over || near) hold.crossingIds.push(frame.crossing.id);
+    }
+  }
+  return { path, cum, actions, turnsAt, holds };
 }
 
 /** Where the car is along the plan, searched near the last known position. */
@@ -222,23 +266,34 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
       }
       if (total - s < 3) target = 0;
 
-      // Give-way and stop signs: the nearest one not yet passed.
+      // Junctions: the nearest one not yet passed. Stop at stop signs and red lights; give way to anyone with priority.
       const dt = state.time - lastTime;
       lastTime = state.time;
       const k = plan.holds.findIndex((h, i) => !holdState[i]!.go && h.at - s > -3);
       const hold = plan.holds[k];
       if (hold) {
         const hs = holdState[k]!;
+        const kind = hold.control.kind;
+        const atLine = kind === 'stop' || kind === 'signal';
         // Car center where the front is just before the stop line (2 m before the lane end) or the lane end.
-        const holdPoint = hold.at - (hold.stop ? 3 : 0.3) - ctx.carParams.length / 2;
-        target = Math.min(target, brakeFrom(hold.stop ? 0 : GIVE_WAY_SPEED, holdPoint - s));
-        if (hold.stop && car.speed < 0.05 && holdPoint - s < 3) hs.stood += dt;
-        const stopDone = !hold.stop || hs.stood >= STOP_SECONDS;
-        const clear = trafficAtJunction(ctx, state.vehicles, hold.junctionId).every(
-          (t) => t.yields || t.secondsToJunction === null || t.secondsToJunction > ctx.giveWayParams.gapSeconds + GIVE_WAY_MARGIN,
+        const holdPoint = hold.at - (atLine ? 3 : 0.3) - ctx.carParams.length / 2;
+        if (kind === 'stop') target = Math.min(target, brakeFrom(0, holdPoint - s));
+        if (kind === 'give-way') target = Math.min(target, brakeFrom(GIVE_WAY_SPEED, holdPoint - s));
+        if (kind === 'stop' && car.speed < 0.05 && holdPoint - s < 3) hs.stood += dt;
+        const stopDone = kind !== 'stop' || hs.stood >= STOP_SECONDS;
+        const aspect = hold.control.kind === 'signal' ? state.signalAspects.get(hold.control.signalId) : undefined;
+        // Amber: stop if that is still comfortable, else go on.
+        const red = aspect !== undefined && (showsRed(aspect) || (aspect === 'amber' && holdPoint - s > (car.speed * car.speed) / (2 * PLAN_DECEL)));
+        const gap = { sign: ctx.giveWayParams.signGapSeconds, side: ctx.giveWayParams.sideGapSeconds, oncoming: ctx.giveWayParams.oncomingGapSeconds };
+        const clear = trafficAtJunction(ctx, state.vehicles, hold.junctionId).every((t) => {
+          const reason = mustYield(hold.move, t.move, hold.priority, ctx.priorityRules);
+          return reason === null || t.secondsToJunction === null || t.secondsToJunction > gap[reason] + GIVE_WAY_MARGIN;
+        });
+        const pedestrians = state.pedestrians.some(
+          (p) => hold.crossingIds.includes(p.crossingId) && (p.phase === 'waiting' || p.phase === 'crossing'),
         );
-        if (stopDone && clear && holdPoint - s < 6) hs.go = true;
-        else if (!stopDone || !clear) target = Math.min(target, brakeFrom(0, holdPoint - s));
+        if (stopDone && clear && !red && !pedestrians && holdPoint - s < 6) hs.go = true;
+        else if (!stopDone || !clear || red || pedestrians) target = Math.min(target, brakeFrom(0, holdPoint - s));
       }
 
       // Indicators: on in good time before each lane change or turn, unless already on that side.

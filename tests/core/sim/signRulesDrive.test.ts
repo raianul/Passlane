@@ -65,7 +65,7 @@ function tJunction(carStartSeconds: number) {
       .road('side', { from: 'S', to: 'J' })
       .junction('J', { type: 'give-way', roads: ['side'] })
       .area('town', 'built-up', [[-10, -10], [230, -10], [230, 230], [-10, 230]])
-      .vehicle('car', { path: [['main-w', 'fwd', 1], ['main-e', 'fwd', 1]], at: 5, speed: 45, startSeconds: carStartSeconds })
+      .vehicle('car', { path: [['main-w', 'fwd', 1], ['main-e', 'fwd', 1]], at: 25, speed: 45, startSeconds: carStartSeconds })
       .start('side', 'fwd', 1, 60)
       .build(),
   );
@@ -125,5 +125,53 @@ describe('no overtaking in a drive', () => {
   it('without the ban the same overtake is no overtaking fault', () => {
     const world = road(false);
     expect(drive(world, world.spawn, overtake, kmh(50), 12).events).not.toContain('sign.no-overtaking');
+  });
+});
+
+describe('pedestrians when turning, in a drive', () => {
+  /** Main road west-east at y = 100; the player turns right (south) into "side", where someone crosses at its mouth. */
+  function world() {
+    return parseTiledMap(
+      new MapBuilder({ drivingSide: 'right', sizeM: 220 })
+        .node('W', 0, 100)
+        .node('J', 100, 100)
+        .node('E', 210, 100)
+        .node('S', 100, 210)
+        .road('main-w', { from: 'W', to: 'J' })
+        .road('main-e', { from: 'J', to: 'E' })
+        .road('side', { from: 'J', to: 'S' })
+        .junction('J', { type: 'give-way', roads: ['side'] })
+        .area('town', 'built-up', [[-10, -10], [230, -10], [230, 230], [-10, 230]])
+        .pedestrianCrossing('x', 'side', 'J')
+        .pedestrian('p', 'x', 'left', 30)
+        .start('main-w', 'fwd', 1, 70)
+        .build(),
+    );
+  }
+  // Along the main road, then a right turn into the side road.
+  const path: Vec2[] = [{ x: 0, y: 101.75 }, { x: 94, y: 101.75 }, { x: 98.25, y: 106 }, { x: 98.25, y: 210 }];
+
+  it('driving on into the side road while the pedestrian crosses is a critical fault', () => {
+    const w = world();
+    const { events, state } = drive(w, w.spawn, path, kmh(20), 20);
+    expect(events).toContain('turn.pedestrian-failed');
+    expect(state.ended).toBe('critical');
+  });
+
+  it('waiting until they are across is fine', () => {
+    const w = world();
+    const ctx = createDriveContext(w, region, scoring);
+    let state = createDriveState(ctx, 'car-up');
+    const events: string[] = [];
+    for (let i = 0; i < 30 / DT && !state.ended; i++) {
+      // Stop just before the turn while anyone is waiting or crossing.
+      const busy = state.pedestrians.some((p) => p.phase === 'waiting' || p.phase === 'crossing');
+      const input = busy && state.car.x > 88 ? { ...NO_INPUT, brake: 1 } : followPath(state.car, path, kmh(12));
+      const r = stepDrive(state, { car: input, indicatorTap: null, cameraMode: 'car-up' }, ctx, DT);
+      state = r.state;
+      events.push(...r.events.map((e) => e.ruleId));
+    }
+    expect(state.pedestrians[0]!.phase).toBe('done');
+    expect(events).not.toContain('turn.pedestrian-failed');
   });
 });

@@ -16,6 +16,10 @@
       "source": "StVO Anlage 3, Zeichen 325.1: walking pace (Schrittgeschwindigkeit). TODO(rules): the StVO gives no number; 7 km/h is a game setting, confirm with a driving instructor"
     }
   },
+  "priorityFromSide": {
+    "value": "right",
+    "source": "StVO §8 Abs. 1 Satz 1: at crossroads and junctions, whoever comes from the right has priority (unless signs say otherwise)"
+  },
   "rules": {
     "lane.solid-line": {
       "enabled": true,
@@ -161,6 +165,24 @@
       "params": {
         "minSpeed": 5
       }
+    },
+    "priority.give-way-right-failed": {
+      "enabled": true,
+      "source": "StVO §8 Abs. 1 Satz 1 (rechts vor links) and Abs. 2: give way to traffic from the right at junctions without priority signs; drive on only when you will neither endanger nor substantially hinder it. TODO(rules): gapSeconds is a game setting, and the severity (scoring.json: critical) a game choice; confirm with a driving instructor",
+      "params": {
+        "gapSeconds": 4
+      }
+    },
+    "turn.oncoming-failed": {
+      "enabled": true,
+      "source": "StVO §9 Abs. 3 Satz 1: whoever turns must let oncoming vehicles pass (turning across oncoming traffic, also at green lights). TODO(rules): gapSeconds is a game setting, and the severity (scoring.json: critical) a game choice; confirm with a driving instructor",
+      "params": {
+        "gapSeconds": 4
+      }
+    },
+    "turn.pedestrian-failed": {
+      "enabled": true,
+      "source": "StVO §9 Abs. 3 Satz 3: whoever turns must take special care of pedestrians and wait if necessary (people crossing the road being turned into go first). TODO(rules): severity (scoring.json: critical, like driving through a zebra while someone crosses) is a game choice; confirm with a driving instructor"
     }
   }
 }

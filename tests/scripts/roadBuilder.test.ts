@@ -183,6 +183,32 @@ describe('MapBuilder options', () => {
     expect(noEntry.position.y).toBeLessThan(100);
   });
 
+  it('a pedestrian crossing at a junction lies across the side road just outside the junction', () => {
+    const world = parseTiledMap(
+      new MapBuilder({ drivingSide: 'right', sizeM: 200 })
+        .node('W', 10, 100)
+        .node('J', 100, 100)
+        .node('E', 190, 100)
+        .node('N', 100, 10)
+        .road('w', { from: 'W', to: 'J' })
+        .road('e', { from: 'J', to: 'E' })
+        .road('n', { from: 'J', to: 'N' })
+        .pedestrianCrossing('x', 'n', 'J')
+        .pedestrian('p', 'x', 'right', 30)
+        .start('w', 'fwd', 1, 10)
+        .build(),
+    );
+    const c = world.crossings[0]!;
+    expect(c).toMatchObject({ id: 'x', type: 'junction', junctionId: 'J', width: 3 });
+    // Across the side road (x 96.5..103.5), a few meters north of the junction's edge.
+    expect(c.points.map((p) => Math.round(p.x)).sort((a, b) => a - b)).toEqual([97, 104]);
+    const y = c.points[0]!.y;
+    const junctionTop = Math.min(...world.junctions[0]!.polygon.map((p) => p.y));
+    expect(junctionTop - y).toBeGreaterThan(2);
+    expect(junctionTop - y).toBeLessThan(6);
+    expect(world.pedestrians[0]).toMatchObject({ crossingId: 'x' });
+  });
+
   it('a no-overtaking stretch is a zone with start and end signs, per direction', () => {
     const world = parseTiledMap(
       new MapBuilder({ drivingSide: 'right', sizeM: 300 })

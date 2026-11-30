@@ -150,12 +150,14 @@ export interface Sign {
   text: string | null;
 }
 
-export type CrossingType = 'zebra' | 'signal';
-export const CROSSING_TYPES: readonly CrossingType[] = ['zebra', 'signal'];
+export type CrossingType = 'zebra' | 'signal' | 'junction';
+export const CROSSING_TYPES: readonly CrossingType[] = ['zebra', 'signal', 'junction'];
 
 /**
- * A pedestrian crossing: `zebra` (Zeichen 293) or `signal` (crosswalk with a
- * pedestrian light). German zebras are never combined with traffic lights.
+ * A pedestrian crossing: `zebra` (Zeichen 293), `signal` (crosswalk with a
+ * pedestrian light), or `junction`: no markings, where people on the
+ * footway cross a side road at a junction (turning traffic lets them cross,
+ * StVO §9 Abs. 3). German zebras are never combined with traffic lights.
  */
 export interface Crossing {
   id: string;
@@ -164,6 +166,8 @@ export interface Crossing {
   points: [Vec2, Vec2];
   /** Depth of the striped band along the road, m. */
   width: number;
+  /** For a `junction` crossing: the junction it lies next to; otherwise null. */
+  junctionId: string | null;
 }
 
 /** A pedestrian who will use a crossing during the drive. */

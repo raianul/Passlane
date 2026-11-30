@@ -1,4 +1,4 @@
-import { pointInPolygon, type Vec2 } from '../geometry';
+import { dist, pointInPolygon, type Vec2 } from '../geometry';
 import { approachTo, type CrossingFrame } from '../world/crossing';
 import type { PedestrianSpec } from '../world/world';
 import { bodyCorners, type CarParams } from './car';
@@ -104,8 +104,12 @@ export function stepPedestrians(
     const frame = frames.get(ped.crossingId) as CrossingFrame;
     switch (ped.phase) {
       case 'hidden': {
-        const approach = approachTo(frame, car, carParams.length / 2);
-        return approach && approach.distance <= spec.triggerDistance ? { ...ped, phase: 'waiting', since: time } : ped;
+        // At a junction the car arrives from another road, so the distance to the crossing counts.
+        const near =
+          frame.crossing.type === 'junction'
+            ? dist(car, frame.center) <= spec.triggerDistance
+            : (approachTo(frame, car, carParams.length / 2)?.distance ?? Infinity) <= spec.triggerDistance;
+        return near ? { ...ped, phase: 'waiting', since: time } : ped;
       }
       case 'waiting':
         return time - ped.since >= params.waitSeconds && [car, ...others].every((c) => carCanStop(frame, c, carParams, params))

@@ -60,6 +60,11 @@ const STOP_LINE_SETBACK = 2;
 const POST_OFFSET = 1;
 const DEFAULT_NO_CHANGE_ZONE = 15;
 const ZEBRA_WIDTH = 4;
+/** Extra room at each junction for the rounded kerb corners, m. */
+const CORNER_RADIUS = 3;
+/** Depth of a junction crossing (people crossing a side road at its mouth), m, and its distance from the junction edge. */
+const JUNCTION_CROSSING_WIDTH = 3;
+const JUNCTION_CROSSING_SETBACK = 2.5;
 
 // --- Geometry -----------------------------------------------------------------
 
@@ -224,6 +229,7 @@ export class MapBuilder {
   private readonly limits: { id: string; road: string; dir: Dir | 'both'; from: number; to: number; limit: number; endValue?: number }[] = [];
   private readonly noOvertakings: { id: string; road: string; dir: Dir | 'both'; from: number; to: number }[] = [];
   private readonly zebras: { id: string; road: string; at: number }[] = [];
+  private readonly junctionCrossings: { id: string; road: string; node: string }[] = [];
   private readonly pedestrians: { id: string; crossing: string; side: 'left' | 'right'; triggerDistance: number }[] = [];
   private readonly vehicles: { id: string; o: VehicleOptions }[] = [];
   private routePoints: { name: string; road: string; dir: Dir; lane: number; at: number }[] = [];
@@ -305,7 +311,18 @@ export class MapBuilder {
     return this;
   }
 
-  /** A pedestrian at a zebra, starting from the kerb on `side` of the road's fwd direction. */
+  /**
+   * Where people on the footway cross `road` at its mouth at junction `node`
+   * (no markings). Turning traffic lets them cross (StVO §9 Abs. 3).
+   */
+  pedestrianCrossing(id: string, road: string, node: string): this {
+    const r = this.getRoad(road);
+    if (r.from !== node && r.to !== node) throw new Error(`pedestrian crossing "${id}": road "${road}" doesn't meet "${node}"`);
+    this.junctionCrossings.push({ id, road, node });
+    return this;
+  }
+
+  /** A pedestrian at a zebra or pedestrian crossing, starting from the kerb on `side` of the road's fwd direction. */
   pedestrian(id: string, crossing: string, side: 'left' | 'right', triggerDistance: number): this {
     this.pedestrians.push({ id, crossing, side, triggerDistance });
     return this;
@@ -406,12 +423,15 @@ export class MapBuilder {
         let cut = 0;
         for (const other of here) {
           if (other.road === road && other.atStart === atStart) continue;
+          // The road straight ahead (the same street continuing) doesn't cross this one.
+          if (Math.cos(h - this.leaving(other.road, other.atStart)) < -0.95) continue;
           const [l, rt] = this.edges(other.road);
           const halfWidth = Math.max(-l, rt);
           const angle = Math.abs(Math.sin(h - this.leaving(other.road, other.atStart)));
           cut = Math.max(cut, halfWidth / Math.max(angle, 0.5));
         }
-        cut += 0.5;
+        // Lanes end where the kerb starts to round the corner, so the junction area covers turning cars.
+        cut += 0.5 + CORNER_RADIUS;
         if (atStart) road.cutStart = cut;
         else road.cutEnd = cut;
       }
@@ -675,15 +695,26 @@ export class MapBuilder {
       }
     }
 
-    // Zebras and their pedestrians.
+    // Zebras and junction crossings, and their pedestrians.
     const crossingObjs: object[] = [];
     const pedestrianObjs: object[] = [];
-    for (const z of this.zebras) {
+    const allCrossings = [
+      ...this.zebras.map((z) => ({ ...z, props: [prop('width', 'float', ZEBRA_WIDTH)], type: 'zebra' })),
+      ...this.junctionCrossings.map((c) => {
+        const r = this.getRoad(c.road);
+        if (!junctionPolys.has(c.node)) throw new Error(`pedestrian crossing "${c.id}": "${c.node}" is not a junction`);
+        const fromEnd = JUNCTION_CROSSING_SETBACK + JUNCTION_CROSSING_WIDTH / 2;
+        const at = r.from === c.node ? r.cutStart + fromEnd : length(r.center) - r.cutEnd - fromEnd;
+        const props = [prop('width', 'float', JUNCTION_CROSSING_WIDTH), prop('junction', 'string', c.node)];
+        return { id: c.id, road: c.road, at, props, type: 'junction' };
+      }),
+    ];
+    for (const z of allCrossings) {
       const r = this.getRoad(z.road);
       const [eL, eR] = this.edges(r);
       const { p, heading } = pointAt(r.center, z.at);
       const across = (o: number) => P(p.x - Math.sin(heading) * o, p.y + Math.cos(heading) * o);
-      crossingObjs.push(poly(z.id, 'zebra', [across(eL), across(eR)], [prop('width', 'float', ZEBRA_WIDTH)]));
+      crossingObjs.push(poly(z.id, z.type, [across(eL), across(eR)], z.props));
       for (const ped of this.pedestrians.filter((pd) => pd.crossing === z.id)) {
         const o = ped.side === 'right' ? eR + 1 : eL - 1;
         pedestrianObjs.push(

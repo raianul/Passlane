@@ -113,6 +113,7 @@ Default mode is **car-up with delayed rotation**; north-up is a setting.
 Each region folder holds:
 
 - `rules.json`: driving side, speed units, default speed limits per zone,
+  which side has priority at unsigned junctions (`priorityFromSide`),
   enabled rules and their parameters (for example `turnOnRed: false`,
   `giveWayToRight: true`, `zebraAtSignals: false`)
 - `scoring.json`: points per event and severity
@@ -174,8 +175,9 @@ Conventions (parser: `src/core/world/tiled.ts`):
   and `startSeconds` or `triggerDistance`. Vehicles obey lights, stop signs,
   zebras and limits and never drive into anyone.
 - A crossing is a two-point polyline from kerb to kerb; its Tiled object
-  type is `zebra` or `signal`; optional `width` (m) is the depth of the
-  striped band along the road.
+  type is `zebra`, `signal` or `junction` (unmarked: people on the footway
+  crossing a side road at its mouth; needs `junction`, the junction's
+  name); optional `width` (m) is the depth of the band along the road.
 - A pedestrian is a point beside a crossing's kerb end, with properties
   `crossing` (the crossing's name) and `triggerDistance` (m: appears when
   the car is this close to the crossing).
@@ -191,16 +193,21 @@ Conventions (parser: `src/core/world/tiled.ts`):
   directly and `?unlockAll` opens every built route. Use `bend()` from the
   builder for curves in `via` (short pieces, no kinks). One-way roads get
   their one-way and no-entry signs where they meet junctions;
-  `noOvertaking()` adds a ban stretch with its signs.
+  `noOvertaking()` adds a ban stretch with its signs;
+  `pedestrianCrossing()` adds a junction crossing. Junctions include room
+  for rounded kerb corners, so turning cars stay inside them.
 - A road is one-way when all its lanes run the same way (wrong-way rule).
   A give-way or stop sign applies to the lane whose end it stands next to,
   facing its traffic (give-way rule).
 - Level maps are `l<level>-r<route>` (e.g. `l1-r2`). Level 1: the player
   always arrives on the road with priority. From level 2 the player gives
-  way at give-way and stop signs. No give-way-to-the-right junctions and no
-  oncoming traffic across the player's left turn from a priority road
-  before level 3. Until AI traffic gives way (M11), traffic drives only on
-  priority roads, or stops at a stop sign with no cross traffic due.
+  way at give-way and stop signs. No give-way-to-the-right junctions, no
+  oncoming traffic across the player's left turn, and no pedestrians at
+  junction crossings before level 3.
+- Who gives way to whom at junctions is one function
+  (`src/core/rules/priority.ts`: sign, priority side, oncoming when turning
+  across); the player's rules and AI traffic both use it. AI traffic reads
+  the player's indicator to guess their turn.
 - Every level route has a test (`tests/regions/`) that drives it with the
   careful test driver (`tests/helpers/carefulDriver.ts`): it must finish
   with only rewards, 100 % and 3 stars.

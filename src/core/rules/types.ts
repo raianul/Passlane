@@ -48,5 +48,8 @@ export const RULE_IDS = {
   followingTooClose: 'following.too-close',
   wrongWay: 'sign.wrong-way',
   giveWayFailed: 'priority.give-way-failed',
+  giveWayRightFailed: 'priority.give-way-right-failed',
+  turnOncomingFailed: 'turn.oncoming-failed',
+  turnPedestrianFailed: 'turn.pedestrian-failed',
   noOvertaking: 'sign.no-overtaking',
 } as const;

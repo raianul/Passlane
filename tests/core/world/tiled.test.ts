@@ -68,6 +68,7 @@ describe('parseTiledMap', () => {
       type: 'zebra',
       width: 4,
       points: [{ x: 46.5, y: 50 }, { x: 53.5, y: 50 }],
+      junctionId: null,
     });
     // The pedestrian point is beside the east kerb, so they start from points[1].
     expect(world.pedestrians[0]).toEqual({ id: 'P', crossingId: 'Z', startEnd: 1, triggerDistance: 40 });

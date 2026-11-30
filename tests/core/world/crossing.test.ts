@@ -4,7 +4,7 @@ import { approachTo, crossingFrame } from '../../../src/core/world/crossing';
 import type { Crossing } from '../../../src/core/world/world';
 
 // Zebra across a north-south road at y = 50, kerb to kerb x = 46.5 .. 53.5, 4 m deep (y 48 .. 52).
-const zebra: Crossing = { id: 'Z', type: 'zebra', width: 4, points: [{ x: 46.5, y: 50 }, { x: 53.5, y: 50 }] };
+const zebra: Crossing = { id: 'Z', type: 'zebra', width: 4, points: [{ x: 46.5, y: 50 }, { x: 53.5, y: 50 }], junctionId: null };
 const frame = crossingFrame(zebra);
 const NORTH = -Math.PI / 2;
 const SOUTH = Math.PI / 2;

@@ -129,6 +129,21 @@
       "severity": "serious",
       "points": -30,
       "messageKey": "fault.sign.no-overtaking"
+    },
+    "priority.give-way-right-failed": {
+      "severity": "critical",
+      "points": 0,
+      "messageKey": "fault.priority.give-way-right-failed"
+    },
+    "turn.oncoming-failed": {
+      "severity": "critical",
+      "points": 0,
+      "messageKey": "fault.turn.oncoming-failed"
+    },
+    "turn.pedestrian-failed": {
+      "severity": "critical",
+      "points": 0,
+      "messageKey": "fault.turn.pedestrian-failed"
     }
   }
 }

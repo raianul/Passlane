@@ -38,13 +38,16 @@ import { INITIAL_FOLLOWING_STATE, checkFollowing, type FollowingParams, type Fol
 import {
   INITIAL_GIVE_WAY_STATE,
   checkGiveWay,
-  yieldApproaches,
+  junctionApproaches,
+  type Approach,
   type GiveWayParams,
   type GiveWayState,
-  type PriorityTraffic,
-  type YieldApproach,
+  type OtherAtJunction,
 } from '../rules/giveWay';
+import type { PriorityRules } from '../rules/priority';
+import { distanceAlong, polylineLength, projectOnPolyline } from '../geometry';
 import { INITIAL_NO_OVERTAKING_STATE, checkNoOvertaking, type NoOvertakingParams, type NoOvertakingState } from '../rules/noOvertaking';
+import { INITIAL_TURN_PEDESTRIAN_STATE, checkTurnPedestrians, type TurnPedestrianState } from '../rules/turnPedestrians';
 import { INITIAL_WRONG_WAY_STATE, checkWrongWay, oneWayLanes, type WrongWayState } from '../rules/wrongWay';
 import { INITIAL_ZEBRA_STATE, checkZebras, type ZebraParams, type ZebraRules, type ZebraState } from '../rules/zebra';
 import {
@@ -70,7 +73,7 @@ import { crossingFrame, type CrossingFrame } from '../world/crossing';
 import { signalAspect, signalTimings, type Aspect, type SignalTiming } from '../world/signals';
 import { carFront } from '../world/stopLine';
 import { buildRoadGraph, type RoadGraph } from '../world/graph';
-import { junctionAt, laneAt } from '../world/queries';
+import { junctionAt, laneAt, type LaneMatch } from '../world/queries';
 import type { Junction, Lane, Marking, World } from '../world/world';
 import {
   DEFAULT_CAR_PARAMS,
@@ -87,7 +90,10 @@ import {
   DEFAULT_TRAFFIC_PARAMS,
   createVehicles,
   planVehicles,
+  secondsToEnter,
+  secondsToJunction,
   stepTraffic,
+  type PlayerAtJunction,
   type TrafficParams,
   type VehiclePlan,
   type VehicleState,
@@ -148,22 +154,11 @@ export interface DriveContext {
   followingEnabled: boolean;
   /** Lanes of one-way roads (wrong-way rule). */
   oneWayLanes: Lane[];
-  /** Lanes that end at a junction behind a give-way or stop sign. */
-  yieldApproaches: YieldApproach[];
-  /** Per vehicle plan: the junctions on its path, where along it, and whether it gives way there. */
-  vehicleJunctions: VehicleJunction[][];
+  /** Every lane that ends at a junction: its direction there and whether a give-way or stop sign applies. */
+  approaches: Approach[];
+  priorityRules: PriorityRules;
   giveWayParams: GiveWayParams;
   noOvertakingParams: NoOvertakingParams;
-}
-
-/** A junction on a vehicle's path. */
-export interface VehicleJunction {
-  junctionId: string;
-  /** Path distance where it enters and leaves the junction, m. */
-  s0: number;
-  s1: number;
-  /** It comes from a give-way or stop approach. */
-  yields: boolean;
 }
 
 /** After leaving a junction, how long to wait for the car to settle in a lane before judging the turn, s. */
@@ -253,9 +248,11 @@ export function createDriveContext(
   };
   const followingEnabled = isRuleEnabled(region, RULE_IDS.followingTooClose);
   const trafficParams: TrafficParams = { ...DEFAULT_TRAFFIC_PARAMS, length: carParams.length, width: carParams.width };
-  const vehiclePlans = planVehicles(world.vehicles, world.lanes, world.junctions, world.signals, world.signs, markingsById, zebras);
-  const approaches = yieldApproaches(world.lanes, world.signs, world.junctions);
-  const giveWayEnabled = isRuleEnabled(region, RULE_IDS.giveWayFailed);
+  const approaches = junctionApproaches(world.lanes, world.signs, world.junctions);
+  // Traffic waits for pedestrians at zebras and at junction crossings alike.
+  const waitCrossings = [...crossingFrames.values()].filter((f) => f.crossing.type === 'zebra' || f.crossing.type === 'junction');
+  const vehiclePlans = planVehicles(world.vehicles, world.lanes, world.junctions, world.signals, world.signs, markingsById, waitCrossings, approaches);
+  const gapOf = (ruleId: string) => (isRuleEnabled(region, ruleId) ? ruleParam(region, ruleId, 'gapSeconds') : 0);
   const noOvertakingEnabled = isRuleEnabled(region, RULE_IDS.noOvertaking);
   return {
     world,
@@ -309,38 +306,51 @@ export function createDriveContext(
     },
     followingEnabled,
     oneWayLanes: oneWayLanes(world.lanes),
-    yieldApproaches: approaches,
-    vehicleJunctions: vehiclePlans.map((plan) =>
-      plan.path.spans.flatMap((span, i) => {
-        if (span.junctionId === null) return [];
-        const before = plan.path.spans[i - 1]?.laneId ?? null;
-        const yields = approaches.some((a) => a.laneId === before && a.junctionId === span.junctionId);
-        return [{ junctionId: span.junctionId, s0: span.s0, s1: span.s1, yields }];
-      }),
-    ),
-    giveWayParams: { gapSeconds: giveWayEnabled ? ruleParam(region, RULE_IDS.giveWayFailed, 'gapSeconds') : 0 },
+    approaches,
+    priorityRules: { drivingSide: region.drivingSide, fromSide: region.priorityFromSide },
+    giveWayParams: {
+      signGapSeconds: gapOf(RULE_IDS.giveWayFailed),
+      sideGapSeconds: gapOf(RULE_IDS.giveWayRightFailed),
+      oncomingGapSeconds: gapOf(RULE_IDS.turnOncomingFailed),
+    },
     noOvertakingParams: {
       minSpeed: noOvertakingEnabled ? speedFromDisplay(ruleParam(region, RULE_IDS.noOvertaking, 'minSpeed'), region.speedUnit) : 0,
     },
   };
 }
 
-/** Where the other vehicles are relative to a junction, for the give-way check. */
-export function trafficAtJunction(ctx: DriveContext, vehicles: readonly VehicleState[], junctionId: string): PriorityTraffic[] {
-  const half = ctx.trafficParams.length / 2;
+/** The other vehicles at a junction: how they pass it and when they get there (give-way check). */
+export function trafficAtJunction(ctx: DriveContext, vehicles: readonly VehicleState[], junctionId: string): OtherAtJunction[] {
   return vehicles.flatMap((v, i) => {
     if (v.phase !== 'driving') return [];
-    return (ctx.vehicleJunctions[i] ?? [])
+    return (ctx.vehiclePlans[i]?.junctions ?? [])
       .filter((j) => j.junctionId === junctionId)
-      .map((j) => {
-        const front = v.s + half;
-        const rear = v.s - half;
-        let secondsToJunction: number | null = null;
-        if (front >= j.s0 && rear <= j.s1) secondsToJunction = 0;
-        else if (front < j.s0 && v.speed > 0.1) secondsToJunction = (j.s0 - front) / v.speed;
-        return { secondsToJunction, yields: j.yields };
-      });
+      .map((j) => ({ move: j.move, secondsToJunction: secondsToJunction(v, j, ctx.trafficParams.length) }));
   });
+}
+
+/**
+ * The player's movement at the junction they are in or driving towards, so
+ * traffic knows whether to give way. The turn is read from the indicator.
+ */
+function playerAtJunction(ctx: DriveContext, state: DriveState, car: CarState, lane: LaneMatch | null, junction: Junction | null, indicator: IndicatorState): PlayerAtJunction | null {
+  const turn = indicator.side;
+  if (junction) {
+    const pass = state.giveWay.pass;
+    const move = pass?.junctionId === junction.id ? pass.move : { entryHeading: car.heading, turn: null, signed: false };
+    return { junctionId: junction.id, move: { ...move, turn: move.turn ?? turn }, secondsToJunction: 0 };
+  }
+  if (!lane) return null;
+  const approach = ctx.approaches.find((a) => a.laneId === lane.lane.id);
+  if (!approach) return null;
+  const pts = lane.lane.points;
+  const proj = projectOnPolyline(car, pts);
+  const remaining = proj ? polylineLength(pts) - distanceAlong(pts, proj) : 0;
+  return {
+    junctionId: approach.junctionId,
+    move: { entryHeading: approach.heading, turn, signed: approach.signed },
+    secondsToJunction: secondsToEnter(remaining - ctx.carParams.length / 2, car.speed),
+  };
 }
 
 export interface DriveState {
@@ -370,6 +380,7 @@ export interface DriveState {
   wrongWay: WrongWayState;
   giveWay: GiveWayState;
   noOvertaking: NoOvertakingState;
+  turnPedestrians: TurnPedestrianState;
   score: ScoreState;
   /** Set when the run is over; the drive no longer advances. */
   ended: RunEnd | null;
@@ -406,6 +417,7 @@ export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): Dri
     wrongWay: INITIAL_WRONG_WAY_STATE,
     giveWay: INITIAL_GIVE_WAY_STATE,
     noOvertaking: INITIAL_NO_OVERTAKING_STATE,
+    turnPedestrians: INITIAL_TURN_PEDESTRIAN_STATE,
     score: INITIAL_SCORE,
     ended: null,
   };
@@ -429,13 +441,21 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
   const car = stepCar(state.car, input.car, ctx.carParams, dt);
   const indicator = stepIndicator(state.indicator, input.indicatorTap, car.heading, car.steerAngle, time, ctx.indicatorParams);
   const wheels = wheelPositions(car, ctx.carParams);
+  const lane = laneAt(ctx.world, car, car.heading);
+  const junction = junctionAt(ctx.world, car);
   // Lights first: traffic reacts to them.
   const signalAspects = aspectsAt(ctx, time);
   const vehicles = stepTraffic(
     state.vehicles,
     ctx.vehiclePlans,
-    { id: 'player', x: car.x, y: car.y, heading: car.heading, speed: car.speed },
-    { zones: ctx.world.zones, speedLimits: ctx.region.speedLimits, aspects: signalAspects, pedestrians: state.pedestrians },
+    { id: 'player', x: car.x, y: car.y, heading: car.heading, speed: car.speed, junction: playerAtJunction(ctx, state, car, lane, junction, indicator) },
+    {
+      zones: ctx.world.zones,
+      speedLimits: ctx.region.speedLimits,
+      aspects: signalAspects,
+      pedestrians: state.pedestrians,
+      priority: ctx.priorityRules,
+    },
     ctx.trafficParams,
     time,
     dt,
@@ -453,7 +473,6 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
     driving,
   );
 
-  const lane = laneAt(ctx.world, car, car.heading);
   const camera = stepCamera(
     state.camera,
     { mode: input.cameraMode, carHeading: car.heading, roadHeading: lane?.heading ?? null, frozen: car.gear === 'R' },
@@ -483,7 +502,6 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
   );
   hits.push(...laneResult.hits);
 
-  const junction = junctionAt(ctx.world, car);
   const turnResult = checkJunctionTurns(state.junctionTurns, car, lane, junction, indicator, time, ctx.junctionTurns);
   hits.push(...turnResult.hits);
 
@@ -539,12 +557,23 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
     state.giveWay,
     car,
     lane?.lane.id ?? null,
-    junction?.id ?? null,
-    ctx.yieldApproaches,
+    junction,
+    ctx.approaches,
     (id) => trafficAtJunction(ctx, vehicles, id),
     ctx.giveWayParams,
+    ctx.priorityRules,
   );
   hits.push(...giveWayResult.hits);
+  const turnPedestrianResult = checkTurnPedestrians(
+    state.turnPedestrians,
+    wheels,
+    car,
+    junction?.id ?? null,
+    time,
+    [...ctx.crossingFrames.values()],
+    pedestrians,
+  );
+  hits.push(...turnPedestrianResult.hits);
   const noOvertakingResult = checkNoOvertaking(state.noOvertaking, car, driving, ctx.world.zones, ctx.noOvertakingParams);
   hits.push(...noOvertakingResult.hits);
 
@@ -586,6 +615,7 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
       wrongWay: wrongWayResult.state,
       giveWay: giveWayResult.state,
       noOvertaking: noOvertakingResult.state,
+      turnPedestrians: turnPedestrianResult.state,
       score,
       ended,
     },

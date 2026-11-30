@@ -14,16 +14,18 @@ import {
 } from '../world/vehiclePath';
 import type { IndicatorSide } from './indicator';
 import type { PedestrianState } from './pedestrian';
-import type { Junction, Lane, Marking, Sign, Signal, VehicleSpec, Zone } from '../world/world';
+import type { Junction, JunctionPriority, Lane, Marking, Sign, Signal, VehicleSpec, Zone } from '../world/world';
+import type { Approach, OtherAtJunction } from '../rules/giveWay';
+import { mustYield, type JunctionMove, type PriorityRules } from '../rules/priority';
 
 /**
  * Other traffic. Vehicles drive a fixed path, deterministically, and obey
  * the rules: they keep to the limit (slowing before a lower one), keep their
  * distance (Intelligent Driver Model), stop at red and at stop signs, let
- * pedestrians cross at zebras, and never drive into anyone, the player
- * included. They are lessons, not chaos (CLAUDE.md).
- * TODO(M11): giving way at give-way and priority junctions (level maps keep
- * traffic on priority roads until then).
+ * pedestrians cross at zebras, give way at junctions by the same rules as
+ * the player (priority.ts: signs, the priority side, oncoming traffic when
+ * turning across it), and never drive into anyone, the player included.
+ * They are lessons, not chaos (CLAUDE.md).
  */
 
 export interface TrafficParams {
@@ -44,6 +46,10 @@ export interface TrafficParams {
   stopSignSeconds: number;
   /** Indicator goes on this far before a turn, m. */
   indicateBefore: number;
+  /** Lets anyone with priority go first who is in the junction or due within this time, s. */
+  yieldGapSeconds: number;
+  /** Looks for traffic to give way to from this far before a junction, m. */
+  yieldLookAhead: number;
   length: number;
   width: number;
 }
@@ -58,6 +64,8 @@ export const DEFAULT_TRAFFIC_PARAMS: Readonly<TrafficParams> = {
   laneHalfWidth: 1.6,
   stopSignSeconds: 1,
   indicateBefore: 35,
+  yieldGapSeconds: 5,
+  yieldLookAhead: 40,
   length: 4.3,
   width: 1.8,
 };
@@ -71,6 +79,46 @@ export interface VehiclePlan {
   startS: number;
   stops: Stop[];
   zebras: { crossingId: string; s: number }[];
+  /** The junctions on the path, in order. */
+  junctions: VehicleJunction[];
+}
+
+/** A junction on a vehicle's path. */
+export interface VehicleJunction {
+  junctionId: string;
+  priority: JunctionPriority;
+  /** Path distance where it enters and leaves the junction, m. */
+  s0: number;
+  s1: number;
+  move: JunctionMove;
+}
+
+/**
+ * Seconds until a road user enters a junction `distance` m ahead at `speed`.
+ * One standing just before it (at a light, say) is about to pull away: it
+ * counts as due soon. Further back, standing still, it isn't coming yet (null).
+ */
+export function secondsToEnter(distance: number, speed: number): number | null {
+  const atSpeed = speed > 0.1 ? distance / speed : null;
+  if (distance > STANDING_NEAR) return atSpeed;
+  // Pulling away from the line: never later than the standing estimate (no jump as it starts to roll).
+  const pullingAway = distance / PULL_AWAY_SPEED + PULL_AWAY_DELAY;
+  return atSpeed === null ? pullingAway : Math.min(atSpeed, pullingAway);
+}
+
+/** A road user standing this close before a junction is about to enter it, m... */
+const STANDING_NEAR = 6;
+/** ...after this delay, at about this speed. */
+const PULL_AWAY_DELAY = 1;
+const PULL_AWAY_SPEED = 2;
+
+/** Seconds until a vehicle's front enters a junction on its path: 0 while it is in it, null when it isn't coming (or is past). */
+export function secondsToJunction(v: Pick<VehicleState, 's' | 'speed'>, j: VehicleJunction, length: number): number | null {
+  const front = v.s + length / 2;
+  const rear = v.s - length / 2;
+  if (front >= j.s0 && rear <= j.s1) return 0;
+  if (front < j.s0) return secondsToEnter(j.s0 - front, v.speed);
+  return null;
 }
 
 export function planVehicles(
@@ -81,6 +129,7 @@ export function planVehicles(
   signs: readonly Sign[],
   markings: ReadonlyMap<string, Marking>,
   zebras: readonly CrossingFrame[],
+  approaches: readonly Approach[],
 ): VehiclePlan[] {
   return specs.map((spec) => {
     const path = buildVehiclePath(
@@ -107,7 +156,19 @@ export function planVehicles(
       const s = entryDistance(path, z.band);
       return s === null ? [] : [{ crossingId: z.crossing.id, s }];
     });
-    return { spec, path, startS: start?.s ?? 0, stops: stops.sort((a, b) => a.s - b.s), zebras: zebraStops };
+    const vehicleJunctions = path.spans.flatMap((span, k): VehicleJunction[] => {
+      const junction = junctions.find((j) => j.id === span.junctionId);
+      if (!junction) return [];
+      const before = path.spans[k - 1]?.laneId ?? null;
+      const approach = approaches.find((a) => a.laneId === before && a.junctionId === junction.id);
+      const move: JunctionMove = {
+        entryHeading: approach?.heading ?? poseAt(path, span.s0).heading,
+        turn: span.turn,
+        signed: approach?.signed ?? false,
+      };
+      return [{ junctionId: junction.id, priority: junction.priority, s0: span.s0, s1: span.s1, move }];
+    });
+    return { spec, path, startS: start?.s ?? 0, stops: stops.sort((a, b) => a.s - b.s), zebras: zebraStops, junctions: vehicleJunctions };
   });
 }
 
@@ -156,11 +217,17 @@ export interface RoadUser {
   speed: number;
 }
 
+/** The player's movement at the junction they are in or heading for, for others to give way (or not). */
+export interface PlayerAtJunction extends OtherAtJunction {
+  junctionId: string;
+}
+
 export interface TrafficWorld {
   zones: readonly Zone[];
   speedLimits: DefaultSpeedLimits;
   aspects: ReadonlyMap<string, Aspect>;
   pedestrians: readonly PedestrianState[];
+  priority: PriorityRules;
 }
 
 /** IDM acceleration towards `desired`, given the gap (m) to the nearest obstacle and its speed. */
@@ -176,7 +243,7 @@ function idm(v: number, desired: number, gap: number, leadSpeed: number, p: Traf
 export function stepTraffic(
   vehicles: readonly VehicleState[],
   plans: readonly VehiclePlan[],
-  player: RoadUser,
+  player: RoadUser & { junction: PlayerAtJunction | null },
   world: TrafficWorld,
   params: TrafficParams,
   time: number,
@@ -240,6 +307,25 @@ export function stepTraffic(
       if (z.s < front - 0.5) continue;
       const busy = world.pedestrians.some((p) => p.crossingId === z.crossingId && (p.phase === 'waiting' || p.phase === 'crossing'));
       if (busy) obstacle(z.s - 1);
+    }
+
+    // Give way at the next junction: wait before it while someone with priority is in it or due soon.
+    const nextJunction = plan.junctions.find((j) => j.s1 > front);
+    if (nextJunction && front < nextJunction.s0 - 0.5 && nextJunction.s0 - front < params.yieldLookAhead) {
+      const atJunction: OtherAtJunction[] = vehicles.flatMap((o, k) => {
+        if (k === i || o.phase !== 'driving') return [];
+        return (plans[k] as VehiclePlan).junctions
+          .filter((j) => j.junctionId === nextJunction.junctionId)
+          .map((j) => ({ move: j.move, secondsToJunction: secondsToJunction(o, j, params.length) }));
+      });
+      if (player.junction?.junctionId === nextJunction.junctionId) atJunction.push(player.junction);
+      const yieldTo = atJunction.some(
+        (o) =>
+          o.secondsToJunction !== null &&
+          o.secondsToJunction < params.yieldGapSeconds &&
+          mustYield(nextJunction.move, o.move, nextJunction.priority, world.priority) !== null,
+      );
+      if (yieldTo) obstacle(nextJunction.s0 - 0.5);
     }
 
     // Keep to the limit here and where the car would be after braking comfortably.

@@ -28,6 +28,11 @@ export interface RegionRules {
   speedUnit: SpeedUnit;
   rules: ReadonlyMap<string, RuleConfig>;
   speedLimits: DefaultSpeedLimits;
+  /**
+   * At junctions without priority signs, traffic from this side goes first
+   * (Germany: right, StVO §8 Abs. 1). Null when the region has no such rule.
+   */
+  priorityFromSide: 'left' | 'right' | null;
 }
 
 export function isRuleEnabled(region: RegionRules, ruleId: string): boolean {
@@ -89,5 +94,16 @@ export function parseRegionRules(raw: unknown): RegionRules {
   };
   const speedLimits = { builtUp: limit('built-up'), rural: limit('rural'), playStreet: limit('play-street') };
 
-  return { id: r.id, drivingSide: r.drivingSide, speedUnit: r.speedUnit, rules, speedLimits };
+  // { value, source } like the limits; optional.
+  let priorityFromSide: 'left' | 'right' | null = null;
+  if (r.priorityFromSide !== undefined) {
+    const where = `rules.json (${r.id}) priorityFromSide`;
+    const e = r.priorityFromSide as Record<string, unknown> | null;
+    if (typeof e !== 'object' || e === null) throw new Error(`${where}: expected { value, source }`);
+    if (e.value !== 'left' && e.value !== 'right') throw new Error(`${where}: "value" must be "left" or "right"`);
+    if (typeof e.source !== 'string' || e.source === '') throw new Error(`${where}: "source" is required`);
+    priorityFromSide = e.value;
+  }
+
+  return { id: r.id, drivingSide: r.drivingSide, speedUnit: r.speedUnit, rules, speedLimits, priorityFromSide };
 }
