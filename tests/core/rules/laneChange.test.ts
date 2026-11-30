@@ -43,15 +43,15 @@ describe('checkLaneChanges', () => {
   });
 
   it('accepts a lane change indicated in good time', () => {
-    expect(run(crossLeft(), { side: 'left', since: 5, peakSteer: 0 })).toEqual([]);
+    expect(run(crossLeft(), { side: 'left', since: 5, startHeading: 0, peakYaw: 0 })).toEqual([]);
   });
 
   it('flags an indicator switched on too shortly before', () => {
-    expect(run(crossLeft(), { side: 'left', since: 9.8, peakSteer: 0 })).toEqual(['lane.change-indicator-late']);
+    expect(run(crossLeft(), { side: 'left', since: 9.8, startHeading: 0, peakYaw: 0 })).toEqual(['lane.change-indicator-late']);
   });
 
   it('treats the wrong indicator as none', () => {
-    expect(run(crossLeft(), { side: 'right', since: 0, peakSteer: 0 })).toEqual(['lane.change-no-indicator']);
+    expect(run(crossLeft(), { side: 'right', since: 0, startHeading: 0, peakYaw: 0 })).toEqual(['lane.change-no-indicator']);
   });
 
   it('does not count touching the line and coming back', () => {
@@ -65,7 +65,7 @@ describe('checkLaneChanges', () => {
 
   it('flags straddling a line too long, once', () => {
     const steps = [0, 1, 2, 3, 4, 5].map((t) => ({ car: { x: 0.3, y: 50 - t, heading: NORTH }, contact: true, time: 10 + t }));
-    expect(run(steps, { side: 'left', since: 0, peakSteer: 0 })).toEqual(['lane.straddling']);
+    expect(run(steps, { side: 'left', since: 0, startHeading: 0, peakYaw: 0 })).toEqual(['lane.straddling']);
   });
 
   it('respects disabled rules', () => {

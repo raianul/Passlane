@@ -1,16 +1,18 @@
+import { angleDiff } from '../math';
+
 /**
  * Turn indicators. A tap switches one side on, a second tap on the same side
  * switches it off, a tap on the other side switches over. Like a real stalk,
- * the indicator cancels itself after a real turn: once the wheels have been
- * turned well into the indicated direction and come back to the center.
- * Small steering (a lane change) does not cancel it.
+ * the indicator cancels itself after a real turn: once the car has turned far
+ * enough towards the indicated side and the wheels are back to center.
+ * A lane change turns the car only a little, so it does not cancel it.
  */
 
 export type IndicatorSide = 'left' | 'right';
 
 export interface IndicatorParams {
-  /** Wheel angle towards the indicated side that counts as a real turn, rad. */
-  selfCancelSteer: number;
+  /** How far the car must have turned towards the indicated side to count as a turn, rad. */
+  selfCancelYaw: number;
   /** Wheel angle at which the steering counts as back to center, rad. */
   centerSteer: number;
   /** Blink frequency, Hz. Visual only. */
@@ -18,7 +20,7 @@ export interface IndicatorParams {
 }
 
 export const DEFAULT_INDICATOR_PARAMS: Readonly<IndicatorParams> = {
-  selfCancelSteer: 0.25,
+  selfCancelYaw: (50 * Math.PI) / 180,
   centerSteer: 0.05,
   // UNECE regulations allow 90 ± 30 flashes per minute; 1.5 Hz is 90.
   blinkHz: 1.5,
@@ -28,33 +30,37 @@ export interface IndicatorState {
   side: IndicatorSide | null;
   /** Sim time when the current side was switched on, s. */
   since: number;
-  /** Largest wheel angle towards the indicated side since it was switched on, rad. */
-  peakSteer: number;
+  /** Car heading when it was switched on, rad. */
+  startHeading: number;
+  /** Largest turn of the car towards the indicated side since then, rad. */
+  peakYaw: number;
 }
 
-export const INDICATOR_OFF: IndicatorState = { side: null, since: 0, peakSteer: 0 };
+export const INDICATOR_OFF: IndicatorState = { side: null, since: 0, startHeading: 0, peakYaw: 0 };
 
-/** Wheel angle towards `side` (positive steer angles turn right). */
-function steerTowards(side: IndicatorSide, steerAngle: number): number {
-  return side === 'right' ? steerAngle : -steerAngle;
+/** Positive when `amount` (positive = clockwise = right) goes towards `side`. */
+function towards(side: IndicatorSide, amount: number): number {
+  return side === 'right' ? amount : -amount;
 }
 
 export function stepIndicator(
   state: IndicatorState,
   tap: IndicatorSide | null,
+  heading: number,
   steerAngle: number,
   time: number,
   params: IndicatorParams,
 ): IndicatorState {
   if (tap !== null) {
-    return tap === state.side ? INDICATOR_OFF : { side: tap, since: time, peakSteer: 0 };
+    return tap === state.side ? INDICATOR_OFF : { side: tap, since: time, startHeading: heading, peakYaw: 0 };
   }
   if (state.side === null) return state;
 
-  const towards = steerTowards(state.side, steerAngle);
-  const peakSteer = Math.max(state.peakSteer, towards);
-  if (peakSteer >= params.selfCancelSteer && towards <= params.centerSteer) return INDICATOR_OFF;
-  return { ...state, peakSteer };
+  const yaw = towards(state.side, angleDiff(state.startHeading, heading));
+  const peakYaw = Math.max(state.peakYaw, yaw);
+  const centered = Math.abs(steerAngle) <= params.centerSteer;
+  if (peakYaw >= params.selfCancelYaw && centered) return INDICATOR_OFF;
+  return { ...state, peakYaw };
 }
 
 /** Whether the lamp is lit at `time` (blinks from the moment it was switched on). */

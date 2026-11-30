@@ -14,7 +14,7 @@ describe('parseTiledMap', () => {
       }),
     );
     expect(world.width).toBe(100);
-    expect(world.lanes[0]).toEqual({ id: 'L1', roadId: 'R', width: 3, points: [{ x: 10, y: 50 }, { x: 90, y: 50 }] });
+    expect(world.lanes[0]).toEqual({ id: 'L1', roadId: 'R', width: 3, index: 1, points: [{ x: 10, y: 50 }, { x: 90, y: 50 }] });
     expect(world.markings[0]?.type).toBe('dashed');
     expect(world.markings[0]?.width).toBeCloseTo(0.12);
     expect(world.junctions[0]?.priority).toBe('signals');

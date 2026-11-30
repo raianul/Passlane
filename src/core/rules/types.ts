@@ -27,4 +27,8 @@ export const RULE_IDS = {
   laneChangeNoIndicator: 'lane.change-no-indicator',
   laneChangeLate: 'lane.change-indicator-late',
   straddling: 'lane.straddling',
+  turnNoIndicator: 'turn.no-indicator',
+  turnLate: 'turn.indicator-late',
+  turnWrongLane: 'turn.wrong-lane',
+  turnClean: 'turn.clean',
 } as const;

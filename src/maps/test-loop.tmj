@@ -213,6 +213,11 @@
        "name": "width",
        "type": "float",
        "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
       }
      ]
     },
@@ -398,6 +403,11 @@
        "name": "width",
        "type": "float",
        "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
       }
      ]
     },
@@ -583,6 +593,11 @@
        "name": "width",
        "type": "float",
        "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
       }
      ]
     },
@@ -768,6 +783,11 @@
        "name": "width",
        "type": "float",
        "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
       }
      ]
     },
@@ -801,6 +821,11 @@
        "name": "width",
        "type": "float",
        "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
       }
      ]
     },
@@ -834,6 +859,11 @@
        "name": "width",
        "type": "float",
        "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
       }
      ]
     },
@@ -867,6 +897,11 @@
        "name": "width",
        "type": "float",
        "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 2
       }
      ]
     },
@@ -900,6 +935,11 @@
        "name": "width",
        "type": "float",
        "value": 3.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 2
       }
      ]
     }
@@ -1421,7 +1461,7 @@
     {
      "id": 20,
      "name": "R3-divider-1",
-     "type": "solid",
+     "type": "dashed",
      "x": 506,
      "y": 174,
      "width": 0,
@@ -1435,34 +1475,13 @@
       },
       {
        "x": 0,
-       "y": 60
+       "y": 632
       }
      ]
     },
     {
      "id": 21,
      "name": "R3-divider-2",
-     "type": "dashed",
-     "x": 506,
-     "y": 234,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "polyline": [
-      {
-       "x": 0,
-       "y": 0
-      },
-      {
-       "x": 0,
-       "y": 572
-      }
-     ]
-    },
-    {
-     "id": 22,
-     "name": "R3-divider-3",
      "type": "solid",
      "x": 506,
      "y": 806,
@@ -1478,6 +1497,27 @@
       {
        "x": 0,
        "y": 60
+      }
+     ]
+    },
+    {
+     "id": 22,
+     "name": "R3-divider-3",
+     "type": "dashed",
+     "x": 534,
+     "y": 234,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 632
       }
      ]
     },
@@ -1487,48 +1527,6 @@
      "type": "solid",
      "x": 534,
      "y": 174,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "polyline": [
-      {
-       "x": 0,
-       "y": 0
-      },
-      {
-       "x": 0,
-       "y": 60
-      }
-     ]
-    },
-    {
-     "id": 24,
-     "name": "R3-divider-5",
-     "type": "dashed",
-     "x": 534,
-     "y": 234,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "polyline": [
-      {
-       "x": 0,
-       "y": 0
-      },
-      {
-       "x": 0,
-       "y": 572
-      }
-     ]
-    },
-    {
-     "id": 25,
-     "name": "R3-divider-6",
-     "type": "solid",
-     "x": 534,
-     "y": 806,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -1557,7 +1555,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 26,
+     "id": 24,
      "name": "J-top",
      "type": "",
      "x": 492,
@@ -1593,7 +1591,7 @@
      ]
     },
     {
-     "id": 27,
+     "id": 25,
      "name": "J-bottom",
      "type": "",
      "x": 492,
@@ -1641,7 +1639,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 28,
+     "id": 26,
      "name": "start",
      "type": "",
      "point": true,
@@ -1658,6 +1656,30 @@
        "value": 0
       }
      ]
+    },
+    {
+     "id": 27,
+     "name": "wp1",
+     "type": "",
+     "point": true,
+     "x": 499,
+     "y": 400,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 28,
+     "name": "finish",
+     "type": "",
+     "point": true,
+     "x": 700,
+     "y": 887,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true
     }
    ]
   }

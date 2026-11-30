@@ -19,7 +19,15 @@ import {
   type CameraParams,
   type CameraState,
 } from '../view/camera';
-import { laneAt } from '../world/queries';
+import { createNavPlan, createNavState, stepNav, type NavPlan, type NavState } from '../route/navigation';
+import {
+  INITIAL_JUNCTION_TURN_STATE,
+  checkJunctionTurns,
+  type JunctionTurnContext,
+  type JunctionTurnState,
+} from '../rules/junctionTurns';
+import { buildRoadGraph, type RoadGraph } from '../world/graph';
+import { junctionAt, laneAt } from '../world/queries';
 import type { Marking, World } from '../world/world';
 import { DEFAULT_CAR_PARAMS, createCar, stepCar, wheelPositions, type CarInput, type CarParams, type CarState } from './car';
 import {
@@ -45,8 +53,14 @@ export interface DriveContext {
   indicatorParams: IndicatorParams;
   laneChangeRules: LaneChangeRules;
   laneChangeParams: LaneChangeParams;
+  junctionTurns: JunctionTurnContext;
+  graph: RoadGraph;
+  nav: NavPlan;
   markingsById: ReadonlyMap<string, Marking>;
 }
+
+/** After leaving a junction, how long to wait for the car to settle in a lane before judging the turn, s. */
+const TURN_SETTLE_SECONDS = 3;
 
 export function createDriveContext(
   world: World,
@@ -68,6 +82,21 @@ export function createDriveContext(
     minLeadSeconds: laneChangeRules.late ? ruleParam(region, RULE_IDS.laneChangeLate, 'minLeadSeconds') : 0,
     maxStraddleSeconds: laneChangeRules.straddling ? ruleParam(region, RULE_IDS.straddling, 'maxSeconds') : Infinity,
   };
+  const graph = buildRoadGraph(world);
+  const turnLate = isRuleEnabled(region, RULE_IDS.turnLate);
+  const junctionTurns: JunctionTurnContext = {
+    graph,
+    drivingSide: region.drivingSide,
+    params: {
+      minLeadSeconds: turnLate ? ruleParam(region, RULE_IDS.turnLate, 'minLeadSeconds') : 0,
+      settleSeconds: TURN_SETTLE_SECONDS,
+    },
+    rules: {
+      noIndicator: isRuleEnabled(region, RULE_IDS.turnNoIndicator),
+      late: turnLate,
+      wrongLane: isRuleEnabled(region, RULE_IDS.turnWrongLane),
+    },
+  };
   return {
     world,
     region,
@@ -77,6 +106,9 @@ export function createDriveContext(
     indicatorParams: DEFAULT_INDICATOR_PARAMS,
     laneChangeRules,
     laneChangeParams,
+    junctionTurns,
+    graph,
+    nav: createNavPlan(graph, world.route, region.drivingSide),
     markingsById: new Map(world.markings.map((m) => [m.id, m])),
   };
 }
@@ -90,6 +122,8 @@ export interface DriveState {
   wheels: Vec2[];
   solidLine: SolidLineState;
   laneChange: LaneChangeState;
+  junctionTurns: JunctionTurnState;
+  nav: NavState;
 }
 
 export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): DriveState {
@@ -103,6 +137,8 @@ export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): Dri
     wheels: wheelPositions(car, ctx.carParams),
     solidLine: INITIAL_SOLID_LINE_STATE,
     laneChange: INITIAL_LANE_CHANGE_STATE,
+    junctionTurns: INITIAL_JUNCTION_TURN_STATE,
+    nav: createNavState(ctx.nav, position),
   };
 }
 
@@ -121,7 +157,7 @@ export interface DriveStepResult {
 export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContext, dt: number): DriveStepResult {
   const time = state.time + dt;
   const car = stepCar(state.car, input.car, ctx.carParams, dt);
-  const indicator = stepIndicator(state.indicator, input.indicatorTap, car.steerAngle, time, ctx.indicatorParams);
+  const indicator = stepIndicator(state.indicator, input.indicatorTap, car.heading, car.steerAngle, time, ctx.indicatorParams);
   const wheels = wheelPositions(car, ctx.carParams);
 
   const lane = laneAt(ctx.world, car, car.heading);
@@ -154,8 +190,26 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
   );
   hits.push(...laneResult.hits);
 
+  const junction = junctionAt(ctx.world, car);
+  const turnResult = checkJunctionTurns(state.junctionTurns, car, lane, junction, indicator, time, ctx.junctionTurns);
+  hits.push(...turnResult.hits);
+
+  const navResult = stepNav(state.nav, { car, lane: lane?.lane ?? null, pass: turnResult.pass, time }, ctx.nav);
+  hits.push(...navResult.hits);
+
   return {
-    state: { time, car, indicator, camera, wheels, solidLine, laneChange: laneResult.state },
-    events: hits.map((hit) => resolveHit(ctx.scoring, hit)),
+    state: {
+      time,
+      car,
+      indicator,
+      camera,
+      wheels,
+      solidLine,
+      laneChange: laneResult.state,
+      junctionTurns: turnResult.state,
+      nav: navResult.nav,
+    },
+    // Only rules the region enables are scored.
+    events: hits.filter((h) => isRuleEnabled(ctx.region, h.ruleId)).map((hit) => resolveHit(ctx.scoring, hit)),
   };
 }

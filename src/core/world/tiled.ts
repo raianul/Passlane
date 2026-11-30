@@ -17,12 +17,15 @@ import {
  * Map conventions (see "Map model" in CLAUDE.md):
  * - Map property `pixelsPerMeter` (float) sets the scale of Tiled pixels.
  * - `lanes` layer: polylines, points in travel order. Properties: `roadId`
- *   (string), `width` (float, m). The object name is the lane ID.
+ *   (string), `width` (float, m), optional `index` (int, 1 = next to the
+ *   center line, counting outwards; default 1). The object name is the lane ID.
  * - `markings` layer: polylines. The object type is the marking type
  *   (solid, dashed, double-solid, stop-line). Optional `width` (float, m).
  * - `junctions` layer: polygons. Property `priority`.
  * - `route` layer: a point object named `start` with property `headingDeg`
- *   (compass degrees: 0 = north, 90 = east).
+ *   (compass degrees: 0 = north, 90 = east); optional points `wp1`, `wp2`, ...
+ *   (driven in number order) and `finish`. Place each point inside the lane
+ *   it refers to, since that sets the driving direction.
  */
 
 /** Painted line width when a marking doesn't set one, m. Visual only. */
@@ -125,11 +128,16 @@ export function parseTiledMap(raw: unknown): World {
     if (!obj.name) fail(`${where}: lanes need a name (the lane ID)`);
     const width = numberProp(obj.properties, 'width', where);
     if (width <= 0) fail(`${where}: width must be positive`);
+    const rawIndex = prop(obj.properties, 'index') ?? 1;
+    if (typeof rawIndex !== 'number' || !Number.isInteger(rawIndex) || rawIndex < 1) {
+      fail(`${where}: index must be a whole number from 1`);
+    }
     return {
       id: obj.name,
       roadId: stringProp(obj.properties, 'roadId', where),
       points: polylineOf('lanes', obj, ppm),
       width,
+      index: rawIndex,
     };
   });
 
@@ -163,7 +171,8 @@ export function parseTiledMap(raw: unknown): World {
     };
   });
 
-  const start = objectLayer(layers, 'route', true).find((o) => o.name === 'start' && o.point);
+  const routeObjects = objectLayer(layers, 'route', true);
+  const start = routeObjects.find((o) => o.name === 'start' && o.point);
   if (!start) fail('route layer needs a point object named "start"');
   const headingDeg = numberProp(start.properties, 'headingDeg', 'route start');
   const spawn: Spawn = {
@@ -172,5 +181,13 @@ export function parseTiledMap(raw: unknown): World {
     heading: ((headingDeg - 90) * Math.PI) / 180,
   };
 
-  return { width: widthPx / ppm, height: heightPx / ppm, lanes, markings, junctions, spawn };
+  const toPoint = (o: TiledObject): Vec2 => ({ x: o.x / ppm, y: o.y / ppm });
+  const waypoints = routeObjects
+    .filter((o) => o.point && /^wp\d+$/.test(o.name ?? ''))
+    .sort((a, b) => Number(a.name?.slice(2)) - Number(b.name?.slice(2)))
+    .map(toPoint);
+  const finishObj = routeObjects.find((o) => o.point && o.name === 'finish');
+  const route = { waypoints, finish: finishObj ? toPoint(finishObj) : null };
+
+  return { width: widthPx / ppm, height: heightPx / ppm, lanes, markings, junctions, spawn, route };
 }

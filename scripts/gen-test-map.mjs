@@ -5,7 +5,7 @@
 // (x 40..220, y 40..220), one lane each way, and a straight cross street at
 // x = 130 with two lanes each way, which meets the loop at two T-junctions.
 // Loop center line: dashed on straights, solid on curves. Cross street:
-// solid center line; dashed lane dividers, solid near the junctions.
+// solid center line; dashed lane dividers, solid on the approach to a junction.
 //
 // The map is data, so it may say which side traffic drives on. Everything
 // else in the game reads lanes from the map instead of assuming a side.
@@ -19,6 +19,8 @@ const TILE = 16;
 const MAP_SIZE_M = 260;
 const LANE_WIDTH = 3.5;
 const DRIVING_SIDE = 'right';
+/** +1: traffic keeps right of the center line (relative to polyline direction); -1: left. */
+const side = DRIVING_SIDE === 'right' ? 1 : -1;
 
 const P = (x, y) => ({ x, y });
 
@@ -101,15 +103,19 @@ const roads = {
   },
 };
 
-// Lane dividers on the cross street: dashed, solid near the junctions.
+// Lane dividers on the cross street: dashed, and solid only on the APPROACH
+// to a junction (no lane changes there). The exit side stays dashed so cars
+// can settle into a lane after turning in.
 const dividers = [];
 for (const dx of [-LANE_WIDTH, LANE_WIDTH]) {
   const x = CROSS_X + dx;
-  dividers.push(
-    ['solid', [P(x, CROSS_TOP), P(x, CROSS_TOP + NO_CHANGE_ZONE)]],
-    ['dashed', [P(x, CROSS_TOP + NO_CHANGE_ZONE), P(x, CROSS_BOTTOM - NO_CHANGE_ZONE)]],
-    ['solid', [P(x, CROSS_BOTTOM - NO_CHANGE_ZONE), P(x, CROSS_BOTTOM)]],
-  );
+  // Lanes on the driving side of the center line run in the street's polyline direction (southbound here).
+  const southbound = Math.sign(dx) === -side;
+  const solidFrom = southbound ? CROSS_BOTTOM - NO_CHANGE_ZONE : CROSS_TOP;
+  const solidTo = southbound ? CROSS_BOTTOM : CROSS_TOP + NO_CHANGE_ZONE;
+  const dashedFrom = southbound ? CROSS_TOP : CROSS_TOP + NO_CHANGE_ZONE;
+  const dashedTo = southbound ? CROSS_BOTTOM - NO_CHANGE_ZONE : CROSS_BOTTOM;
+  dividers.push(['dashed', [P(x, dashedFrom), P(x, dashedTo)]], ['solid', [P(x, solidFrom), P(x, solidTo)]]);
 }
 
 // Junction rectangles: as wide as the cross street, as deep as the loop road.
@@ -143,14 +149,17 @@ function polyObject(name, type, points, properties, kind = 'polyline') {
 
 const laneObjects = [];
 const markingObjects = [];
-const side = DRIVING_SIDE === 'right' ? 1 : -1;
 
 for (const [roadId, { lanes, pieces }] of Object.entries(roads)) {
   const center = join_(...pieces.map(([, pts]) => pts));
-  const laneProps = [prop('roadId', 'string', roadId), prop('width', 'float', LANE_WIDTH)];
   // Traffic in polyline direction keeps to the driving side; the other lanes run the opposite way.
   // Lane 1 is next to the center line.
   for (let i = 0; i < lanes; i++) {
+    const laneProps = [
+      prop('roadId', 'string', roadId),
+      prop('width', 'float', LANE_WIDTH),
+      prop('index', 'int', i + 1),
+    ];
     const suffix = lanes === 1 ? '' : `-${i + 1}`;
     const d = (i + 0.5) * LANE_WIDTH;
     laneObjects.push(polyObject(`${roadId}-fwd${suffix}`, '', offset(center, side * d), laneProps));
@@ -190,6 +199,14 @@ const startObject = {
   properties: [prop('headingDeg', 'float', 0)],
 };
 
+// Route: north up the west side, right at the top junction into the cross
+// street (southbound), left at the bottom junction (needs the left lane), then
+// east along the bottom to the finish.
+const point = (name, x, y) => ({ id: nextId++, name, type: '', point: true, x: px(x), y: px(y), width: 0, height: 0, rotation: 0, visible: true });
+const crossSouthboundOuter = CROSS_X - side * (1.5 * LANE_WIDTH);
+const bottomEastbound = 220 + side * (LANE_WIDTH / 2);
+const routeObjects = [startObject, point('wp1', crossSouthboundOuter, 100), point('finish', 175, bottomEastbound)];
+
 const layer = (id, name, objects) => ({
   id,
   name,
@@ -223,7 +240,7 @@ const map = {
     layer(1, 'lanes', laneObjects),
     layer(2, 'markings', markingObjects),
     layer(3, 'junctions', junctionObjects),
-    layer(4, 'route', [startObject]),
+    layer(4, 'route', routeObjects),
   ],
 };
 

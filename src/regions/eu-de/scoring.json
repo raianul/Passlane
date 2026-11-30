@@ -1,8 +1,44 @@
 {
   "events": {
-    "lane.solid-line": { "severity": "serious", "points": -30, "messageKey": "fault.lane.solid-line" },
-    "lane.change-no-indicator": { "severity": "minor", "points": -10, "messageKey": "fault.lane.change-no-indicator" },
-    "lane.change-indicator-late": { "severity": "minor", "points": -5, "messageKey": "fault.lane.change-indicator-late" },
-    "lane.straddling": { "severity": "minor", "points": -5, "messageKey": "fault.lane.straddling" }
+    "lane.solid-line": {
+      "severity": "serious",
+      "points": -30,
+      "messageKey": "fault.lane.solid-line"
+    },
+    "lane.change-no-indicator": {
+      "severity": "minor",
+      "points": -10,
+      "messageKey": "fault.lane.change-no-indicator"
+    },
+    "lane.change-indicator-late": {
+      "severity": "minor",
+      "points": -5,
+      "messageKey": "fault.lane.change-indicator-late"
+    },
+    "lane.straddling": {
+      "severity": "minor",
+      "points": -5,
+      "messageKey": "fault.lane.straddling"
+    },
+    "turn.no-indicator": {
+      "severity": "minor",
+      "points": -10,
+      "messageKey": "fault.turn.no-indicator"
+    },
+    "turn.indicator-late": {
+      "severity": "minor",
+      "points": -5,
+      "messageKey": "fault.turn.indicator-late"
+    },
+    "turn.wrong-lane": {
+      "severity": "serious",
+      "points": -30,
+      "messageKey": "fault.turn.wrong-lane"
+    },
+    "turn.clean": {
+      "severity": "reward",
+      "points": 10,
+      "messageKey": "reward.turn.clean"
+    }
   }
 }

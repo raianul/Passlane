@@ -13,6 +13,8 @@ export interface Lane {
   points: Vec2[];
   /** Lane width, m. */
   width: number;
+  /** Position among lanes going the same way: 1 is next to the center line, counting outwards. */
+  index: number;
 }
 
 export type MarkingType = 'solid' | 'dashed' | 'double-solid' | 'stop-line';
@@ -40,6 +42,12 @@ export interface Spawn {
   heading: number;
 }
 
+/** The route to drive: via waypoints, in order, to the finish. Missing finish means free driving. */
+export interface RouteSpec {
+  waypoints: Vec2[];
+  finish: Vec2 | null;
+}
+
 export interface World {
   /** Map size, m. */
   width: number;
@@ -48,4 +56,5 @@ export interface World {
   markings: Marking[];
   junctions: Junction[];
   spawn: Spawn;
+  route: RouteSpec;
 }

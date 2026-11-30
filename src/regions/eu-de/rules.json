@@ -14,12 +14,35 @@
     "lane.change-indicator-late": {
       "enabled": true,
       "source": "StVO §7 Abs. 5 and §5 Abs. 4a: 'rechtzeitig' (in good time). The StVO gives no number of seconds; minLeadSeconds is a game setting. TODO(rules): confirm the value with a driving instructor",
-      "params": { "minLeadSeconds": 2 }
+      "params": {
+        "minLeadSeconds": 2
+      }
     },
     "lane.straddling": {
       "enabled": true,
       "source": "TODO(rules): find the StVO source. Listed in CLAUDE.md as a fault (straddling lanes too long); maxSeconds is a game setting",
-      "params": { "maxSeconds": 3 }
+      "params": {
+        "maxSeconds": 3
+      }
+    },
+    "turn.no-indicator": {
+      "enabled": true,
+      "source": "StVO §9 Abs. 1 Satz 1: whoever wants to turn must announce it in good time and clearly, using the indicators"
+    },
+    "turn.indicator-late": {
+      "enabled": true,
+      "source": "StVO §9 Abs. 1 Satz 1: 'rechtzeitig' (in good time). The StVO gives no number of seconds; minLeadSeconds is a game setting. TODO(rules): confirm the value with a driving instructor",
+      "params": {
+        "minLeadSeconds": 2
+      }
+    },
+    "turn.wrong-lane": {
+      "enabled": true,
+      "source": "StVO §9 Abs. 1 Satz 2: to turn right keep as far right as possible, to turn left move to the center (on one-way roads as far left as possible)"
+    },
+    "turn.clean": {
+      "enabled": true,
+      "source": "Game reward, not a legal rule: a route turn with a timely indicator from the correct lane"
     }
   }
 }
