@@ -296,8 +296,17 @@ V1: core systems and levels 1 to 3.
 6. Traffic lights and signs
 7. Scoring, fault log, Results screen (pass rules and stars)
 8. Progression: level and route select, unlocking, saving to `localStorage`
+8a. Speed limits: `zones` layer, speed-limit / zone / town signs, speeding
+    rule, current limit in the HUD (needed by levels 1 and 2)
+8b. Minimal AI traffic: scripted, rule-abiding vehicles that follow lanes,
+    keep to limits and stop at lines and lights (needed for following
+    distance, give way, no overtaking and level 3)
+8c. Reusable road-builder script: roads described by centreline; lanes,
+    markings, junctions, stop lines and sign posts derived (works for
+    either driving side); used to build the level maps
 9. Level 1 routes (Behaviour in traffic)
-10. Level 2 routes (Road signs)
+10. Level 2 routes (Road signs), with one-way streets and no entry
+    (wrong-way rule), give way and no overtaking (using 8b traffic)
 11. Level 3 routes (Priority)
 12. Region select screen (EU only active; Bangladesh shown as "coming soon")
 
