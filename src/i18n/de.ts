@@ -9,5 +9,6 @@ export const de: Record<StringKey, string> = {
   'hud.camera.car-up': 'Ansicht: Fahrzeug oben',
   'hud.camera.north-up': 'Ansicht: Norden oben',
   'hud.controls':
-    '↑/W Gas   ↓/S Bremse   ←→/A D lenken\nLeertaste Handbremse   R Vorwärts/Rückwärts (im Stand)   V Kameraansicht',
+    'W Gas   A/D lenken   Leertaste/S Bremse   ←/→ Blinker\nH Handbremse   R Vorwärts/Rückwärts (im Stand)   V Kameraansicht',
+  'fault.lane.solid-line': 'Durchgezogene Linie überfahren',
 };

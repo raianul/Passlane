@@ -1,3 +1,4 @@
+import type { RuleEvent } from '../core/rules/types';
 import type { CarState } from '../core/sim/car';
 import type { CameraMode } from '../core/view/camera';
 
@@ -8,4 +9,6 @@ export const DRIVE_UPDATE = 'drive:update';
 export interface DriveSnapshot {
   car: Readonly<CarState>;
   cameraMode: CameraMode;
+  /** Rule events from the sim steps run this frame (usually none). */
+  events: readonly RuleEvent[];
 }

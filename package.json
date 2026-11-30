@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "maps:gen": "node scripts/gen-test-map.mjs"
   },
   "dependencies": {
     "phaser": "^3.90.0"

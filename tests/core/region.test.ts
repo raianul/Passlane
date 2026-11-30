@@ -1,10 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { parseRegionRules } from '../../src/core/region';
+import { isRuleEnabled, parseRegionRules } from '../../src/core/region';
 import euDe from '../../src/regions/eu-de/rules.json';
 
 describe('parseRegionRules', () => {
   it('accepts the EU/German config', () => {
-    expect(parseRegionRules(euDe)).toEqual({ id: 'eu-de', drivingSide: 'right', speedUnit: 'kmh' });
+    const region = parseRegionRules(euDe);
+    expect(region.id).toBe('eu-de');
+    expect(region.drivingSide).toBe('right');
+    expect(region.speedUnit).toBe('kmh');
+    expect(isRuleEnabled(region, 'lane.solid-line')).toBe(true);
+  });
+
+  it('every EU/German rule cites a source', () => {
+    for (const [, rule] of parseRegionRules(euDe).rules) expect(rule.source.length).toBeGreaterThan(0);
+  });
+
+  it('rejects a rule without a source', () => {
+    const raw = { id: 'x', drivingSide: 'right', speedUnit: 'kmh', rules: { 'a.b': { enabled: true } } };
+    expect(() => parseRegionRules(raw)).toThrow(/source/);
+  });
+
+  it('treats unknown rules as disabled', () => {
+    expect(isRuleEnabled(parseRegionRules(euDe), 'no.such-rule')).toBe(false);
   });
 
   it('rejects a bad driving side', () => {

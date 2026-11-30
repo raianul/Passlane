@@ -1,5 +1,11 @@
 {
   "id": "eu-de",
   "drivingSide": "right",
-  "speedUnit": "kmh"
+  "speedUnit": "kmh",
+  "rules": {
+    "lane.solid-line": {
+      "enabled": true,
+      "source": "StVO Anlage 2, Zeichen 295 (Fahrstreifenbegrenzung): must not be crossed or driven on"
+    }
+  }
 }

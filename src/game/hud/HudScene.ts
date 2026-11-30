@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { speedToDisplay } from '../../core/units';
-import { t } from '../../i18n';
+import type { RuleEvent } from '../../core/rules/types';
+import { isStringKey, t } from '../../i18n';
 import { DRIVE_UPDATE, type DriveSnapshot } from '../events';
 import { activeRegion } from '../region';
 
@@ -8,6 +9,13 @@ const PANEL_COLOR = 0x1b1d22;
 const PANEL_ALPHA = 0.88;
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const MARGIN = 24;
+const TOAST_MS = 2500;
+const SEVERITY_COLORS: Record<RuleEvent['severity'], number> = {
+  reward: 0x2f7d4f,
+  minor: 0xb7791f,
+  serious: 0xc0392b,
+  critical: 0x8e1b1b,
+};
 
 /**
  * Screen-space overlay above the Drive scene. It never rotates with the
@@ -18,6 +26,7 @@ export class HudScene extends Phaser.Scene {
   private unitText!: Phaser.GameObjects.Text;
   private gearText!: Phaser.GameObjects.Text;
   private cameraText!: Phaser.GameObjects.Text;
+  private toast: Phaser.GameObjects.Container | null = null;
 
   constructor() {
     super('Hud');
@@ -81,6 +90,37 @@ export class HudScene extends Phaser.Scene {
     this.gearText.setText(t(`hud.gear.${snapshot.car.gear}`));
     this.gearText.setColor(snapshot.car.gear === 'R' ? '#ffb347' : '#ffffff');
     this.cameraText.setText(t(`hud.camera.${snapshot.cameraMode}`));
+    for (const event of snapshot.events) this.showToast(event);
+  }
+
+  /** Short message under the top edge, e.g. "-30  Crossed a solid line". Fault log comes in Milestone 7. */
+  private showToast(event: RuleEvent): void {
+    this.toast?.destroy();
+    const message = isStringKey(event.messageKey) ? t(event.messageKey) : event.messageKey;
+    const sign = event.points > 0 ? '+' : event.points < 0 ? '\u2212' : '';
+    const text = this.add
+      .text(0, 0, `${sign}${Math.abs(event.points)}   ${message}`, {
+        fontFamily: FONT,
+        fontSize: '20px',
+        fontStyle: 'bold',
+        color: '#ffffff',
+      })
+      .setOrigin(0.5);
+    const bg = this.add.graphics();
+    bg.fillStyle(SEVERITY_COLORS[event.severity], 0.95);
+    bg.fillRoundedRect(-text.width / 2 - 20, -text.height / 2 - 10, text.width + 40, text.height + 20, 20);
+    const toast = this.add.container(this.scale.width / 2, 130, [bg, text]);
+    this.toast = toast;
+    this.tweens.add({
+      targets: toast,
+      alpha: 0,
+      delay: TOAST_MS,
+      duration: 400,
+      onComplete: () => {
+        toast.destroy();
+        if (this.toast === toast) this.toast = null;
+      },
+    });
   }
 
   private panel(x: number, y: number, w: number, h: number): Phaser.GameObjects.Graphics {

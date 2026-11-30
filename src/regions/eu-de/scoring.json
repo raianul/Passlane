@@ -1,0 +1,5 @@
+{
+  "events": {
+    "lane.solid-line": { "severity": "serious", "points": -30, "messageKey": "fault.lane.solid-line" }
+  }
+}

@@ -1,0 +1,27 @@
+import type { Vec2 } from '../geometry';
+
+export type Severity = 'reward' | 'minor' | 'serious' | 'critical';
+export const SEVERITIES: readonly Severity[] = ['reward', 'minor', 'serious', 'critical'];
+
+/**
+ * What a rule checker reports: which rule and where. Severity, points and
+ * the message come from the region's scoring.json, never from code.
+ */
+export interface RuleHit {
+  ruleId: string;
+  position: Vec2;
+}
+
+/** A hit resolved against scoring.json (CLAUDE.md, "Rules to implement"). */
+export interface RuleEvent {
+  ruleId: string;
+  severity: Severity;
+  points: number;
+  messageKey: string;
+  position: Vec2;
+}
+
+/** Rule IDs, so checkers, config and tests agree on spelling. */
+export const RULE_IDS = {
+  solidLine: 'lane.solid-line',
+} as const;

@@ -7,7 +7,8 @@ export const en = {
   'hud.camera.car-up': 'View: car-up',
   'hud.camera.north-up': 'View: north-up',
   'hud.controls':
-    '↑/W accelerate   ↓/S brake   ←→/A D steer\nSpace handbrake   R drive/reverse (when stopped)   V camera view',
+    'W accelerate   A/D steer   Space/S brake   ←/→ indicators\nH handbrake   R drive/reverse (when stopped)   V camera view',
+  'fault.lane.solid-line': 'Crossed a solid line',
 } as const;
 
 export type StringKey = keyof typeof en;

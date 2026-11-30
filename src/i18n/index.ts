@@ -15,6 +15,11 @@ export function getLocale(): Locale {
   return current;
 }
 
+/** True if `key` is a known string key (for keys that come from config). */
+export function isStringKey(key: string): key is StringKey {
+  return Object.hasOwn(tables.en, key);
+}
+
 /** Looks up a UI string. `{name}` placeholders are filled from `vars`. */
 export function t(key: StringKey, vars?: Record<string, string | number>): string {
   const text = tables[current][key];

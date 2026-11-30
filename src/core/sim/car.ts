@@ -1,3 +1,4 @@
+import type { Vec2 } from '../geometry';
 import { approach, clamp, wrapAngle } from '../math';
 
 /**
@@ -16,6 +17,8 @@ export interface CarParams {
   /** Body length and width, m (for rendering and later collisions). */
   length: number;
   width: number;
+  /** Distance between left and right wheel centers, m. */
+  trackWidth: number;
   /** Max front wheel angle at standstill, rad. */
   maxSteerAngle: number;
   /** Speed (m/s) at which the max steer angle is halved, for stability. */
@@ -42,6 +45,7 @@ export const DEFAULT_CAR_PARAMS: Readonly<CarParams> = {
   wheelBase: 2.63,
   length: 4.3,
   width: 1.8,
+  trackWidth: 1.55,
   maxSteerAngle: (35 * Math.PI) / 180,
   steerFalloffSpeed: 12,
   steerRate: 2.5,
@@ -132,4 +136,23 @@ export function stepCar(car: CarState, input: CarInput, params: CarParams, dt: n
   const y = car.y + Math.sin(heading) * speed * dt;
 
   return { x, y, heading, speed, steerAngle, gear, braking: brake > 0 };
+}
+
+/**
+ * Contact points of the four wheels: front-left, front-right, rear-left,
+ * rear-right. The car position is the middle between the axles.
+ */
+export function wheelPositions(car: CarState, params: CarParams): Vec2[] {
+  const fx = Math.cos(car.heading);
+  const fy = Math.sin(car.heading);
+  // Right-hand side of the car (y points south).
+  const rx = -fy;
+  const ry = fx;
+  const halfBase = params.wheelBase / 2;
+  const halfTrack = params.trackWidth / 2;
+  const at = (along: number, side: number): Vec2 => ({
+    x: car.x + fx * along + rx * side,
+    y: car.y + fy * along + ry * side,
+  });
+  return [at(halfBase, -halfTrack), at(halfBase, halfTrack), at(-halfBase, -halfTrack), at(-halfBase, halfTrack)];
 }

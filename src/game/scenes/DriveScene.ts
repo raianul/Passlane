@@ -1,42 +1,34 @@
 import Phaser from 'phaser';
 import { lerp, lerpAngle } from '../../core/math';
-import {
-  DEFAULT_CAR_PARAMS,
-  createCar,
-  stepCar,
-  type CarInput,
-  type CarState,
-  type Gear,
-} from '../../core/sim/car';
+import type { RuleEvent } from '../../core/rules/types';
+import type { CarInput, CarState, Gear } from '../../core/sim/car';
+import { createDriveContext, createDriveState, stepDrive, type DriveContext, type DriveState } from '../../core/sim/drive';
 import { FixedStepper } from '../../core/sim/fixedStep';
-import {
-  DEFAULT_CAMERA_PARAMS,
-  NORTH,
-  createCamera,
-  nearestCardinal,
-  stepCamera,
-  type CameraMode,
-  type CameraState,
-} from '../../core/view/camera';
+import type { CameraMode } from '../../core/view/camera';
+import { parseTiledMap } from '../../core/world/tiled';
+import testLoopMap from '../../maps/test-loop.tmj?raw';
 import { DRIVE_UPDATE, type DriveSnapshot } from '../events';
 import { KeyboardControls } from '../input';
-import { drawPracticeYard } from '../render/practiceYard';
+import { activeRegion, activeScoring } from '../region';
 import { cameraRotationFor, toPx } from '../render/scale';
 import { TEX_BRAKE_LIGHTS, TEX_PLAYER_CAR } from '../render/textures';
+import { drawWorld } from '../render/worldRenderer';
 
 /** How far ahead of the car the camera looks, m. Puts the car below screen center. */
 const LOOK_AHEAD_M = 7;
 
 /**
- * Runs the simulation at a fixed 60 Hz and draws the result.
+ * Runs the core drive session at a fixed 60 Hz and draws the result.
  * No game rules are decided here (CLAUDE.md rule 2).
  */
 export class DriveScene extends Phaser.Scene {
   private readonly stepper = new FixedStepper();
   private controls!: KeyboardControls;
-  private car!: CarState;
+  private ctx!: DriveContext;
+  private drive!: DriveState;
+  /** State before the last sim step; rendering blends between it and the current one. */
   private prevCar!: CarState;
-  private camera!: CameraState;
+  private prevUpHeading = 0;
   private cameraMode: CameraMode = 'car-up';
   /** Held until the next sim step consumes it, so a key press is never lost. */
   private pendingGear: Gear | null = null;
@@ -49,12 +41,14 @@ export class DriveScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor(0x86a06f);
-    drawPracticeYard(this);
 
-    this.car = createCar(0, 0, NORTH);
-    this.prevCar = this.car;
-    this.camera = createCamera(this.cameraMode, this.car.heading);
+    const world = parseTiledMap(JSON.parse(testLoopMap));
+    this.ctx = createDriveContext(world, activeRegion, activeScoring);
+    this.drive = createDriveState(this.ctx, this.cameraMode);
+    this.prevCar = this.drive.car;
+    this.prevUpHeading = this.drive.camera.upHeading;
 
+    drawWorld(this, world);
     this.carSprite = this.add.image(0, 0, TEX_PLAYER_CAR);
     this.brakeSprite = this.add.image(0, 0, TEX_BRAKE_LIGHTS).setVisible(false);
 
@@ -62,11 +56,12 @@ export class DriveScene extends Phaser.Scene {
     this.scene.launch('Hud');
 
     if (import.meta.env.DEV) {
-      // Read-only hook for browser checks during development. Not in builds.
-      (globalThis as { __d2h?: unknown }).__d2h = {
-        car: () => this.car,
-        camera: () => this.camera,
+      // Hook for browser checks during development (e.g. zooming out). Not in builds.
+      (globalThis as { __passlane?: unknown }).__passlane = {
+        car: () => this.drive.car,
+        camera: () => this.drive.camera,
         cameraMode: () => this.cameraMode,
+        scene: () => this,
       };
     }
     this.render(1);
@@ -75,8 +70,9 @@ export class DriveScene extends Phaser.Scene {
   override update(_time: number, deltaMs: number): void {
     const frame = this.controls.read();
     if (frame.toggleCamera) this.cameraMode = this.cameraMode === 'car-up' ? 'north-up' : 'car-up';
-    if (frame.toggleGear) this.pendingGear = this.car.gear === 'D' ? 'R' : 'D';
+    if (frame.toggleGear) this.pendingGear = this.drive.car.gear === 'D' ? 'R' : 'D';
 
+    const events: RuleEvent[] = [];
     const alpha = this.stepper.advance(deltaMs / 1000, (dt) => {
       const input: CarInput = {
         steer: frame.steer,
@@ -86,37 +82,29 @@ export class DriveScene extends Phaser.Scene {
         gearRequest: this.pendingGear,
       };
       this.pendingGear = null;
-      this.prevCar = this.car;
-      this.car = stepCar(this.car, input, DEFAULT_CAR_PARAMS, dt);
-      this.camera = stepCamera(
-        this.camera,
-        {
-          mode: this.cameraMode,
-          carHeading: this.car.heading,
-          // TODO(milestone-2): use the lane direction from the map.
-          roadHeading: nearestCardinal(this.car.heading),
-          frozen: this.car.gear === 'R',
-        },
-        DEFAULT_CAMERA_PARAMS,
-        dt,
-      );
+      this.prevCar = this.drive.car;
+      this.prevUpHeading = this.drive.camera.upHeading;
+      const result = stepDrive(this.drive, input, this.cameraMode, this.ctx, dt);
+      this.drive = result.state;
+      events.push(...result.events);
     });
 
     this.render(alpha);
-    const snapshot: DriveSnapshot = { car: this.car, cameraMode: this.cameraMode };
+    const snapshot: DriveSnapshot = { car: this.drive.car, cameraMode: this.cameraMode, events };
     this.game.events.emit(DRIVE_UPDATE, snapshot);
   }
 
   /** Draws the state between the last two sim steps. */
   private render(alpha: number): void {
-    const x = toPx(lerp(this.prevCar.x, this.car.x, alpha));
-    const y = toPx(lerp(this.prevCar.y, this.car.y, alpha));
-    const heading = lerpAngle(this.prevCar.heading, this.car.heading, alpha);
+    const car = this.drive.car;
+    const x = toPx(lerp(this.prevCar.x, car.x, alpha));
+    const y = toPx(lerp(this.prevCar.y, car.y, alpha));
+    const heading = lerpAngle(this.prevCar.heading, car.heading, alpha);
 
     this.carSprite.setPosition(x, y).setRotation(heading);
-    this.brakeSprite.setPosition(x, y).setRotation(heading).setVisible(this.car.braking);
+    this.brakeSprite.setPosition(x, y).setRotation(heading).setVisible(car.braking);
 
-    const up = this.camera.upHeading;
+    const up = lerpAngle(this.prevUpHeading, this.drive.camera.upHeading, alpha);
     const cam = this.cameras.main;
     cam.setRotation(cameraRotationFor(up));
     cam.centerOn(x + Math.cos(up) * toPx(LOOK_AHEAD_M), y + Math.sin(up) * toPx(LOOK_AHEAD_M));
