@@ -71,6 +71,10 @@ export type SignType =
   | 'priority-junction'
   /** Zeichen 306: priority road (until Zeichen 307). */
   | 'priority-road'
+  /** Zeichen 307: end of the priority road. */
+  | 'priority-road-end'
+  /** Zeichen 401: number of a federal road (Bundesstraße), in `text`. */
+  | 'route-number'
   /** Zeichen 274 / 278: start and end of a speed limit. */
   | 'speed-limit'
   | 'speed-limit-end'
@@ -95,6 +99,8 @@ export const SIGN_TYPES: readonly SignType[] = [
   'give-way',
   'priority-junction',
   'priority-road',
+  'priority-road-end',
+  'route-number',
   'speed-limit',
   'speed-limit-end',
   'speed-zone',

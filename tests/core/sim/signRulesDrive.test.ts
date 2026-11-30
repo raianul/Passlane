@@ -30,9 +30,9 @@ function drive(world: World, from: { position: Vec2; heading: number }, path: Ve
   return { events, state };
 }
 
-describe('one-way streets in a drive (L2-R2)', () => {
+describe('one-way streets in a drive (the Kirchgasse in L2-R2)', () => {
   const world = parseTiledMap(JSON.parse(l2r2));
-  const mill = world.lanes.find((l) => l.id === 'mill-fwd-1')!; // northbound, ends at junction A
+  const mill = world.lanes.find((l) => l.id === 'kirchgasse-fwd-1')!; // one-way northbound, ends at the ring (KN)
   const end = mill.points.at(-1)!;
   const start = mill.points[0]!;
 

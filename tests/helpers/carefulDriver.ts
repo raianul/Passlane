@@ -24,8 +24,9 @@ import type { Lane } from '../../src/core/world/world';
  * without faults; it is not part of the game.
  */
 
-/** Below the limit by this much, m/s (about 4 km/h). */
+/** Below the limit by this much, m/s (about 4 km/h), or by this share of a low limit (walking pace). */
 const LIMIT_MARGIN = 1.1;
+const LIMIT_MARGIN_SHARE = 0.15;
 /** Speed through a turn, m/s. */
 const TURN_SPEED = 6;
 /** Planned deceleration towards a lower speed ahead, m/s². */
@@ -151,15 +152,17 @@ export function planCarefulDrive(ctx: DriveContext, state: DriveState): CarefulP
     const s0 = i === 0 ? along(entry.points, state.car) : 0;
     const laneLen = cumulative(entry.points).at(-1) as number;
     if (into && into.turn !== 'straight') turnsAt.push(length);
-    // Turning across the road: keep straight on into the junction before swinging round, don't cut the corner.
+    // Keep straight on into the junction before swinging round, so the car doesn't cut the corner:
+    // across the road, well into it; towards the kerb side, far enough that the inner wheels clear the kerb.
     const last = path[path.length - 1];
-    if (into && into.turn !== 'straight' && into.turn !== side && prev && last) {
+    if (into && into.turn !== 'straight' && prev && last) {
       const a = prev.points[prev.points.length - 2] as Vec2;
       const b = prev.points[prev.points.length - 1] as Vec2;
       const h = Math.atan2(b.y - a.y, b.x - a.x);
       const target = entry.points[0] as Vec2;
       const ahead = (target.x - last.x) * Math.cos(h) + (target.y - last.y) * Math.sin(h);
-      push([{ x: last.x + Math.cos(h) * ahead * 0.6, y: last.y + Math.sin(h) * ahead * 0.6 }]);
+      const share = into.turn === side ? 0.5 : 0.6;
+      push([{ x: last.x + Math.cos(h) * ahead * share, y: last.y + Math.sin(h) * ahead * share }]);
     }
     if (exit.id === entry.id) {
       push(slice(entry.points, s0, laneLen));
@@ -236,7 +239,8 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
   const limitAhead = (d: number): number => {
     const p = pointAlong(plan.path, plan.cum, d);
     const q = pointAlong(plan.path, plan.cum, d + 1);
-    return speedLimitAt(ctx.world.zones, ctx.region.speedLimits, p, Math.atan2(q.y - p.y, q.x - p.x)).limit - LIMIT_MARGIN;
+    const limit = speedLimitAt(ctx.world.zones, ctx.region.speedLimits, p, Math.atan2(q.y - p.y, q.x - p.x)).limit;
+    return limit - Math.min(LIMIT_MARGIN, limit * LIMIT_MARGIN_SHARE);
   };
 
   return {

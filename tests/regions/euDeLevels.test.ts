@@ -5,6 +5,7 @@ import { parseRegionRules } from '../../src/core/region';
 import { parseScoringConfig } from '../../src/core/scoring/config';
 import { createDriveContext, createDriveState, stepDrive } from '../../src/core/sim/drive';
 import type { SignType } from '../../src/core/world/world';
+import { angleDiff } from '../../src/core/math';
 import { parseTiledMap } from '../../src/core/world/tiled';
 import levels from '../../src/regions/eu-de/levels/levels.json';
 import progression from '../../src/regions/eu-de/progression.json';
@@ -53,21 +54,46 @@ interface RouteExpectation {
 }
 
 // Difficulty grows within each level: more turns, lane changes, traffic and signs.
+// All routes are driven in the one town, Lindenau (scripts/towns/eu-de.ts).
 const EXPECTED: Record<string, RouteExpectation> = {
-  'l1-r1': { rewards: [TURN, TURN], laneChanges: 0, signs: ['town', 'priority-junction'] },
-  'l1-r2': { rewards: [TURN, TURN], laneChanges: 1, signs: ['town', 'priority-junction'] },
-  'l1-r3': { rewards: [TURN, TURN, TURN], laneChanges: 1, signs: ['speed-limit', 'speed-limit-end', 'town', 'priority-junction'] },
-  'l2-r1': { rewards: [TURN, STOP, TURN], laneChanges: 0, signs: ['town', 'speed-zone', 'speed-zone-end', 'play-street', 'play-street-end', 'stop'] },
-  'l2-r2': { rewards: [TURN, TURN], laneChanges: 0, signs: ['priority-road', 'one-way', 'no-entry', 'give-way'] },
-  'l2-r3': {
-    rewards: [STOP, TURN, TURN, TURN],
+  'l1-r1': { rewards: [TURN, TURN], laneChanges: 0, signs: ['town', 'priority-road'] },
+  'l1-r2': { rewards: [TURN, TURN], laneChanges: 1, signs: ['town', 'priority-road', 'priority-junction'] },
+  'l1-r3': {
+    rewards: [TURN, TURN],
     laneChanges: 0,
-    signs: ['no-overtaking', 'no-overtaking-end', 'speed-limit', 'town', 'stop', 'give-way', 'one-way', 'no-entry'],
+    signs: ['route-number', 'no-overtaking', 'no-overtaking-end', 'speed-limit', 'speed-limit-end', 'town', 'priority-road'],
   },
-  'l3-r1': { rewards: [TURN, TURN], laneChanges: 0, signs: ['speed-zone'], unsignedJunctions: true },
-  'l3-r2': { rewards: [TURN, TURN, TURN], laneChanges: 0, signs: ['priority-road', 'give-way'], pedestrianCrossings: 2 },
-  'l3-r3': { rewards: [RED, TURN, TURN], laneChanges: 1, signs: [], signals: true, pedestrianCrossings: 1, unsignedJunctions: true },
+  'l2-r1': { rewards: [TURN, STOP, TURN], laneChanges: 0, signs: ['speed-zone', 'speed-zone-end', 'play-street', 'play-street-end', 'stop'] },
+  'l2-r2': { rewards: [TURN, TURN, TURN], laneChanges: 0, signs: ['priority-road', 'no-entry', 'one-way', 'give-way'] },
+  'l2-r3': {
+    rewards: [STOP, TURN, TURN, TURN, TURN],
+    laneChanges: 1,
+    signs: ['no-overtaking', 'no-overtaking-end', 'speed-limit', 'town', 'stop', 'priority-road-end', 'give-way', 'no-entry'],
+  },
+  'l3-r1': { rewards: [TURN, TURN, TURN, TURN], laneChanges: 0, signs: ['speed-zone', 'give-way'], unsignedJunctions: true },
+  'l3-r2': { rewards: [TURN, TURN, TURN, TURN], laneChanges: 0, signs: ['priority-road', 'give-way'], pedestrianCrossings: 2, unsignedJunctions: true },
+  'l3-r3': { rewards: [TURN, TURN], laneChanges: 1, signs: ['give-way'], signals: true, pedestrianCrossings: 1 },
 };
+
+/** Sign types standing beside the driver's path that the driver can see (not facing away). */
+function signsAlong(ctx: ReturnType<typeof careful>['ctx'], plan: ReturnType<typeof careful>['driver']['plan']): Set<SignType> {
+  const seen = new Set<SignType>();
+  const total = plan.cum.at(-1) as number;
+  for (let d = 0; d < total; d += 4) {
+    const i = Math.max(1, plan.cum.findIndex((c) => c > d));
+    const a = plan.path[i - 1]!;
+    const b = plan.path[i]!;
+    const t = (d - plan.cum[i - 1]!) / Math.max(1e-6, plan.cum[i]! - plan.cum[i - 1]!);
+    const p = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+    const heading = Math.atan2(b.y - a.y, b.x - a.x);
+    for (const sign of ctx.world.signs) {
+      // Facing the driver or across their way (a no-entry sign at a side street), not away from them.
+      const facesDriver = Math.abs(angleDiff(sign.facing + Math.PI, heading)) < (100 * Math.PI) / 180;
+      if (facesDriver && Math.hypot(sign.position.x - p.x, sign.position.y - p.y) < 12) seen.add(sign.type);
+    }
+  }
+  return seen;
+}
 
 describe('EU-DE levels', () => {
   const built = config.levels.filter((l) => l.routes.length > 0);
@@ -91,19 +117,17 @@ describe('EU-DE levels', () => {
           expect(ctx.maxScore).toBe(sure.reduce((sum, id) => sum + scoringConfig.get(id)!.points, 0));
         });
 
-        it('shows what it teaches', () => {
-          const types = new Set(ctx.world.signs.map((s) => s.type));
-          for (const sign of want.signs) expect(types.has(sign), sign).toBe(true);
-          expect(ctx.world.signals.length > 0).toBe(want.signals ?? false);
+        it('passes the signs and situations it teaches', () => {
+          const along = signsAlong(ctx, driver.plan);
+          for (const sign of want.signs) expect(along.has(sign), sign).toBe(true);
+          expect(driver.plan.holds.some((h) => h.control.kind === 'signal')).toBe(want.signals ?? false);
           expect(ctx.world.crossings.filter((c) => c.type === 'junction')).toHaveLength(want.pedestrianCrossings ?? 0);
           const unsigned = driver.plan.holds.some((h) => h.priority === 'give-way-right');
           expect(unsigned).toBe(want.unsignedJunctions ?? false);
         });
 
         if (level.number === 1) {
-          it('has no lights, stop or give-way signs, or zebras (taught in later levels)', () => {
-            expect(ctx.world.signals).toEqual([]);
-            expect(ctx.world.signs.filter((s) => s.type === 'stop')).toEqual([]);
+          it('has priority at every junction on the way: no lights, stop or give-way (taught in later levels)', () => {
             expect(driver.plan.holds.filter((h) => h.control.kind !== 'none')).toEqual([]);
             expect(ctx.world.crossings).toEqual([]);
           });

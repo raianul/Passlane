@@ -118,6 +118,24 @@ export function drawSigns(scene: Phaser.Scene, signs: readonly Sign[]): void {
         g.fillRect(-s * 0.3, s * 0.08, s * 0.6, s * 0.07);
         break;
       }
+      case 'priority-road-end': {
+        // Zeichen 307: the priority road diamond, greyed and struck through.
+        g.fillStyle(0xffffff);
+        g.fillPoints([{ x: 0, y: -s }, { x: s, y: 0 }, { x: 0, y: s }, { x: -s, y: 0 }] as Phaser.Math.Vector2[], true);
+        g.fillStyle(0xd8d0a0);
+        const e = s * 0.7;
+        g.fillPoints([{ x: 0, y: -e }, { x: e, y: 0 }, { x: 0, y: e }, { x: -e, y: 0 }] as Phaser.Math.Vector2[], true);
+        strike(g, s * 0.8);
+        break;
+      }
+      case 'route-number':
+        // Zeichen 401: yellow panel with a black border and the road number.
+        g.fillStyle(0xf6c300);
+        g.fillRect(-s * 1.1, -s * 0.6, s * 2.2, s * 1.2);
+        g.lineStyle(2, 0x111111);
+        g.strokeRect(-s * 1.1, -s * 0.6, s * 2.2, s * 1.2);
+        label(sign.text ?? '', 0, 0, s * 0.7, '#111111');
+        break;
       case 'priority-road': {
         // Zeichen 306: yellow diamond with a white border.
         g.fillStyle(0xffffff);

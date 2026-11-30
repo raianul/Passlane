@@ -205,6 +205,13 @@ Conventions (parser: `src/core/world/tiled.ts`):
 - A road is one-way when all its lanes run the same way (wrong-way rule).
   A give-way or stop sign applies to the lane whose end it stands next to,
   facing its traffic (give-way rule).
+- One town, many routes: each region has one town layout
+  (`scripts/towns/<region>.ts`, EU-DE: Lindenau) with all roads, junctions,
+  zones and fixed signs. Each route's map script calls it and adds only its
+  own traffic, pedestrians, start, waypoints and finish. Use waypoints so a
+  route's planned path stays where its level allows (the Westviertel's
+  give-way-to-the-right junctions are for level 3 on). `?map=town` shows the
+  town alone. Route tests check the signs the driver passes, not the whole map.
 - Level maps are `l<level>-r<route>` (e.g. `l1-r2`). Level 1: the player
   always arrives on the road with priority. From level 2 the player gives
   way at give-way and stop signs. No give-way-to-the-right junctions, no

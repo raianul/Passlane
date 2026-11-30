@@ -119,7 +119,7 @@ describe('parseTiledMap', () => {
       /needs a "stopLine"/,
     );
     expect(() => parseTiledMap(tiledMap({ signs: [{ name: 'X', type: 'yield', x: 1, y: 1, facingDeg: 0 }] }))).toThrow(
-      /stop, give-way, priority-junction, priority-road/,
+      /stop, give-way, priority-junction, priority-road, priority-road-end, route-number/,
     );
   });
 
