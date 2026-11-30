@@ -3,6 +3,7 @@ import { dist } from '../geometry';
 import {
   CROSSING_TYPES,
   JUNCTION_PRIORITIES,
+  SIGN_TYPES,
   MARKING_TYPES,
   type Crossing,
   type CrossingType,
@@ -12,6 +13,10 @@ import {
   type Marking,
   type MarkingType,
   type PedestrianSpec,
+  type Sign,
+  type SignType,
+  type Signal,
+  type SignalPlan,
   type Spawn,
   type World,
 } from './world';
@@ -26,7 +31,16 @@ import {
  *   center line, counting outwards; default 1). The object name is the lane ID.
  * - `markings` layer: polylines. The object type is the marking type
  *   (solid, dashed, double-solid, stop-line). Optional `width` (float, m).
- * - `junctions` layer: polygons. Property `priority`.
+ * - `junctions` layer: polygons. Property `priority`. Junctions with
+ *   priority `signals` take `greenSeconds` and optionally `amberSeconds`,
+ *   `redAmberSeconds`, `allRedSeconds` (floats, s) for their signal plan.
+ * - `signals` layer (optional): points. Properties `junction` (name of a
+ *   signals junction), `group` (phase group), `stopLine` (name of a
+ *   stop-line marking) and `facingDeg` (compass direction the light faces,
+ *   towards the traffic it controls).
+ * - `signs` layer (optional): points. The object type is the sign type
+ *   (stop, give-way, priority-road). Property `facingDeg`; `stopLine`
+ *   (required for stop signs).
  * - `crossings` layer (optional): two-point polylines from kerb to kerb.
  *   The object type is the crossing type (zebra, signal). Optional `width`
  *   (float, m): depth of the striped band along the road.
@@ -44,6 +58,15 @@ import {
 /** Painted line width when a marking doesn't set one, m. Visual only. */
 /** Striped band depth when a crossing doesn't set one, m. TODO(rules): check the usual zebra depth (R-FGÜ). */
 const DEFAULT_CROSSING_WIDTH = 4;
+
+// Signal plan defaults when a junction doesn't set them, s.
+// TODO(rules): check against RiLSA (amber is usually 3 s at 50 km/h, red-amber 1 s).
+const DEFAULT_AMBER_SECONDS = 3;
+const DEFAULT_RED_AMBER_SECONDS = 1;
+const DEFAULT_ALL_RED_SECONDS = 2;
+
+/** Compass degrees (0 = north, clockwise) to radians from +x with y pointing south. */
+const compassToHeading = (deg: number): number => ((deg - 90) * Math.PI) / 180;
 
 const DEFAULT_MARKING_WIDTH: Record<MarkingType, number> = {
   solid: 0.12,
@@ -180,10 +203,64 @@ export function parseTiledMap(raw: unknown): World {
     if (!JUNCTION_PRIORITIES.includes(priority as JunctionPriority)) {
       fail(`${where}: priority must be one of ${JUNCTION_PRIORITIES.join(', ')}`);
     }
+    let signalPlan: SignalPlan | null = null;
+    if (priority === 'signals') {
+      const seconds = (name: string, fallback?: number): number => {
+        const v = prop(obj.properties, name) ?? fallback;
+        if (typeof v !== 'number' || !(v >= 0)) fail(`${where}: property "${name}" must be a number of seconds`);
+        return v;
+      };
+      signalPlan = {
+        greenSeconds: seconds('greenSeconds'),
+        amberSeconds: seconds('amberSeconds', DEFAULT_AMBER_SECONDS),
+        redAmberSeconds: seconds('redAmberSeconds', DEFAULT_RED_AMBER_SECONDS),
+        allRedSeconds: seconds('allRedSeconds', DEFAULT_ALL_RED_SECONDS),
+      };
+    }
     return {
       id: obj.name || `junction-${obj.id}`,
       polygon: toMeters(obj, obj.polygon, ppm),
       priority: priority as JunctionPriority,
+      signalPlan,
+    };
+  });
+
+  const stopLine = (name: unknown, where: string): string => {
+    if (typeof name !== 'string' || name === '') fail(`${where}: property "stopLine" must name a stop-line marking`);
+    const m = markings.find((mk) => mk.id === name);
+    if (!m || m.type !== 'stop-line') fail(`${where}: no stop-line marking named "${name}"`);
+    return name;
+  };
+
+  const signals: Signal[] = objectLayer(layers, 'signals', false).map((obj) => {
+    const where = objectLabel('signals', obj);
+    if (!obj.point) fail(`${where} must be a point`);
+    if (!obj.name) fail(`${where}: signals need a name`);
+    const junctionId = stringProp(obj.properties, 'junction', where);
+    if (!junctions.find((j) => j.id === junctionId)?.signalPlan) fail(`${where}: "${junctionId}" is not a signals junction`);
+    return {
+      id: obj.name,
+      position: { x: obj.x / ppm, y: obj.y / ppm },
+      facing: compassToHeading(numberProp(obj.properties, 'facingDeg', where)),
+      junctionId,
+      group: stringProp(obj.properties, 'group', where),
+      stopLineId: stopLine(prop(obj.properties, 'stopLine'), where),
+    };
+  });
+
+  const signs: Sign[] = objectLayer(layers, 'signs', false).map((obj) => {
+    const where = objectLabel('signs', obj);
+    if (!obj.point) fail(`${where} must be a point`);
+    const type = obj.type ?? obj.class;
+    if (!SIGN_TYPES.includes(type as SignType)) fail(`${where}: type must be one of ${SIGN_TYPES.join(', ')} (got "${String(type)}")`);
+    const rawStopLine = prop(obj.properties, 'stopLine');
+    if (type === 'stop' && rawStopLine === undefined) fail(`${where}: a stop sign needs a "stopLine"`);
+    return {
+      id: obj.name || `sign-${obj.id}`,
+      type: type as SignType,
+      position: { x: obj.x / ppm, y: obj.y / ppm },
+      facing: compassToHeading(numberProp(obj.properties, 'facingDeg', where)),
+      stopLineId: rawStopLine === undefined ? null : stopLine(rawStopLine, where),
     };
   });
 
@@ -220,8 +297,7 @@ export function parseTiledMap(raw: unknown): World {
   const headingDeg = numberProp(start.properties, 'headingDeg', 'route start');
   const spawn: Spawn = {
     position: { x: start.x / ppm, y: start.y / ppm },
-    // Compass degrees (0 = north, clockwise) to radians from +x (y south).
-    heading: ((headingDeg - 90) * Math.PI) / 180,
+    heading: compassToHeading(headingDeg),
   };
 
   const toPoint = (o: TiledObject): Vec2 => ({ x: o.x / ppm, y: o.y / ppm });
@@ -232,5 +308,5 @@ export function parseTiledMap(raw: unknown): World {
   const finishObj = routeObjects.find((o) => o.point && o.name === 'finish');
   const route = { waypoints, finish: finishObj ? toPoint(finishObj) : null };
 
-  return { width: widthPx / ppm, height: heightPx / ppm, lanes, markings, junctions, crossings, pedestrians, spawn, route };
+  return { width: widthPx / ppm, height: heightPx / ppm, lanes, markings, junctions, crossings, pedestrians, signals, signs, spawn, route };
 }

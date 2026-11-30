@@ -31,10 +31,51 @@ export interface Marking {
 export type JunctionPriority = 'signals' | 'priority-road' | 'give-way-right';
 export const JUNCTION_PRIORITIES: readonly JunctionPriority[] = ['signals', 'priority-road', 'give-way-right'];
 
+/**
+ * Fixed-time signal plan of a junction with priority `signals`. The signal
+ * groups (sorted by name) get green in turn; each group's slot is
+ * red-amber, green, amber, then all-red before the next group starts.
+ */
+export interface SignalPlan {
+  greenSeconds: number;
+  amberSeconds: number;
+  redAmberSeconds: number;
+  allRedSeconds: number;
+}
+
 export interface Junction {
   id: string;
   polygon: Vec2[];
   priority: JunctionPriority;
+  /** Present when priority is `signals`. */
+  signalPlan: SignalPlan | null;
+}
+
+/** A traffic light for one approach to a junction. */
+export interface Signal {
+  id: string;
+  position: Vec2;
+  /** Direction the light faces, rad: towards the traffic it controls (opposite to their travel). */
+  facing: number;
+  junctionId: string;
+  /** Phase group: signals in one group show the same aspect. */
+  group: string;
+  /** The stop-line marking where this approach must stop. */
+  stopLineId: string;
+}
+
+export type SignType = 'stop' | 'give-way' | 'priority-road';
+export const SIGN_TYPES: readonly SignType[] = ['stop', 'give-way', 'priority-road'];
+
+/** A traffic sign. Which traffic it applies to follows from the way it faces. */
+export interface Sign {
+  id: string;
+  type: SignType;
+  position: Vec2;
+  /** Direction the sign faces, rad: towards the traffic it applies to. */
+  facing: number;
+  /** Stop line belonging to the sign (needed for `stop`), or null. */
+  stopLineId: string | null;
 }
 
 export type CrossingType = 'zebra' | 'signal';
@@ -83,6 +124,8 @@ export interface World {
   junctions: Junction[];
   crossings: Crossing[];
   pedestrians: PedestrianSpec[];
+  signals: Signal[];
+  signs: Sign[];
   spawn: Spawn;
   route: RouteSpec;
 }

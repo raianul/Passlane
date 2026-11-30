@@ -28,10 +28,28 @@ import {
 } from '../rules/junctionTurns';
 import { INITIAL_COLLISION_STATE, checkPedestrianCollisions, type CollisionState } from '../rules/collision';
 import { INITIAL_ZEBRA_STATE, checkZebras, type ZebraParams, type ZebraRules, type ZebraState } from '../rules/zebra';
+import {
+  INITIAL_TRAFFIC_LIGHT_STATE,
+  checkTrafficLights,
+  type SignalApproach,
+  type TrafficLightParams,
+  type TrafficLightRules,
+  type TrafficLightState,
+} from '../rules/trafficLights';
+import {
+  INITIAL_STOP_SIGN_STATE,
+  checkStopSigns,
+  type StopApproach,
+  type StopSignParams,
+  type StopSignRules,
+  type StopSignState,
+} from '../rules/stopSign';
 import { crossingFrame, type CrossingFrame } from '../world/crossing';
+import { signalAspect, signalTimings, type Aspect, type SignalTiming } from '../world/signals';
+import { carFront } from '../world/stopLine';
 import { buildRoadGraph, type RoadGraph } from '../world/graph';
 import { junctionAt, laneAt } from '../world/queries';
-import type { Marking, World } from '../world/world';
+import type { Junction, Marking, World } from '../world/world';
 import {
   DEFAULT_CAR_PARAMS,
   bodyCorners,
@@ -82,6 +100,13 @@ export interface DriveContext {
   zebraRules: ZebraRules;
   zebraParams: ZebraParams;
   pedestrianParams: PedestrianParams;
+  signalTimings: ReadonlyMap<string, SignalTiming>;
+  signalApproaches: SignalApproach[];
+  trafficLightParams: TrafficLightParams;
+  trafficLightRules: TrafficLightRules;
+  stopApproaches: StopApproach[];
+  stopSignParams: StopSignParams;
+  stopSignRules: StopSignRules;
 }
 
 /** After leaving a junction, how long to wait for the car to settle in a lane before judging the turn, s. */
@@ -98,6 +123,7 @@ export function createDriveContext(
   for (const [ruleId, rule] of region.rules) {
     if (rule.enabled && !scoring.has(ruleId)) throw new Error(`Rule "${ruleId}" is enabled but has no scoring entry`);
   }
+  const markingsById = new Map(world.markings.map((m) => [m.id, m]));
   const laneChangeRules: LaneChangeRules = {
     noIndicator: isRuleEnabled(region, RULE_IDS.laneChangeNoIndicator),
     late: isRuleEnabled(region, RULE_IDS.laneChangeLate),
@@ -129,6 +155,18 @@ export function createDriveContext(
     yieldReward: isRuleEnabled(region, RULE_IDS.zebraYield),
   };
   const crossingFrames = new Map(world.crossings.map((c) => [c.id, crossingFrame(c)]));
+  const stopLinePoints = (id: string) => (markingsById.get(id) as Marking).points;
+  const trafficLightRules: TrafficLightRules = {
+    redRun: isRuleEnabled(region, RULE_IDS.signalRedRun),
+    stoppedPastLine: isRuleEnabled(region, RULE_IDS.signalStoppedPastLine),
+    amberRun: isRuleEnabled(region, RULE_IDS.signalAmberRun),
+    stoppedAtRed: isRuleEnabled(region, RULE_IDS.signalStoppedAtRed),
+  };
+  const stopSignRules: StopSignRules = {
+    noStop: isRuleEnabled(region, RULE_IDS.stopSignNoStop),
+    correctStop: isRuleEnabled(region, RULE_IDS.stopSignCorrect),
+  };
+  const stopParamsRule = stopSignRules.noStop ? RULE_IDS.stopSignNoStop : null;
   return {
     world,
     region,
@@ -141,7 +179,7 @@ export function createDriveContext(
     junctionTurns,
     graph,
     nav: createNavPlan(graph, world.route, region.drivingSide),
-    markingsById: new Map(world.markings.map((m) => [m.id, m])),
+    markingsById,
     crossingFrames,
     zebras: [...crossingFrames.values()].filter((f) => f.crossing.type === 'zebra'),
     zebraRules,
@@ -149,6 +187,27 @@ export function createDriveContext(
       approachMeters: zebraRules.yieldReward ? ruleParam(region, RULE_IDS.zebraYield, 'approachMeters') : 0,
     },
     pedestrianParams: DEFAULT_PEDESTRIAN_PARAMS,
+    signalTimings: signalTimings(world),
+    signalApproaches: world.signals.map((sig) => ({
+      signalId: sig.id,
+      stopLine: stopLinePoints(sig.stopLineId),
+      travelHeading: sig.facing + Math.PI,
+      junction: (world.junctions.find((j) => j.id === sig.junctionId) as Junction).polygon,
+    })),
+    trafficLightParams: {
+      comfortDecel: trafficLightRules.amberRun ? ruleParam(region, RULE_IDS.signalAmberRun, 'comfortDecel') : 0,
+      reactionSeconds: trafficLightRules.amberRun ? ruleParam(region, RULE_IDS.signalAmberRun, 'reactionSeconds') : 0,
+      stopZoneMeters: trafficLightRules.stoppedAtRed ? ruleParam(region, RULE_IDS.signalStoppedAtRed, 'stopZoneMeters') : 0,
+    },
+    trafficLightRules,
+    stopApproaches: world.signs
+      .filter((sign) => sign.type === 'stop' && sign.stopLineId !== null)
+      .map((sign) => ({ signId: sign.id, stopLine: stopLinePoints(sign.stopLineId as string), travelHeading: sign.facing + Math.PI })),
+    stopSignParams: {
+      stopZoneMeters: stopParamsRule ? ruleParam(region, stopParamsRule, 'stopZoneMeters') : 0,
+      passMeters: stopParamsRule ? ruleParam(region, stopParamsRule, 'passMeters') : 0,
+    },
+    stopSignRules,
   };
 }
 
@@ -166,6 +225,14 @@ export interface DriveState {
   pedestrians: PedestrianState[];
   zebra: ZebraState;
   collisions: CollisionState;
+  /** Aspect of every traffic light, by signal ID. */
+  signalAspects: ReadonlyMap<string, Aspect>;
+  trafficLights: TrafficLightState;
+  stopSigns: StopSignState;
+}
+
+function aspectsAt(ctx: DriveContext, time: number): Map<string, Aspect> {
+  return new Map(ctx.world.signals.map((sig) => [sig.id, signalAspect(sig, ctx.signalTimings, time)]));
 }
 
 export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): DriveState {
@@ -184,6 +251,9 @@ export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): Dri
     pedestrians: createPedestrians(ctx.world.pedestrians, ctx.crossingFrames),
     zebra: INITIAL_ZEBRA_STATE,
     collisions: INITIAL_COLLISION_STATE,
+    signalAspects: aspectsAt(ctx, 0),
+    trafficLights: INITIAL_TRAFFIC_LIGHT_STATE,
+    stopSigns: INITIAL_STOP_SIGN_STATE,
   };
 }
 
@@ -267,6 +337,22 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
   );
   hits.push(...collisionResult.hits);
 
+  const signalAspects = aspectsAt(ctx, time);
+  const stopped = isStopped(car, ctx.carParams);
+  const front = carFront(car, ctx.carParams.length);
+  const lightResult = checkTrafficLights(
+    state.trafficLights,
+    ctx.signalApproaches,
+    signalAspects,
+    { heading: car.heading, speed: car.speed, stopped, front },
+    ctx.trafficLightParams,
+    ctx.trafficLightRules,
+  );
+  hits.push(...lightResult.hits);
+
+  const stopResult = checkStopSigns(state.stopSigns, ctx.stopApproaches, { heading: car.heading, stopped, front }, ctx.stopSignParams, ctx.stopSignRules);
+  hits.push(...stopResult.hits);
+
   const navResult = stepNav(state.nav, { car, lane: lane?.lane ?? null, pass: turnResult.pass, time }, ctx.nav);
   hits.push(...navResult.hits);
 
@@ -284,6 +370,9 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
       pedestrians,
       zebra: zebraResult.state,
       collisions: collisionResult.state,
+      signalAspects,
+      trafficLights: lightResult.state,
+      stopSigns: stopResult.state,
     },
     // Only rules the region enables are scored.
     events: hits.filter((h) => isRuleEnabled(ctx.region, h.ruleId)).map((hit) => resolveHit(ctx.scoring, hit)),

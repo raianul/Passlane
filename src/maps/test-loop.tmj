@@ -10,8 +10,8 @@
  "height": 65,
  "tilewidth": 16,
  "tileheight": 16,
- "nextlayerid": 7,
- "nextobjectid": 32,
+ "nextlayerid": 9,
+ "nextobjectid": 40,
  "properties": [
   {
    "name": "pixelsPerMeter",
@@ -1570,6 +1570,90 @@
        "y": 60
       }
      ]
+    },
+    {
+     "id": 25,
+     "name": "stop-R1-top",
+     "type": "stop-line",
+     "x": 556,
+     "y": 160,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -14
+      }
+     ]
+    },
+    {
+     "id": 27,
+     "name": "stop-R2-top",
+     "type": "stop-line",
+     "x": 484,
+     "y": 160,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 14
+      }
+     ]
+    },
+    {
+     "id": 29,
+     "name": "stop-R3-top",
+     "type": "stop-line",
+     "x": 520,
+     "y": 182,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 28,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "id": 31,
+     "name": "stop-R3-bottom",
+     "type": "stop-line",
+     "x": 520,
+     "y": 858,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -28,
+       "y": 0
+      }
+     ]
     }
    ]
   },
@@ -1584,7 +1668,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 25,
+     "id": 33,
      "name": "J-top",
      "type": "",
      "x": 492,
@@ -1615,12 +1699,17 @@
       {
        "name": "priority",
        "type": "string",
-       "value": "give-way-right"
+       "value": "signals"
+      },
+      {
+       "name": "greenSeconds",
+       "type": "float",
+       "value": 10
       }
      ]
     },
     {
-     "id": 26,
+     "id": 34,
      "name": "J-bottom",
      "type": "",
      "x": 492,
@@ -1651,7 +1740,7 @@
       {
        "name": "priority",
        "type": "string",
-       "value": "give-way-right"
+       "value": "priority-road"
       }
      ]
     }
@@ -1668,7 +1757,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 29,
+     "id": 37,
      "name": "start",
      "type": "",
      "point": true,
@@ -1687,7 +1776,7 @@
      ]
     },
     {
-     "id": 30,
+     "id": 38,
      "name": "wp1",
      "type": "",
      "point": true,
@@ -1699,7 +1788,7 @@
      "visible": true
     },
     {
-     "id": 31,
+     "id": 39,
      "name": "finish",
      "type": "",
      "point": true,
@@ -1723,7 +1812,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 27,
+     "id": 35,
      "name": "Z-west",
      "type": "zebra",
      "x": 146,
@@ -1763,7 +1852,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 28,
+     "id": 36,
      "name": "ped-1",
      "type": "",
      "point": true,
@@ -1783,6 +1872,156 @@
        "name": "triggerDistance",
        "type": "float",
        "value": 45
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "name": "signals",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 26,
+     "name": "sig-R1-top",
+     "type": "",
+     "point": true,
+     "x": 556,
+     "y": 142,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "junction",
+       "type": "string",
+       "value": "J-top"
+      },
+      {
+       "name": "group",
+       "type": "string",
+       "value": "A"
+      },
+      {
+       "name": "stopLine",
+       "type": "string",
+       "value": "stop-R1-top"
+      },
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 90
+      }
+     ]
+    },
+    {
+     "id": 28,
+     "name": "sig-R2-top",
+     "type": "",
+     "point": true,
+     "x": 484,
+     "y": 178,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "junction",
+       "type": "string",
+       "value": "J-top"
+      },
+      {
+       "name": "group",
+       "type": "string",
+       "value": "A"
+      },
+      {
+       "name": "stopLine",
+       "type": "string",
+       "value": "stop-R2-top"
+      },
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 270
+      }
+     ]
+    },
+    {
+     "id": 30,
+     "name": "sig-R3-top",
+     "type": "",
+     "point": true,
+     "x": 552,
+     "y": 182,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "junction",
+       "type": "string",
+       "value": "J-top"
+      },
+      {
+       "name": "group",
+       "type": "string",
+       "value": "B"
+      },
+      {
+       "name": "stopLine",
+       "type": "string",
+       "value": "stop-R3-top"
+      },
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 180
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "name": "signs",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 32,
+     "name": "stop-sign-R3-bottom",
+     "type": "stop",
+     "point": true,
+     "x": 488,
+     "y": 858,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "stopLine",
+       "type": "string",
+       "value": "stop-R3-bottom"
+      },
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 0
       }
      ]
     }

@@ -64,6 +64,36 @@
       "severity": "critical",
       "points": 0,
       "messageKey": "fault.collision.pedestrian"
+    },
+    "signal.red-run": {
+      "severity": "critical",
+      "points": 0,
+      "messageKey": "fault.signal.red-run"
+    },
+    "signal.stopped-past-line": {
+      "severity": "minor",
+      "points": -5,
+      "messageKey": "fault.signal.stopped-past-line"
+    },
+    "signal.amber-run": {
+      "severity": "minor",
+      "points": -10,
+      "messageKey": "fault.signal.amber-run"
+    },
+    "signal.stopped-at-red": {
+      "severity": "reward",
+      "points": 10,
+      "messageKey": "reward.signal.stopped-at-red"
+    },
+    "sign.stop-no-stop": {
+      "severity": "serious",
+      "points": -30,
+      "messageKey": "fault.sign.stop-no-stop"
+    },
+    "sign.stop-correct": {
+      "severity": "reward",
+      "points": 10,
+      "messageKey": "reward.sign.stop-correct"
     }
   }
 }

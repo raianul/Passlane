@@ -36,4 +36,10 @@ export const RULE_IDS = {
   zebraStoppedOnCrossing: 'zebra.stopped-on-crossing',
   zebraYield: 'zebra.yield',
   collisionPedestrian: 'collision.pedestrian',
+  signalRedRun: 'signal.red-run',
+  signalStoppedPastLine: 'signal.stopped-past-line',
+  signalAmberRun: 'signal.amber-run',
+  signalStoppedAtRed: 'signal.stopped-at-red',
+  stopSignNoStop: 'sign.stop-no-stop',
+  stopSignCorrect: 'sign.stop-correct',
 } as const;

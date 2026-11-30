@@ -20,6 +20,7 @@ import {
   TEX_PEDESTRIAN,
   TEX_PLAYER_CAR,
 } from '../render/textures';
+import { createSignalViews, drawSigns, type SignalViews } from '../render/junctionControl';
 import { drawWorld } from '../render/worldRenderer';
 
 /** How far ahead of the car the camera looks, m. Puts the car below screen center. */
@@ -46,6 +47,7 @@ export class DriveScene extends Phaser.Scene {
   private brakeSprite!: Phaser.GameObjects.Image;
   private indicatorSprites!: Record<IndicatorSide, Phaser.GameObjects.Image>;
   private pedestrianSprites: Phaser.GameObjects.Image[] = [];
+  private signalViews!: SignalViews;
 
   constructor() {
     super('Drive');
@@ -61,6 +63,8 @@ export class DriveScene extends Phaser.Scene {
     this.prevUpHeading = this.drive.camera.upHeading;
 
     drawWorld(this, world);
+    drawSigns(this, world.signs);
+    this.signalViews = createSignalViews(this, world.signals);
     this.pedestrianSprites = this.drive.pedestrians.map(() => this.add.image(0, 0, TEX_PEDESTRIAN).setVisible(false));
     this.carSprite = this.add.image(0, 0, TEX_PLAYER_CAR);
     this.brakeSprite = this.add.image(0, 0, TEX_BRAKE_LIGHTS).setVisible(false);
@@ -134,6 +138,7 @@ export class DriveScene extends Phaser.Scene {
     for (const side of ['left', 'right'] as const) {
       this.indicatorSprites[side].setPosition(x, y).setRotation(heading).setVisible(lit === side);
     }
+    this.signalViews.update(this.drive.signalAspects);
     // Pedestrians walk ~2 cm per step, so they are drawn at the latest state without blending.
     this.drive.pedestrians.forEach((ped, i) => {
       const visible = ped.phase === 'waiting' || ped.phase === 'crossing';

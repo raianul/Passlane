@@ -7,6 +7,9 @@
 // Loop center line: dashed on straights, solid on curves. Cross street:
 // solid center line; dashed lane dividers, solid on the approach to a junction.
 //
+// The top junction has traffic lights (loop and cross street take turns);
+// at the bottom junction the cross street has a stop sign.
+//
 // A zebra crossing spans the west side of the loop at y = ZEBRA_Y, on the
 // route north from the start, with a pedestrian waiting on the east kerb.
 // (German guidance puts zebras only on roads with one lane each way.)
@@ -74,6 +77,7 @@ const CROSS_HALF = CROSS_LANES * LANE_WIDTH;
 const CROSS_X = 130;
 const CROSS_TOP = 40 + LOOP_HALF;
 const CROSS_BOTTOM = 220 - LOOP_HALF;
+const SIGNAL_GREEN_SECONDS = 10;
 const ZEBRA_Y = 100;
 const ZEBRA_WIDTH = 4;
 /** The pedestrian appears when the car is this far from the zebra, m. */
@@ -159,6 +163,8 @@ function polyObject(name, type, points, properties, kind = 'polyline') {
 
 const laneObjects = [];
 const markingObjects = [];
+/** Lane centerlines in meters, kept for placing stop lines and signals. */
+const laneData = [];
 
 for (const [roadId, { lanes, pieces }] of Object.entries(roads)) {
   const center = join_(...pieces.map(([, pts]) => pts));
@@ -172,12 +178,103 @@ for (const [roadId, { lanes, pieces }] of Object.entries(roads)) {
     ];
     const suffix = lanes === 1 ? '' : `-${i + 1}`;
     const d = (i + 0.5) * LANE_WIDTH;
-    laneObjects.push(polyObject(`${roadId}-fwd${suffix}`, '', offset(center, side * d), laneProps));
-    laneObjects.push(polyObject(`${roadId}-rev${suffix}`, '', offset(center, -side * d).reverse(), laneProps));
+    const fwd = offset(center, side * d);
+    const rev = offset(center, -side * d).reverse();
+    laneObjects.push(polyObject(`${roadId}-fwd${suffix}`, '', fwd, laneProps));
+    laneObjects.push(polyObject(`${roadId}-rev${suffix}`, '', rev, laneProps));
+    laneData.push({ roadId, pts: fwd }, { roadId, pts: rev });
   }
   pieces.forEach(([type, pts], i) => markingObjects.push(polyObject(`${roadId}-center-${i + 1}`, type, pts, [])));
 }
 dividers.forEach(([type, pts], i) => markingObjects.push(polyObject(`R3-divider-${i + 1}`, type, pts, [])));
+
+// --- Junction control: lights at the top, a stop sign at the bottom ----------
+
+/** Stop lines sit this far before the junction edge, m. */
+const STOP_LINE_SETBACK = 2;
+/** Signals and signs stand this far outside the road edge, m. */
+const POST_OFFSET = 1;
+const compass = (heading) => ((((heading * 180) / Math.PI + 90) % 360) + 360) % 360;
+
+/**
+ * Approaches to a junction: per road, the lanes whose end lies at the
+ * junction edge. Returns the stop line across those lanes and the post
+ * position beside the road on the driving side.
+ */
+function approachesTo(j) {
+  const byRoad = new Map();
+  for (const lane of laneData) {
+    const end = lane.pts[lane.pts.length - 1];
+    if (Math.abs(end.x - j.cx) > CROSS_HALF + 0.5 || Math.abs(end.y - j.cy) > LOOP_HALF + 0.5) continue;
+    if (!byRoad.has(lane.roadId)) byRoad.set(lane.roadId, []);
+    byRoad.get(lane.roadId).push(lane);
+  }
+  return [...byRoad].map(([roadId, lanes]) => {
+    const pts = lanes[0].pts;
+    const a = pts[pts.length - 2];
+    const b = pts[pts.length - 1];
+    const h = Math.atan2(b.y - a.y, b.x - a.x);
+    const t = P(Math.cos(h), Math.sin(h));
+    const r = P(-t.y, t.x); // right of travel (y points south)
+    const base = P(b.x - t.x * STOP_LINE_SETBACK, b.y - t.y * STOP_LINE_SETBACK);
+    const across = lanes.map((l) => {
+      const e = l.pts[l.pts.length - 1];
+      return (e.x - b.x) * r.x + (e.y - b.y) * r.y;
+    });
+    const lo = Math.min(...across) - LANE_WIDTH / 2;
+    const hi = Math.max(...across) + LANE_WIDTH / 2;
+    const at = (o) => P(base.x + r.x * o, base.y + r.y * o);
+    const post = at(side > 0 ? hi + POST_OFFSET : lo - POST_OFFSET);
+    return { roadId, stopLine: [at(lo), at(hi)], post, facingDeg: compass(h + Math.PI) };
+  });
+}
+
+const pointObject = (name, type, p, properties) => ({
+  id: nextId++,
+  name,
+  type,
+  point: true,
+  x: px(p.x),
+  y: px(p.y),
+  width: 0,
+  height: 0,
+  rotation: 0,
+  visible: true,
+  properties,
+});
+
+const signalObjects = [];
+const signObjects = [];
+for (const ap of approachesTo(junctions[0])) {
+  // Top junction: the loop (R1, R2) is one phase group, the cross street (R3) the other.
+  const line = `stop-${ap.roadId}-top`;
+  markingObjects.push(polyObject(line, 'stop-line', ap.stopLine, []));
+  signalObjects.push(
+    pointObject(`sig-${ap.roadId}-top`, '', ap.post, [
+      prop('junction', 'string', junctions[0].name),
+      prop('group', 'string', ap.roadId === 'R3' ? 'B' : 'A'),
+      prop('stopLine', 'string', line),
+      prop('facingDeg', 'float', ap.facingDeg),
+    ]),
+  );
+}
+for (const ap of approachesTo(junctions[1])) {
+  // Bottom junction: the cross street stops (Zeichen 206); the loop has priority.
+  if (ap.roadId !== 'R3') continue;
+  const line = `stop-${ap.roadId}-bottom`;
+  markingObjects.push(polyObject(line, 'stop-line', ap.stopLine, []));
+  signObjects.push(
+    pointObject(`stop-sign-${ap.roadId}-bottom`, 'stop', ap.post, [
+      prop('stopLine', 'string', line),
+      prop('facingDeg', 'float', ap.facingDeg),
+    ]),
+  );
+}
+
+const JUNCTION_CONTROL = {
+  'J-top': [prop('priority', 'string', 'signals'), prop('greenSeconds', 'float', SIGNAL_GREEN_SECONDS)],
+  'J-bottom': [prop('priority', 'string', 'priority-road')],
+};
 
 const junctionObjects = junctions.map(({ name, cx, cy }) =>
   polyObject(
@@ -189,7 +286,7 @@ const junctionObjects = junctions.map(({ name, cx, cy }) =>
       P(cx + CROSS_HALF, cy + LOOP_HALF),
       P(cx - CROSS_HALF, cy + LOOP_HALF),
     ],
-    [prop('priority', 'string', 'give-way-right')],
+    JUNCTION_CONTROL[name],
     'polygon',
   ),
 );
@@ -263,7 +360,7 @@ const map = {
   height: tiles,
   tilewidth: TILE,
   tileheight: TILE,
-  nextlayerid: 7,
+  nextlayerid: 9,
   nextobjectid: nextId,
   properties: [prop('pixelsPerMeter', 'float', PIXELS_PER_METER)],
   tilesets: [],
@@ -274,6 +371,8 @@ const map = {
     layer(4, 'route', routeObjects),
     layer(5, 'crossings', crossingObjects),
     layer(6, 'pedestrians', pedestrianObjects),
+    layer(7, 'signals', signalObjects),
+    layer(8, 'signs', signObjects),
   ],
 };
 

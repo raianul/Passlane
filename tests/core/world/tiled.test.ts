@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseTiledMap } from '../../../src/core/world/tiled';
 import testLoop from '../../../src/maps/test-loop.tmj?raw';
-import { tiledMap, zebraRoadMap } from '../../helpers/tiled';
+import { junctionRoadMap, tiledMap, zebraRoadMap } from '../../helpers/tiled';
 
 describe('parseTiledMap', () => {
   it('reads lanes, markings, junctions and the start point', () => {
@@ -9,7 +9,7 @@ describe('parseTiledMap', () => {
       tiledMap({
         lanes: [{ name: 'L1', roadId: 'R', width: 3, points: [[10, 50], [90, 50]] }],
         markings: [{ name: 'M1', type: 'dashed', points: [[10, 48], [90, 48]] }],
-        junctions: [{ name: 'J1', priority: 'signals', polygon: [[0, 0], [5, 0], [5, 5]] }],
+        junctions: [{ name: 'J1', priority: 'signals', greenSeconds: 10, polygon: [[0, 0], [5, 0], [5, 5]] }],
         start: { x: 20, y: 50, headingDeg: 90 },
       }),
     );
@@ -18,6 +18,7 @@ describe('parseTiledMap', () => {
     expect(world.markings[0]?.type).toBe('dashed');
     expect(world.markings[0]?.width).toBeCloseTo(0.12);
     expect(world.junctions[0]?.priority).toBe('signals');
+    expect(world.junctions[0]?.signalPlan).toEqual({ greenSeconds: 10, amberSeconds: 3, redAmberSeconds: 1, allRedSeconds: 2 });
     expect(world.spawn.position).toEqual({ x: 20, y: 50 });
     // Compass 90° (east) is heading 0.
     expect(world.spawn.heading).toBeCloseTo(0);
@@ -88,5 +89,36 @@ describe('parseTiledMap', () => {
     expect(() =>
       parseTiledMap(tiledMap({ pedestrians: [{ name: 'P', x: 0, y: 0, crossing: 'nope', triggerDistance: 10 }] })),
     ).toThrow(/no crossing named "nope"/);
+  });
+
+  it('reads signals and signs, with facing as a heading', () => {
+    const lights = parseTiledMap(junctionRoadMap('signals'));
+    expect(lights.signals.map((g) => [g.id, g.group, g.stopLineId, g.junctionId])).toEqual([
+      ['sig-n', 'A', 'stop-n', 'J'],
+      ['sig-s', 'B', 'stop-s', 'J'],
+    ]);
+    expect(lights.signals[0]!.facing).toBeCloseTo(Math.PI / 2); // facing south
+    const stop = parseTiledMap(junctionRoadMap('stop'));
+    expect(stop.signs[0]).toMatchObject({ id: 'stop', type: 'stop', stopLineId: 'stop-n' });
+  });
+
+  it('rejects a signal at a junction without lights, a bad stop line, and a stop sign without one', () => {
+    const base = { markings: [{ name: 'L', type: 'stop-line', points: [[0, 0], [3, 0]] as [number, number][] }] };
+    const j = (priority: string) => [
+      { name: 'J', priority, greenSeconds: 10, polygon: [[0, 0], [5, 0], [5, 5]] as [number, number][] },
+    ];
+    const sig = (stopLine: string) => [{ name: 'S', x: 1, y: 1, junction: 'J', group: 'A', stopLine, facingDeg: 0 }];
+    expect(() => parseTiledMap(tiledMap({ ...base, junctions: j('priority-road'), signals: sig('L') }))).toThrow(
+      /not a signals junction/,
+    );
+    expect(() => parseTiledMap(tiledMap({ ...base, junctions: j('signals'), signals: sig('nope') }))).toThrow(
+      /no stop-line marking named "nope"/,
+    );
+    expect(() => parseTiledMap(tiledMap({ signs: [{ name: 'X', type: 'stop', x: 1, y: 1, facingDeg: 0 }] }))).toThrow(
+      /needs a "stopLine"/,
+    );
+    expect(() => parseTiledMap(tiledMap({ signs: [{ name: 'X', type: 'yield', x: 1, y: 1, facingDeg: 0 }] }))).toThrow(
+      /stop, give-way, priority-road/,
+    );
   });
 });

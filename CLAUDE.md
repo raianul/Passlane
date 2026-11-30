@@ -144,7 +144,15 @@ Conventions (parser: `src/core/world/tiled.ts`):
 - Lane polylines are in **travel order**; the object name is the lane ID;
   properties `roadId` (string) and `width` (float, m).
 - A marking's Tiled object type is its marking type; optional `width` (m).
-- Junction polygons have a `priority` property.
+- Junction polygons have a `priority` property. A `signals` junction also
+  has `greenSeconds` and optional `amberSeconds`, `redAmberSeconds`,
+  `allRedSeconds`: a fixed-time plan where the signal groups (by name) take
+  turns.
+- A signal is a point with `junction`, `group`, `stopLine` (name of a
+  `stop-line` marking) and `facingDeg` (compass direction it faces, towards
+  the traffic it controls). A sign is a point whose type is the sign type
+  (`stop`, `give-way`, `priority-road`), with `facingDeg` and, for `stop`,
+  `stopLine`.
 - A crossing is a two-point polyline from kerb to kerb; its Tiled object
   type is `zebra` or `signal`; optional `width` (m) is the depth of the
   striped band along the road.

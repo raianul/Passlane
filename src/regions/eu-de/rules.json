@@ -66,6 +66,41 @@
     "collision.pedestrian": {
       "enabled": true,
       "source": "StVO §1 Abs. 2: behave so that no one else is harmed or endangered"
+    },
+    "signal.red-run": {
+      "enabled": true,
+      "source": "StVO §37 Abs. 2 Nr. 1: red orders 'Halt vor der Kreuzung' (stop before the junction); red and amber together still show red. Fault when the car crosses the stop line on red and enters the junction"
+    },
+    "signal.stopped-past-line": {
+      "enabled": true,
+      "source": "StVO Anlage 2, Zeichen 294 (Haltlinie): 'Wer ein Fahrzeug führt, muss hier anhalten' when a light (or sign) orders a stop; StVO §37 Abs. 2 Nr. 1"
+    },
+    "signal.amber-run": {
+      "enabled": true,
+      "source": "StVO §37 Abs. 2 Nr. 1: amber orders 'Vor der Kreuzung auf das nächste Zeichen warten'. TODO(rules): the text has no exception; the allowance for a car that can no longer stop safely, and comfortDecel (m/s²) and reactionSeconds, are game settings to confirm with a driving instructor",
+      "params": {
+        "comfortDecel": 3,
+        "reactionSeconds": 1
+      }
+    },
+    "signal.stopped-at-red": {
+      "enabled": true,
+      "source": "Game reward, not a legal rule: stopped at the stop line on red (StVO §37) and drove on at green. stopZoneMeters is a game setting",
+      "params": {
+        "stopZoneMeters": 5
+      }
+    },
+    "sign.stop-no-stop": {
+      "enabled": true,
+      "source": "StVO Anlage 2, Zeichen 206 (Halt. Vorfahrt gewähren): 'muss anhalten und Vorfahrt gewähren'; at a stop line (Zeichen 294) stop there. stopZoneMeters and passMeters are game settings: where the front may stand for the stop to count",
+      "params": {
+        "stopZoneMeters": 3,
+        "passMeters": 1
+      }
+    },
+    "sign.stop-correct": {
+      "enabled": true,
+      "source": "Game reward, not a legal rule: a full stop at a stop sign (Zeichen 206)"
     }
   }
 }

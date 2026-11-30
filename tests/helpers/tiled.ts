@@ -5,9 +5,11 @@ type Pt = [number, number];
 export interface TestMapSpec {
   lanes?: { name: string; roadId?: string; width?: number; points: Pt[] }[];
   markings?: { name: string; type: string; points: Pt[] }[];
-  junctions?: { name: string; priority?: string; polygon: Pt[] }[];
+  junctions?: { name: string; priority?: string; greenSeconds?: number; polygon: Pt[] }[];
   crossings?: { name: string; type?: string; width?: number; points: Pt[] }[];
   pedestrians?: { name: string; x: number; y: number; crossing: string; triggerDistance: number }[];
+  signals?: { name: string; x: number; y: number; junction: string; group: string; stopLine: string; facingDeg: number }[];
+  signs?: { name: string; type: string; x: number; y: number; facingDeg: number; stopLine?: string }[];
   start?: { x: number; y: number; headingDeg: number };
 }
 
@@ -54,7 +56,10 @@ export function tiledMap(spec: TestMapSpec, sizeM = 100): Record<string, unknown
           id: id++,
           name: j.name,
           ...poly(j.polygon, 'polygon'),
-          properties: [{ name: 'priority', type: 'string', value: j.priority ?? 'give-way-right' }],
+          properties: [
+            { name: 'priority', type: 'string', value: j.priority ?? 'give-way-right' },
+            ...(j.greenSeconds === undefined ? [] : [{ name: 'greenSeconds', type: 'float', value: j.greenSeconds }]),
+          ],
         })),
       },
       {
@@ -80,6 +85,39 @@ export function tiledMap(spec: TestMapSpec, sizeM = 100): Record<string, unknown
           properties: [
             { name: 'crossing', type: 'string', value: p.crossing },
             { name: 'triggerDistance', type: 'float', value: p.triggerDistance },
+          ],
+        })),
+      },
+      {
+        name: 'signals',
+        type: 'objectgroup',
+        objects: (spec.signals ?? []).map((g) => ({
+          id: id++,
+          name: g.name,
+          point: true,
+          x: g.x,
+          y: g.y,
+          properties: [
+            { name: 'junction', type: 'string', value: g.junction },
+            { name: 'group', type: 'string', value: g.group },
+            { name: 'stopLine', type: 'string', value: g.stopLine },
+            { name: 'facingDeg', type: 'float', value: g.facingDeg },
+          ],
+        })),
+      },
+      {
+        name: 'signs',
+        type: 'objectgroup',
+        objects: (spec.signs ?? []).map((g) => ({
+          id: id++,
+          name: g.name,
+          type: g.type,
+          point: true,
+          x: g.x,
+          y: g.y,
+          properties: [
+            { name: 'facingDeg', type: 'float', value: g.facingDeg },
+            ...(g.stopLine === undefined ? [] : [{ name: 'stopLine', type: 'string', value: g.stopLine }]),
           ],
         })),
       },
@@ -131,6 +169,48 @@ export function zebraRoadMap(withPedestrian = true, triggerDistance = 40): Recor
       ],
       crossings: [{ name: 'Z', type: 'zebra', width: 4, points: [[46.5, 50], [53.5, 50]] }],
       pedestrians: withPedestrian ? [{ name: 'P', x: 54.5, y: 50, crossing: 'Z', triggerDistance }] : [],
+      start: { x: 51.75, y: 180, headingDeg: 0 },
+    },
+    200,
+  );
+}
+
+/**
+ * A north-south road (x = 50) through a junction box at y 41 .. 48. The
+ * northbound lane (x = 51.75) has a stop line at y = 50; the southbound
+ * lane (x = 48.25) has one at y = 39. With `control` 'signals' both get a
+ * light (northbound group A, southbound group B, green 10 s); with 'stop'
+ * the northbound approach has a stop sign. The car starts northbound at y = 180.
+ */
+export function junctionRoadMap(control: 'signals' | 'stop'): Record<string, unknown> {
+  return tiledMap(
+    {
+      lanes: [
+        { name: 'north-in', points: [[51.75, 200], [51.75, 48]] },
+        { name: 'north-out', points: [[51.75, 41], [51.75, 0]] },
+        { name: 'south-in', points: [[48.25, 0], [48.25, 41]] },
+        { name: 'south-out', points: [[48.25, 48], [48.25, 200]] },
+      ],
+      markings: [
+        { name: 'stop-n', type: 'stop-line', points: [[50, 50], [53.5, 50]] },
+        { name: 'stop-s', type: 'stop-line', points: [[50, 39], [46.5, 39]] },
+      ],
+      junctions: [
+        {
+          name: 'J',
+          priority: control === 'signals' ? 'signals' : 'priority-road',
+          ...(control === 'signals' ? { greenSeconds: 10 } : {}),
+          polygon: [[46.5, 41], [53.5, 41], [53.5, 48], [46.5, 48]],
+        },
+      ],
+      signals:
+        control === 'signals'
+          ? [
+              { name: 'sig-n', x: 54.5, y: 50, junction: 'J', group: 'A', stopLine: 'stop-n', facingDeg: 180 },
+              { name: 'sig-s', x: 45.5, y: 39, junction: 'J', group: 'B', stopLine: 'stop-s', facingDeg: 0 },
+            ]
+          : [],
+      signs: control === 'stop' ? [{ name: 'stop', type: 'stop', x: 54.5, y: 50, facingDeg: 180, stopLine: 'stop-n' }] : [],
       start: { x: 51.75, y: 180, headingDeg: 0 },
     },
     200,
