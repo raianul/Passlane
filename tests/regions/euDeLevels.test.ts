@@ -16,6 +16,7 @@ const RED = 'signal.stopped-at-red';
 const BONUSES = [RED];
 const HAZARD = 'hazard.reacted';
 const BUS = 'bus.passed-carefully';
+const LOW_BEAM = 'lights.low-beam';
 
 interface RouteExpectation {
   /** Rewards a careful drive earns, in order: they are also the route's maximum. */
@@ -54,8 +55,8 @@ const EXPECTED: Record<string, RouteExpectation> = {
   'l3-r2': { rewards: [TURN, TURN, TURN, TURN], laneChanges: 0, signs: ['priority-road', 'give-way'], pedestrianCrossings: 2, unsignedJunctions: true },
   'l3-r3': { rewards: [RED, TURN, TURN], laneChanges: 1, signs: ['give-way'], signals: true, pedestrianCrossings: 1 },
   'l4-r1': { rewards: [TURN, HAZARD, STOP, TURN], laneChanges: 0, signs: ['speed-zone', 'play-street', 'stop'], hazards: 1 },
-  'l4-r2': { rewards: [HAZARD, BUS, HAZARD], laneChanges: 0, signs: [], signals: true, hazards: 2, buses: 1 },
-  'l4-r3': { rewards: [TURN, HAZARD, TURN], laneChanges: 1, signs: ['town'], hazards: 1 },
+  'l4-r2': { rewards: [LOW_BEAM, HAZARD, BUS, HAZARD], laneChanges: 0, signs: [], signals: true, hazards: 2, buses: 1 },
+  'l4-r3': { rewards: [LOW_BEAM, TURN, HAZARD, TURN], laneChanges: 1, signs: ['town'], hazards: 1 },
 };
 
 describe('EU-DE levels', () => {

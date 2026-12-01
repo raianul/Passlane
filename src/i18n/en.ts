@@ -7,7 +7,7 @@ export const en = {
   'hud.camera.car-up': 'View: car-up',
   'hud.camera.north-up': 'View: north-up',
   'hud.controls':
-    'W accelerate   A/D steer   Space/S brake   ←/→ indicators\nH handbrake   R drive/reverse (when stopped)   V camera view   Esc pause',
+    'W accelerate   A/D steer   Space/S brake   ←/→ indicators   L low beam\nH handbrake   R drive/reverse (when stopped)   V camera view   Esc pause',
   'fault.lane.solid-line': 'Crossed a solid line',
   'fault.lane.change-no-indicator': 'Changed lanes without indicating',
   'fault.lane.change-indicator-late': 'Indicated too late',
@@ -152,6 +152,14 @@ export const en = {
   'why.overtaking.right': 'Overtake on the left. Outside built-up areas you may pass on the right only past a slow queue on the left (at most 60 km/h), and then only slightly faster (StVO §5 Abs. 1, §7 Abs. 2a).',
   'fault.lane.keep-right': 'Did not keep to the right lane',
   'why.lane.keep-right': 'Outside built-up areas, keep to the right-hand lane whenever it is free. Use the left lane to overtake, then move back (StVO §2 Abs. 2, §7 Abs. 1).',
+  'fault.speed.fog-minor': 'Too fast for the visibility',
+  'why.speed.fog-minor': 'When fog, snow or rain let you see less than 50 m, drive no faster than 50 km/h, even where the sign allows more (StVO §3 Abs. 1).',
+  'fault.speed.fog-serious': 'Far too fast for the visibility',
+  'why.speed.fog-serious': 'You could not have stopped within the distance you could see. Under 50 m visibility the most is 50 km/h (StVO §3 Abs. 1).',
+  'reward.lights.low-beam': 'Low beam on in poor visibility',
+  'fault.lights.low-beam-missing': 'Drove without low beam in poor visibility',
+  'why.lights.low-beam-missing': 'When fog, snow or rain make it hard to see, switch on low beam, by day too, so that others see you (StVO §17 Abs. 3). Press L.',
+  'hud.lights': 'Low beam',
 } as const;
 
 export type StringKey = keyof typeof en;

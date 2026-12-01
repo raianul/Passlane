@@ -30,6 +30,8 @@ export interface MaxScoreInput {
   /** Hazards (their danger points) and buses standing at stops with hazard lights. */
   hazardPoints?: readonly Vec2[];
   busPositions?: readonly Vec2[];
+  /** The weather calls for low beam (judged once, when pulling away). */
+  lowBeamRequired?: boolean;
   /** Points of a reward rule, or 0 if the region doesn't enable it. */
   rewardPoints: (ruleId: string) => number;
 }
@@ -91,6 +93,7 @@ export function routeMaxScore(input: MaxScoreInput): number {
     stops * rewardPoints(RULE_IDS.stopSignCorrect) +
     hazards * rewardPoints(RULE_IDS.hazardReacted) +
     buses * rewardPoints(RULE_IDS.busPassedCarefully) +
-    merges * rewardPoints(RULE_IDS.motorwayMerged)
+    merges * rewardPoints(RULE_IDS.motorwayMerged) +
+    (input.lowBeamRequired ? rewardPoints(RULE_IDS.lowBeamOn) : 0)
   );
 }

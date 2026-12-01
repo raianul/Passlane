@@ -15,6 +15,8 @@ export interface DriveSnapshot {
   cameraMode: CameraMode;
   /** Which indicator is lit right now (already accounts for blinking). */
   indicatorLit: IndicatorSide | null;
+  /** Low beam on. */
+  lights: boolean;
   /** Rule events from the sim steps run this frame (usually none). */
   events: readonly RuleEvent[];
   /** What the navigation panel should say. */

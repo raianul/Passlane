@@ -59,6 +59,14 @@ export const DEFAULT_CAR_PARAMS: Readonly<CarParams> = {
   stopThreshold: 0.05,
 };
 
+/** On a wet road the brakes stop the car at this share of the dry deceleration (game feel: wet asphalt grips less). */
+export const WET_BRAKE_SHARE = 0.7;
+
+/** The car's parameters on a wet road: longer braking. */
+export function wetCarParams(params: CarParams): CarParams {
+  return { ...params, brakeDecel: params.brakeDecel * WET_BRAKE_SHARE, handbrakeDecel: params.handbrakeDecel * WET_BRAKE_SHARE };
+}
+
 export interface CarInput {
   /** -1 full left .. 1 full right. */
   steer: number;

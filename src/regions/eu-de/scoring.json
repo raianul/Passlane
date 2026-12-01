@@ -214,6 +214,26 @@
       "severity": "minor",
       "points": -10,
       "messageKey": "fault.lane.keep-right"
+    },
+    "speed.fog-minor": {
+      "severity": "minor",
+      "points": -10,
+      "messageKey": "fault.speed.fog-minor"
+    },
+    "speed.fog-serious": {
+      "severity": "serious",
+      "points": -30,
+      "messageKey": "fault.speed.fog-serious"
+    },
+    "lights.low-beam": {
+      "severity": "reward",
+      "points": 10,
+      "messageKey": "reward.lights.low-beam"
+    },
+    "lights.low-beam-missing": {
+      "severity": "minor",
+      "points": -10,
+      "messageKey": "fault.lights.low-beam-missing"
     }
   }
 }

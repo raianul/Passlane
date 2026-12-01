@@ -310,6 +310,18 @@ export interface RouteSpec {
   avoidJunctions: string[];
 }
 
+/** Weather on a route (level 4): it limits how far the driver can see. */
+export type WeatherKind = 'clear' | 'rain' | 'fog';
+export const WEATHER_KINDS: readonly WeatherKind[] = ['clear', 'rain', 'fog'];
+
+export interface Weather {
+  kind: WeatherKind;
+  /** How far the driver can see, m (Infinity in clear weather). */
+  visibility: number;
+}
+
+export const CLEAR_WEATHER: Readonly<Weather> = { kind: 'clear', visibility: Infinity };
+
 export interface World {
   /** Map size, m. */
   width: number;
@@ -327,4 +339,5 @@ export interface World {
   hazards: HazardSpec[];
   spawn: Spawn;
   route: RouteSpec;
+  weather: Weather;
 }

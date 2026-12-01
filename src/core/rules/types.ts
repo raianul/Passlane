@@ -66,4 +66,8 @@ export const RULE_IDS = {
   motorwayMergeFailed: 'motorway.merge-failed',
   overtakeRight: 'overtaking.right',
   keepRight: 'lane.keep-right',
+  fogSpeedMinor: 'speed.fog-minor',
+  fogSpeedSerious: 'speed.fog-serious',
+  lowBeamOn: 'lights.low-beam',
+  lowBeamMissing: 'lights.low-beam-missing',
 } as const;

@@ -45,6 +45,8 @@ export class HudScene extends Phaser.Scene {
   private cameraText!: Phaser.GameObjects.Text;
   private toast: Phaser.GameObjects.Container | null = null;
   private indicatorArrows!: Record<IndicatorSide, Phaser.GameObjects.Graphics>;
+  private lampIcon!: Phaser.GameObjects.Graphics;
+  private shownLights: boolean | null = null;
   private shownIndicator: IndicatorSide | null | undefined = undefined;
   private navIcon!: Phaser.GameObjects.Graphics;
   private navMain!: Phaser.GameObjects.Text;
@@ -138,7 +140,7 @@ export class HudScene extends Phaser.Scene {
     });
 
     // Speed, indicators and gear, bottom left.
-    const panelW = 330;
+    const panelW = 356;
     const panelH = 90;
     const px = MARGIN;
     const py = height - MARGIN - panelH;
@@ -170,6 +172,9 @@ export class HudScene extends Phaser.Scene {
       right: this.add.graphics({ x: px + 205, y: arrowY }),
     };
     this.drawIndicators(null);
+    this.lampIcon = this.add.graphics({ x: px + 252, y: arrowY });
+    this.shownLights = null;
+    this.drawLights(false);
     this.cameraText = this.add.text(px + 128, py + panelH - 21, '', { fontFamily: FONT, fontSize: '12px', color: '#aab0bb' });
 
     this.game.events.on(DRIVE_UPDATE, this.onDriveUpdate, this);
@@ -185,6 +190,7 @@ export class HudScene extends Phaser.Scene {
     this.gearText.setColor(snapshot.car.gear === 'R' ? '#ffb347' : '#ffffff');
     this.cameraText.setText(t(`hud.camera.${snapshot.cameraMode}`));
     this.drawIndicators(snapshot.indicatorLit);
+    this.drawLights(snapshot.lights);
     this.drawNav(snapshot.nav);
     this.drawScore(snapshot.score, snapshot.maxScore);
     for (const event of snapshot.events) this.showToast(event);
@@ -336,6 +342,24 @@ export class HudScene extends Phaser.Scene {
       g.fillRect(dir === 1 ? -11 : -3, -4, 14, 8);
       g.fillTriangle(dir * 12, 0, dir * 2, -10, dir * 2, 10);
     }
+  }
+
+  /** Low-beam tell-tale: a lamp with beams slanting down, green when on. Redrawn only when it changes. */
+  private drawLights(on: boolean): void {
+    if (on === this.shownLights) return;
+    this.shownLights = on;
+    const g = this.lampIcon.clear();
+    g.fillStyle(on ? 0x163d1f : 0x2c3039);
+    g.fillRoundedRect(-22, -20, 44, 40, 8);
+    const color = on ? 0x3ddc5a : 0x6b7280;
+    // The lamp: a half disc facing right...
+    g.fillStyle(color);
+    g.slice(-4, 0, 9, Math.PI / 2, (3 * Math.PI) / 2, false);
+    g.fillPath();
+    g.fillRect(-4, -9, 3, 18);
+    // ...and three beams slanting down (dipped).
+    g.lineStyle(3, color);
+    for (const dy of [-6, 0, 6]) g.lineBetween(3, dy, 14, dy + 4);
   }
 
   /** Short message under the top edge, e.g. "-30  Crossed a solid line". Fault log comes in Milestone 7. */

@@ -289,6 +289,7 @@ export class MapBuilder {
   private readonly limits: { id: string; road: string; dir: Dir | 'both'; from: number; to: number; limit: number; endValue?: number | null; signAt?: number }[] = [];
   private readonly noOvertakings: { id: string; road: string; dir: Dir | 'both'; from: number; to: number }[] = [];
   private readonly zebras: { id: string; road: string; at: number }[] = [];
+  private weatherSpec: { kind: 'rain' | 'fog'; visibility: number } | null = null;
   private readonly junctionCrossings: { id: string; road: string; node: string }[] = [];
   private readonly pedestrians: {
     id: string;
@@ -492,6 +493,12 @@ export class MapBuilder {
 
   finish(road: string, dir: Dir, lane: number, at: number): this {
     this.routePoints.push({ name: 'finish', road, dir, lane, at });
+    return this;
+  }
+
+  /** Rain or fog on the whole map, with how far the driver can see (m). */
+  weather(kind: 'rain' | 'fog', visibility: number): this {
+    this.weatherSpec = { kind, visibility };
     return this;
   }
 
@@ -1124,7 +1131,11 @@ export class MapBuilder {
       tileheight: tile,
       nextlayerid: 12,
       nextobjectid: nextId,
-      properties: [prop('pixelsPerMeter', 'float', ppm), prop('speedUnit', 'string', this.opts.speedUnit)],
+      properties: [
+        prop('pixelsPerMeter', 'float', ppm),
+        prop('speedUnit', 'string', this.opts.speedUnit),
+        ...(this.weatherSpec ? [prop('weather', 'string', this.weatherSpec.kind), prop('visibility', 'float', this.weatherSpec.visibility)] : []),
+      ],
       tilesets: [],
       layers: [
         layer(1, 'lanes', lanes),

@@ -22,6 +22,16 @@
    "name": "speedUnit",
    "type": "string",
    "value": "kmh"
+  },
+  {
+   "name": "weather",
+   "type": "string",
+   "value": "rain"
+  },
+  {
+   "name": "visibility",
+   "type": "float",
+   "value": 100
   }
  ],
  "tilesets": [],

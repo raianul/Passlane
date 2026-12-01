@@ -10,9 +10,12 @@ import type { Zone, ZoneType } from './world';
  * of them the rural limit. On a motorway without a signed limit the region's
  * motorway limit applies (Infinity: none). A signed limit wins even when it is higher than the town
  * limit (Zeichen 274 can allow 70 inside a town).
+ *
+ * `weatherCap` (m/s) is the most the weather allows (fog: StVO §3 Abs. 1);
+ * where it is lower than the limit here, it is the limit, with source `weather`.
  */
 
-export type LimitSource = Exclude<ZoneType, 'no-overtaking'> | 'rural';
+export type LimitSource = Exclude<ZoneType, 'no-overtaking'> | 'rural' | 'weather';
 
 export interface SpeedLimit {
   /** m/s */
@@ -25,7 +28,12 @@ const PRECEDENCE: readonly LimitSource[] = ['play-street', 'speed-limit', 'motor
 /** A one-way limit applies to traffic heading within this angle of its direction. */
 const DIRECTION_TOLERANCE = Math.PI / 2;
 
-export function speedLimitAt(zones: readonly Zone[], defaults: DefaultSpeedLimits, p: Vec2, heading: number): SpeedLimit {
+export function speedLimitAt(zones: readonly Zone[], defaults: DefaultSpeedLimits, p: Vec2, heading: number, weatherCap = Infinity): SpeedLimit {
+  const signed = signedLimitAt(zones, defaults, p, heading);
+  return weatherCap < signed.limit ? { limit: weatherCap, source: 'weather' } : signed;
+}
+
+function signedLimitAt(zones: readonly Zone[], defaults: DefaultSpeedLimits, p: Vec2, heading: number): SpeedLimit {
   const here = zones.filter(
     (z) =>
       pointInPolygon(p, z.polygon) && (z.direction === null || Math.abs(angleDiff(heading, z.direction)) < DIRECTION_TOLERANCE),

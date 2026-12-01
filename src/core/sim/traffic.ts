@@ -244,6 +244,8 @@ export interface PlayerAtJunction extends OtherAtJunction {
 export interface TrafficWorld {
   zones: readonly Zone[];
   speedLimits: DefaultSpeedLimits;
+  /** The most the weather allows, m/s (Infinity: no cap). */
+  weatherCap: number;
   aspects: ReadonlyMap<string, Aspect>;
   pedestrians: readonly PedestrianState[];
   priority: PriorityRules;
@@ -277,7 +279,7 @@ export function stepTraffic(
       const due = time >= plan.spec.startSeconds;
       const near = plan.spec.triggerDistance === null || dist(player, plan.spec.start) <= plan.spec.triggerDistance;
       if (!due || !near) return v;
-      const speed = plan.rolling ? Math.min(plan.spec.speed, speedLimitAt(world.zones, world.speedLimits, v, v.heading).limit) : 0;
+      const speed = plan.rolling ? Math.min(plan.spec.speed, speedLimitAt(world.zones, world.speedLimits, v, v.heading, world.weatherCap).limit) : 0;
       return { ...v, phase: 'driving', speed };
     }
 
@@ -358,8 +360,8 @@ export function stepTraffic(
     const ahead = poseAt(plan.path, v.s + (v.speed * v.speed) / (2 * p.comfortDecel) + 2);
     const desired = Math.min(
       plan.spec.speed,
-      speedLimitAt(world.zones, world.speedLimits, pose, v.heading).limit,
-      speedLimitAt(world.zones, world.speedLimits, ahead, ahead.heading).limit,
+      speedLimitAt(world.zones, world.speedLimits, pose, v.heading, world.weatherCap).limit,
+      speedLimitAt(world.zones, world.speedLimits, ahead, ahead.heading, world.weatherCap).limit,
     );
 
     const a = Math.max(-params.maxDecel, Math.min(p.accel, idm(v.speed, desired, gap, leadSpeed, p)));

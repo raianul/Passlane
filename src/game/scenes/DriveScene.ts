@@ -16,6 +16,7 @@ import { cameraRotationFor, toPx } from '../render/scale';
 import { VIEW, lookAheadMeters, stepZoom, symbolScaleFor, targetZoom } from '../render/cameraView';
 import {
   TEX_BRAKE_LIGHTS,
+  TEX_HEADLIGHTS,
   TEX_INDICATOR_LEFT,
   TEX_INDICATOR_RIGHT,
   TEX_BUS,
@@ -29,6 +30,7 @@ import {
 import type { VehicleState } from '../../core/sim/traffic';
 import { hazardActors } from '../../core/events/hazards';
 import { createSignalViews, drawSigns, type SignalViews } from '../render/junctionControl';
+import { WeatherView } from '../render/weather';
 import { drawWorld } from '../render/worldRenderer';
 
 /** After the run ends, the last moment stays on screen this long before the results, ms. */
@@ -51,6 +53,10 @@ export class DriveScene extends Phaser.Scene {
   /** Held until the next sim step consumes it, so a key press is never lost. */
   private pendingGear: Gear | null = null;
   private pendingIndicator: IndicatorSide | null = null;
+  private pendingLights = false;
+  /** Low beam overlays: the player's car, and other cars when the weather calls for lights. */
+  private headlightSprite!: Phaser.GameObjects.Image;
+  private weatherView!: WeatherView;
   private carSprite!: Phaser.GameObjects.Image;
   /** Overlays drawn with the car's transform: brake lights, left and right indicators. */
   private brakeSprite!: Phaser.GameObjects.Image;
@@ -64,6 +70,7 @@ export class DriveScene extends Phaser.Scene {
     hazard: Phaser.GameObjects.Image | null;
     brake: Phaser.GameObjects.Image;
     ind: Record<IndicatorSide, Phaser.GameObjects.Image>;
+    lights: Phaser.GameObjects.Image | null;
   }[] = [];
   private prevVehicles: VehicleState[] = [];
   private pedestrianSprites: Phaser.GameObjects.Image[] = [];
@@ -92,6 +99,7 @@ export class DriveScene extends Phaser.Scene {
     this.stepper.reset();
     this.pendingGear = null;
     this.pendingIndicator = null;
+    this.pendingLights = false;
     this.cameras.main.setBackgroundColor(0x86a06f);
 
     const world = loadMap(mapName);
@@ -112,6 +120,7 @@ export class DriveScene extends Phaser.Scene {
       return {
         body: this.add.image(0, 0, kind === 'bike' ? TEX_CYCLIST : kind === 'bus' ? TEX_BUS : trafficTexture(i)).setVisible(false),
         bike: kind !== 'car',
+        lights: kind === 'car' && this.ctx.lowBeamRequired ? this.add.image(0, 0, TEX_HEADLIGHTS).setVisible(false) : null,
         hazard: kind === 'bus' && spec?.hazardLights ? this.add.image(0, 0, TEX_BUS_HAZARD).setVisible(false) : null,
         brake: this.add.image(0, 0, TEX_BRAKE_LIGHTS).setVisible(false),
         ind: {
@@ -123,6 +132,7 @@ export class DriveScene extends Phaser.Scene {
     // Hazards: balls and opening doors are drawn each frame; children are sprites.
     this.hazardGfx = this.add.graphics();
     this.childSprites = new Map(this.ctx.world.hazards.filter((h) => h.type !== 'door').map((h) => [h.id, this.add.image(0, 0, TEX_CHILD).setVisible(false)]));
+    this.headlightSprite = this.add.image(0, 0, TEX_HEADLIGHTS).setVisible(false);
     this.carSprite = this.add.image(0, 0, TEX_PLAYER_CAR);
     this.brakeSprite = this.add.image(0, 0, TEX_BRAKE_LIGHTS).setVisible(false);
     this.indicatorSprites = {
@@ -130,6 +140,7 @@ export class DriveScene extends Phaser.Scene {
       right: this.add.image(0, 0, TEX_INDICATOR_RIGHT).setVisible(false),
     };
 
+    this.weatherView = new WeatherView(this, world.weather);
     this.controls = new KeyboardControls(this);
     this.scene.launch('Hud', data);
 
@@ -156,6 +167,7 @@ export class DriveScene extends Phaser.Scene {
     if (frame.toggleGear) this.pendingGear = this.drive.car.gear === 'D' ? 'R' : 'D';
     if (frame.indicatorLeft) this.pendingIndicator = 'left';
     if (frame.indicatorRight) this.pendingIndicator = 'right';
+    if (frame.toggleLights) this.pendingLights = !this.pendingLights;
 
     const events: RuleEvent[] = [];
     const alpha = this.stepper.advance(deltaMs / 1000, (dt) => {
@@ -167,12 +179,14 @@ export class DriveScene extends Phaser.Scene {
         gearRequest: this.pendingGear,
       };
       const indicatorTap = this.pendingIndicator;
+      const lightsTap = this.pendingLights;
       this.pendingGear = null;
       this.pendingIndicator = null;
+      this.pendingLights = false;
       this.prevCar = this.drive.car;
       this.prevVehicles = this.drive.vehicles;
       this.prevUpHeading = this.drive.camera.upHeading;
-      const result = stepDrive(this.drive, { car, indicatorTap, cameraMode: this.cameraMode }, this.ctx, dt);
+      const result = stepDrive(this.drive, { car, indicatorTap, lightsTap, cameraMode: this.cameraMode }, this.ctx, dt);
       this.drive = result.state;
       events.push(...result.events);
     });
@@ -183,6 +197,7 @@ export class DriveScene extends Phaser.Scene {
       car: this.drive.car,
       cameraMode: this.cameraMode,
       indicatorLit: this.indicatorLit(),
+      lights: this.drive.lights,
       events,
       nav: navInstruction(this.drive.nav, this.drive.car, this.ctx.nav, this.drive.time),
       score: this.drive.score,
@@ -216,6 +231,7 @@ export class DriveScene extends Phaser.Scene {
     const y = toPx(lerp(this.prevCar.y, car.y, alpha));
     const heading = lerpAngle(this.prevCar.heading, car.heading, alpha);
 
+    this.headlightSprite.setPosition(x, y).setRotation(heading).setVisible(this.drive.lights);
     this.carSprite.setPosition(x, y).setRotation(heading);
     this.brakeSprite.setPosition(x, y).setRotation(heading).setVisible(car.braking);
     const lit = this.indicatorLit();
@@ -231,6 +247,7 @@ export class DriveScene extends Phaser.Scene {
     });
 
     this.renderHazards();
+    this.weatherView.update(x, y, this.drive.time);
 
     const up = lerpAngle(this.prevUpHeading, this.drive.camera.upHeading, alpha);
     const cam = this.cameras.main;
@@ -262,6 +279,7 @@ export class DriveScene extends Phaser.Scene {
         sprites.ind[side].setVisible(visible && !sprites.bike && blinkOn && v.indicator === side).setPosition(vx, vy).setRotation(h);
       }
       sprites.hazard?.setVisible(visible && blinkOn).setPosition(vx, vy).setRotation(h);
+      sprites.lights?.setVisible(visible).setPosition(vx, vy).setRotation(h);
     });
   }
 

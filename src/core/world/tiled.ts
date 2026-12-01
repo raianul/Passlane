@@ -29,9 +29,13 @@ import {
   type SignalPlan,
   type Spawn,
   type VehicleSpec,
+  type Weather,
+  type WeatherKind,
   type Zone,
   type ZoneType,
   type World,
+  CLEAR_WEATHER,
+  WEATHER_KINDS,
 } from './world';
 
 /**
@@ -39,6 +43,8 @@ import {
  *
  * Map conventions (see "Map model" in CLAUDE.md):
  * - Map property `pixelsPerMeter` (float) sets the scale of Tiled pixels.
+ * - Optional map properties `weather` (clear, rain or fog) and `visibility`
+ *   (float, m: how far the driver can see; required unless clear).
  * - `lanes` layer: polylines, points in travel order. Properties: `roadId`
  *   (string), `width` (float, m), optional `index` (int, 1 = next to the
  *   center line, counting outwards; default 1). The object name is the lane ID.
@@ -450,6 +456,12 @@ export function parseTiledMap(raw: unknown): World {
   for (const id of avoidJunctions) if (!junctions.some((j) => j.id === id)) fail(`route start: "avoid" names no junction "${id}"`);
   const route = { waypoints, finish: finishObj ? toPoint(finishObj) : null, avoidJunctions };
 
+  const rawWeather = prop(mapProps, 'weather') ?? 'clear';
+  if (!WEATHER_KINDS.includes(rawWeather as WeatherKind)) fail(`map: "weather" must be one of ${WEATHER_KINDS.join(', ')}`);
+  const weather: Weather =
+    rawWeather === 'clear' ? CLEAR_WEATHER : { kind: rawWeather as WeatherKind, visibility: numberProp(mapProps, 'visibility', 'map') };
+  if (!(weather.visibility > 0)) fail('map: "visibility" must be positive');
+
   return {
     width: widthPx / ppm,
     height: heightPx / ppm,
@@ -465,5 +477,6 @@ export function parseTiledMap(raw: unknown): World {
     hazards,
     spawn,
     route,
+    weather,
   };
 }

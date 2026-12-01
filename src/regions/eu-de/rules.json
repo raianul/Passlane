@@ -271,6 +271,29 @@
         "seconds": 15,
         "clearAheadM": 250
       }
+    },
+    "speed.fog-minor": {
+      "enabled": true,
+      "source": "StVO §3 Abs. 1 Satz 3: when fog, snow or rain cut visibility to under 50 m, no faster than 50 km/h. The margins (overBy, minSeconds) are those of speed.over-minor",
+      "params": {
+        "visibilityM": 50,
+        "maxSpeed": 50
+      }
+    },
+    "speed.fog-serious": {
+      "enabled": true,
+      "source": "As speed.fog-minor, for a clear overrun (margin of speed.over-serious)"
+    },
+    "lights.low-beam": {
+      "enabled": true,
+      "source": "StVO §17 Abs. 3 Satz 1: when fog, snow or rain impede visibility considerably, drive with low beam by day too. Judged when pulling away"
+    },
+    "lights.low-beam-missing": {
+      "enabled": true,
+      "source": "StVO §17 Abs. 3 Satz 1, as lights.low-beam. TODO(rules): 'erheblich' (considerably) has no number in the StVO; visibilityM is a game setting",
+      "params": {
+        "visibilityM": 150
+      }
     }
   }
 }

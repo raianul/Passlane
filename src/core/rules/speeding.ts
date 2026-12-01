@@ -6,8 +6,16 @@ import { RULE_IDS, type RuleHit } from './types';
  * An episode starts once the car has been more than `minorOver` over the
  * limit for `minSeconds`, and ends when it is back at or under the limit.
  * Each episode is reported once at minor level and, if it gets worse than
- * `seriousOver`, once more at serious level.
+ * `seriousOver`, once more at serious level. `ids` names the rules the hits
+ * go to (the fog limit has its own, StVO §3 Abs. 1).
  */
+
+export interface SpeedingIds {
+  minor: string;
+  serious: string;
+}
+
+const LIMIT_IDS: SpeedingIds = { minor: RULE_IDS.speedOverMinor, serious: RULE_IDS.speedOverSerious };
 
 export interface SpeedingParams {
   /** How far over the limit counts, m/s. */
@@ -40,6 +48,7 @@ export function checkSpeeding(
   time: number,
   params: SpeedingParams,
   rules: SpeedingRules,
+  ids: SpeedingIds = LIMIT_IDS,
 ): { state: SpeedingState; hits: RuleHit[] } {
   const v = Math.abs(speed);
   if (v <= limit) return { state: INITIAL_SPEEDING_STATE, hits: [] };
@@ -55,11 +64,11 @@ export function checkSpeeding(
   const counted = overSince !== null && time - overSince >= params.minSeconds;
   if (counted && !reportedMinor) {
     reportedMinor = true;
-    if (rules.minor) hits.push({ ruleId: RULE_IDS.speedOverMinor, position });
+    if (rules.minor) hits.push({ ruleId: ids.minor, position });
   }
   if (counted && v > limit + params.seriousOver && !reportedSerious) {
     reportedSerious = true;
-    if (rules.serious) hits.push({ ruleId: RULE_IDS.speedOverSerious, position });
+    if (rules.serious) hits.push({ ruleId: ids.serious, position });
   }
   return { state: { overSince, reportedMinor, reportedSerious }, hits };
 }

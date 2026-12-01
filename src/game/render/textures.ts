@@ -4,6 +4,11 @@ import { toPx } from './scale';
 
 export const TEX_PLAYER_CAR = 'car-player';
 export const TEX_BRAKE_LIGHTS = 'car-brake-lights';
+/** Low beam: two pale cones ahead of the car, in a texture centred on the car like the others. */
+export const TEX_HEADLIGHTS = 'car-headlights';
+/** How far the drawn low beam reaches ahead of the car, and how wide it gets, m. */
+const LOW_BEAM_REACH_M = 11;
+const LOW_BEAM_HALF_WIDTH_M = 3.2;
 export const TEX_INDICATOR_LEFT = 'car-indicator-left';
 export const TEX_INDICATOR_RIGHT = 'car-indicator-right';
 export const TEX_PEDESTRIAN = 'pedestrian';
@@ -144,6 +149,35 @@ export function createCarTextures(scene: Phaser.Scene, params: CarParams): void 
   g.fillRect(0, h * 0.06, 5, h * 0.28);
   g.fillRect(0, h * 0.66, 5, h * 0.28);
   g.generateTexture(TEX_BRAKE_LIGHTS, w, h);
+  g.clear();
+
+  // Low beam: a pool of light widening ahead of the car and fading out. The texture is centred on the
+  // car (so it shares its transform): the car spans `reach` to `reach + w` along x.
+  const reach = toPx(LOW_BEAM_REACH_M);
+  const half = toPx(LOW_BEAM_HALF_WIDTH_M);
+  const bw = w + 2 * reach;
+  const bh = half * 2;
+  const front = reach + w;
+  const steps = 20;
+  for (let i = 0; i < steps; i++) {
+    // Band i reaches from the bumper to (i + 1) / steps of the way: stacked, they fade towards the end.
+    const f = (i + 1) / steps;
+    const x1 = front + reach * f;
+    const spreadAt = h * 0.45 + (half - h * 0.45) * f;
+    g.fillStyle(0xfff3b0, 0.024);
+    g.fillPoints(
+      [
+        { x: front, y: half - h * 0.45 },
+        { x: x1, y: half - spreadAt },
+        { x: x1, y: half + spreadAt },
+        { x: front, y: half + h * 0.45 },
+      ] as Phaser.Math.Vector2[],
+      true,
+    );
+  }
+  g.fillStyle(0xfffbe0);
+  for (const lampY of [h * 0.12, h * 0.88]) g.fillRect(front - 3, half - h / 2 + lampY - 2, 3, 4);
+  g.generateTexture(TEX_HEADLIGHTS, bw, bh);
   g.clear();
 
   // Indicator lamps: amber at the front and rear corners of one side. The car

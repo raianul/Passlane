@@ -278,7 +278,7 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
   const limitAhead = (d: number): number => {
     const p = pointAlong(plan.path, plan.cum, d);
     const q = pointAlong(plan.path, plan.cum, d + 1);
-    const limit = Math.min(CRUISE_NO_LIMIT, speedLimitAt(ctx.world.zones, ctx.region.speedLimits, p, Math.atan2(q.y - p.y, q.x - p.x)).limit);
+    const limit = Math.min(CRUISE_NO_LIMIT, speedLimitAt(ctx.world.zones, ctx.region.speedLimits, p, Math.atan2(q.y - p.y, q.x - p.x), ctx.weatherCap).limit);
     return limit - Math.min(LIMIT_MARGIN, limit * LIMIT_MARGIN_SHARE);
   };
 
@@ -286,6 +286,8 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
     plan,
     step(state) {
       const car = state.car;
+      // Low beam on before pulling away when the weather calls for it.
+      if (ctx.lowBeamRequired && !state.lights) return { car: { ...NO_INPUT, brake: 1 }, indicatorTap: null, lightsTap: true, cameraMode: 'car-up' };
       s = progress(plan, car, s);
 
       // Target speed: the lowest of every limit and turn ahead, reachable with a gentle brake.

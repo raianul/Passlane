@@ -9,7 +9,7 @@ export const de: Record<StringKey, string> = {
   'hud.camera.car-up': 'Ansicht: Fahrzeug oben',
   'hud.camera.north-up': 'Ansicht: Norden oben',
   'hud.controls':
-    'W Gas   A/D lenken   Leertaste/S Bremse   ←/→ Blinker\nH Handbremse   R Vorwärts/Rückwärts (im Stand)   V Kameraansicht   Esc Pause',
+    'W Gas   A/D lenken   Leertaste/S Bremse   ←/→ Blinker   L Abblendlicht\nH Handbremse   R Vorwärts/Rückwärts (im Stand)   V Kameraansicht   Esc Pause',
   'fault.lane.solid-line': 'Durchgezogene Linie überfahren',
   'fault.lane.change-no-indicator': 'Fahrstreifenwechsel ohne Blinker',
   'fault.lane.change-indicator-late': 'Zu spät geblinkt',
@@ -154,4 +154,12 @@ export const de: Record<StringKey, string> = {
   'why.overtaking.right': 'Links überholen. Außerorts darf nur an einer langsamen Kolonne links (höchstens 60 km/h) rechts vorbeigefahren werden, und nur mit geringfügig höherer Geschwindigkeit (StVO §5 Abs. 1, §7 Abs. 2a).',
   'fault.lane.keep-right': 'Rechtsfahrgebot nicht beachtet',
   'why.lane.keep-right': 'Außerorts den rechten Fahrstreifen benutzen, wann immer er frei ist. Links nur zum Überholen fahren und danach zurückwechseln (StVO §2 Abs. 2, §7 Abs. 1).',
+  'fault.speed.fog-minor': 'Zu schnell für die Sichtweite',
+  'why.speed.fog-minor': 'Wenn Nebel, Schneefall oder Regen die Sicht unter 50 m drücken, höchstens 50 km/h fahren, auch wo ein Schild mehr erlaubt (StVO §3 Abs. 1).',
+  'fault.speed.fog-serious': 'Viel zu schnell für die Sichtweite',
+  'why.speed.fog-serious': 'Sie hätten innerhalb der Sichtweite nicht anhalten können. Unter 50 m Sicht sind höchstens 50 km/h erlaubt (StVO §3 Abs. 1).',
+  'reward.lights.low-beam': 'Abblendlicht bei schlechter Sicht eingeschaltet',
+  'fault.lights.low-beam-missing': 'Ohne Abblendlicht bei schlechter Sicht gefahren',
+  'why.lights.low-beam-missing': 'Wenn Nebel, Schneefall oder Regen die Sicht behindern, auch am Tag mit Abblendlicht fahren, damit andere Sie sehen (StVO §17 Abs. 3). Taste L.',
+  'hud.lights': 'Abblendlicht',
 };

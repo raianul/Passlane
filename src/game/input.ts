@@ -5,7 +5,7 @@ import { stepKeySteer } from './keySteering';
  * What the keyboard says this frame. Turned into a core CarInput by the scene.
  *
  * Layout: W accelerate, A/D steer, Space or S brake, Left/Right arrow
- * indicators, H handbrake, R drive/reverse, V camera view, Esc pause.
+ * indicators, L low beam, H handbrake, R drive/reverse, V camera view, Esc pause.
  */
 export interface FrameControls {
   steer: number;
@@ -18,12 +18,14 @@ export interface FrameControls {
   /** Indicator stalk taps this frame (used from Milestone 3). */
   indicatorLeft: boolean;
   indicatorRight: boolean;
+  /** Light switch (L) pressed this frame: low beam on or off. */
+  toggleLights: boolean;
   /** Esc pressed this frame. */
   pause: boolean;
 }
 
-type KeyName = 'w' | 'a' | 's' | 'd' | 'space' | 'left' | 'right' | 'h' | 'r' | 'v' | 'esc';
-type PressName = 'r' | 'v' | 'left' | 'right' | 'esc';
+type KeyName = 'w' | 'a' | 's' | 'd' | 'space' | 'left' | 'right' | 'h' | 'r' | 'v' | 'l' | 'esc';
+type PressName = 'r' | 'v' | 'l' | 'left' | 'right' | 'esc';
 
 export class KeyboardControls {
   private readonly keys: Record<KeyName, Phaser.Input.Keyboard.Key>;
@@ -31,7 +33,7 @@ export class KeyboardControls {
    * One-off presses are counted from 'down' events, not Phaser's JustDown:
    * JustDown loses a tap whose key-up arrives in the same frame.
    */
-  private readonly presses: Record<PressName, number> = { r: 0, v: 0, left: 0, right: 0, esc: 0 };
+  private readonly presses: Record<PressName, number> = { r: 0, v: 0, l: 0, left: 0, right: 0, esc: 0 };
 
   constructor(scene: Phaser.Scene) {
     const keyboard = scene.input.keyboard;
@@ -49,6 +51,7 @@ export class KeyboardControls {
       h: K.H,
       r: K.R,
       v: K.V,
+      l: K.L,
       esc: K.ESC,
     }) as Record<KeyName, Phaser.Input.Keyboard.Key>;
     for (const name of Object.keys(this.presses) as PressName[]) {
@@ -73,11 +76,12 @@ export class KeyboardControls {
       // An even number of taps in one frame cancels out.
       toggleGear: p.r % 2 === 1,
       toggleCamera: p.v % 2 === 1,
+      toggleLights: p.l % 2 === 1,
       indicatorLeft: p.left > 0,
       indicatorRight: p.right > 0,
       pause: p.esc > 0,
     };
-    p.r = p.v = p.left = p.right = p.esc = 0;
+    p.r = p.v = p.l = p.left = p.right = p.esc = 0;
     return controls;
   }
 }

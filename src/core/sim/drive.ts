@@ -79,6 +79,7 @@ import {
   type StopSignRules,
   type StopSignState,
 } from '../rules/stopSign';
+import { INITIAL_LOW_BEAM_STATE, checkLowBeam, lowBeamRequired, weatherSpeedCap, type LowBeamParams, type LowBeamRules, type LowBeamState } from '../rules/weather';
 import { INITIAL_SPEEDING_STATE, checkSpeeding, type SpeedingParams, type SpeedingRules, type SpeedingState } from '../rules/speeding';
 import { speedFromDisplay } from '../units';
 import { speedLimitAt, type SpeedLimit } from '../world/speedLimits';
@@ -94,6 +95,7 @@ import {
   createCar,
   isStopped,
   stepCar,
+  wetCarParams,
   wheelPositions,
   type CarInput,
   type CarParams,
@@ -178,7 +180,20 @@ export interface DriveContext {
   hazardParams: HazardParams;
   busStopParams: BusStopParams;
   motorway: MotorwayContext;
+  /** The most the weather allows, m/s (Infinity: no cap). */
+  weatherCap: number;
+  /** Speeding over the weather cap (its own rules). */
+  fogSpeedingRules: SpeedingRules;
+  /** Whether the weather calls for low beam. */
+  lowBeamRequired: boolean;
+  lowBeamParams: LowBeamParams;
+  lowBeamRules: LowBeamRules;
 }
+
+const FOG_SPEEDING_IDS = { minor: RULE_IDS.fogSpeedMinor, serious: RULE_IDS.fogSpeedSerious };
+
+/** Moving this fast counts as having pulled away (low beam), m/s. */
+const LOW_BEAM_MIN_SPEED = 1;
 
 /** After leaving a junction, how long to wait for the car to settle in a lane before judging the turn, s. */
 const TURN_SETTLE_SECONDS = 3;
@@ -187,13 +202,31 @@ export function createDriveContext(
   world: World,
   region: RegionRules,
   scoring: ScoringConfig,
-  carParams: CarParams = DEFAULT_CAR_PARAMS,
+  dryCarParams: CarParams = DEFAULT_CAR_PARAMS,
   cameraParams: CameraParams = DEFAULT_CAMERA_PARAMS,
 ): DriveContext {
   // Fail at load time, not mid-drive, if config is incomplete.
   for (const [ruleId, rule] of region.rules) {
     if (rule.enabled && !scoring.has(ruleId)) throw new Error(`Rule "${ruleId}" is enabled but has no scoring entry`);
   }
+  const carParams = world.weather.kind === 'rain' ? wetCarParams(dryCarParams) : dryCarParams;
+  const fogSpeedingRules: SpeedingRules = {
+    minor: isRuleEnabled(region, RULE_IDS.fogSpeedMinor),
+    serious: isRuleEnabled(region, RULE_IDS.fogSpeedSerious),
+  };
+  const weatherCap = fogSpeedingRules.minor || fogSpeedingRules.serious
+    ? weatherSpeedCap(
+        world.weather,
+        ruleParam(region, RULE_IDS.fogSpeedMinor, 'visibilityM'),
+        speedFromDisplay(ruleParam(region, RULE_IDS.fogSpeedMinor, 'maxSpeed'), region.speedUnit),
+      )
+    : Infinity;
+  const lowBeamRules: LowBeamRules = { reward: isRuleEnabled(region, RULE_IDS.lowBeamOn), missing: isRuleEnabled(region, RULE_IDS.lowBeamMissing) };
+  const lowBeamParams: LowBeamParams = {
+    lowBeamVisibility: lowBeamRules.missing ? ruleParam(region, RULE_IDS.lowBeamMissing, 'visibilityM') : 0,
+    minSpeed: LOW_BEAM_MIN_SPEED,
+  };
+  const needsLowBeam = lowBeamRequired(world.weather, lowBeamParams.lowBeamVisibility);
   const markingsById = new Map(world.markings.map((m) => [m.id, m]));
   const laneChangeRules: LaneChangeRules = {
     noIndicator: isRuleEnabled(region, RULE_IDS.laneChangeNoIndicator),
@@ -252,6 +285,7 @@ export function createDriveContext(
       h.type === 'door' ? (world.vehicles.find((v) => v.id === h.vehicleId)?.start ?? { x: NaN, y: NaN }) : (h.childPath[h.childPath.length - 1] as Vec2),
     ),
     busPositions: world.vehicles.filter((v) => v.kind === 'bus' && v.parked && v.hazardLights).map((v) => v.start),
+    lowBeamRequired: needsLowBeam,
     rewardPoints: (ruleId) => {
       const entry = scoring.get(ruleId);
       return isRuleEnabled(region, ruleId) && entry?.severity === 'reward' ? entry.points : 0;
@@ -377,6 +411,11 @@ export function createDriveContext(
       minSpeed: noOvertakingEnabled ? speedFromDisplay(ruleParam(region, RULE_IDS.noOvertaking, 'minSpeed'), region.speedUnit) : 0,
     },
     motorway: motorwayContext(world, region, graph),
+    weatherCap,
+    fogSpeedingRules,
+    lowBeamRequired: needsLowBeam,
+    lowBeamParams,
+    lowBeamRules,
   };
 }
 
@@ -472,6 +511,9 @@ export interface DriveState {
   hazards: HazardState[];
   busStops: BusStopState;
   motorway: MotorwayState;
+  /** Low beam on. */
+  lights: boolean;
+  lowBeam: LowBeamState;
   score: ScoreState;
   /** Set when the run is over; the drive no longer advances. */
   ended: RunEnd | null;
@@ -515,6 +557,8 @@ export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): Dri
     hazards: createHazards(ctx.world.hazards),
     busStops: INITIAL_BUS_STOP_STATE,
     motorway: INITIAL_MOTORWAY_STATE,
+    lights: false,
+    lowBeam: INITIAL_LOW_BEAM_STATE,
     score: INITIAL_SCORE,
     ended: null,
   };
@@ -524,6 +568,8 @@ export interface DriveInput {
   car: CarInput;
   /** Indicator stalk tap this step, if any. */
   indicatorTap: IndicatorSide | null;
+  /** Light switch tap this step: low beam on or off. */
+  lightsTap?: boolean;
   cameraMode: CameraMode;
 }
 
@@ -549,6 +595,7 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
     {
       zones: ctx.world.zones,
       speedLimits: ctx.region.speedLimits,
+      weatherCap: ctx.weatherCap,
       aspects: signalAspects,
       pedestrians: state.pedestrians,
       priority: ctx.priorityRules,
@@ -686,9 +733,23 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
   const stopResult = checkStopSigns(state.stopSigns, ctx.stopApproaches, { heading: car.heading, stopped, front }, ctx.stopSignParams, ctx.stopSignRules);
   hits.push(...stopResult.hits);
 
-  const speedLimit = speedLimitAt(ctx.world.zones, ctx.region.speedLimits, car, car.heading);
-  const speedingResult = checkSpeeding(state.speeding, car.speed, speedLimit.limit, { x: car.x, y: car.y }, time, ctx.speedingParams, ctx.speedingRules);
+  const speedLimit = speedLimitAt(ctx.world.zones, ctx.region.speedLimits, car, car.heading, ctx.weatherCap);
+  const foggy = speedLimit.source === 'weather';
+  const speedingResult = checkSpeeding(
+    state.speeding,
+    car.speed,
+    speedLimit.limit,
+    { x: car.x, y: car.y },
+    time,
+    ctx.speedingParams,
+    foggy ? ctx.fogSpeedingRules : ctx.speedingRules,
+    foggy ? FOG_SPEEDING_IDS : undefined,
+  );
   hits.push(...speedingResult.hits);
+
+  const lights = input.lightsTap ? !state.lights : state.lights;
+  const lowBeamResult = checkLowBeam(state.lowBeam, ctx.lowBeamRequired, lights, car.speed, { x: car.x, y: car.y }, ctx.lowBeamParams, ctx.lowBeamRules);
+  hits.push(...lowBeamResult.hits);
 
   const wrongWayResult = checkWrongWay(state.wrongWay, car, ctx.oneWayLanes);
   hits.push(...wrongWayResult.hits);
@@ -777,6 +838,8 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
       hazards: hazardResult.states,
       busStops: busStopResult.state,
       motorway: motorwayResult.state,
+      lights,
+      lowBeam: lowBeamResult.state,
       score,
       ended,
     },
