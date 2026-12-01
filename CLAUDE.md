@@ -294,6 +294,23 @@ Conventions (parser: `src/core/world/tiled.ts`):
   way at give-way and stop signs. No give-way-to-the-right junctions, no
   oncoming traffic across the player's left turn, and no pedestrians at
   junction crossings before level 3.
+- Traffic density (`src/core/world/busyTraffic.ts`): a player setting,
+  Low or High, toggled with T on the level select and remembered; exam
+  practice always runs in High (`?traffic=high` in dev). Low is the route as
+  authored. High adds, deterministically from the planned path: a stream of
+  oncoming cars and buses on every road (spread along long country roads),
+  a car ahead and one coming up behind (single-lane roads only), two cars
+  on each other arm of every junction timed to arrive with the player
+  (give way, right-before-left, oncoming at turns), faster cars in the
+  motorway's left lane and traffic on the other carriageway, oncoming
+  cyclists, people on both pavements, and someone crossing the mouth of
+  each side road the player turns into (not at lights or roundabouts).
+  Extra cars appear at speed (`atSpeed`), never on top of anyone, and keep
+  the lane their next turn needs (vehicles never change lanes); one coming
+  up behind appears once the player has passed its start (`behindPlayer`).
+  AI traffic pulls out at a give-way only if no one with priority is due
+  within 7 s. Every route must also pass the careful
+  driver in High (`tests/regions/euDeHighTraffic.test.ts`).
 - Who gives way to whom at junctions is one function
   (`src/core/rules/priority.ts`: sign, priority side, oncoming when turning
   across); the player's rules and AI traffic both use it. AI traffic reads

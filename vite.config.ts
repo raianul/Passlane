@@ -10,5 +10,7 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',
+    // Whole route drives (careful driver, high traffic) take several seconds each.
+    testTimeout: 60000,
   },
 });

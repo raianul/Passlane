@@ -599,6 +599,7 @@ function playerAtJunction(ctx: DriveContext, state: DriveState, car: CarState, l
     junctionId: approach.junctionId,
     move: { entryHeading: approach.heading, turn, signed: approach.signed },
     secondsToJunction: secondsToEnter(remaining - ctx.carParams.length / 2, car.speed),
+    standing: Math.abs(car.speed) < 0.3,
   };
 }
 

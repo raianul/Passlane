@@ -48,6 +48,8 @@ export interface TrafficParams {
   indicateBefore: number;
   /** Lets anyone with priority go first who is in the junction or due within this time, s. */
   yieldGapSeconds: number;
+  /** Waiting this long at a give-way-to-the-right junction where everyone waits, it goes first, s. */
+  deadlockSeconds: number;
   /** Looks for traffic to give way to from this far before a junction, m. */
   yieldLookAhead: number;
   length: number;
@@ -68,7 +70,8 @@ export const DEFAULT_TRAFFIC_PARAMS: Readonly<TrafficParams> = {
   laneHalfWidth: 1.6,
   stopSignSeconds: 1,
   indicateBefore: 35,
-  yieldGapSeconds: 5,
+  yieldGapSeconds: 7,
+  deadlockSeconds: 4,
   yieldLookAhead: 40,
   length: 4.3,
   width: 1.8,
@@ -186,7 +189,7 @@ export function planVehicles(
         : spec.kind === 'bus'
           ? { ...params.bus }
           : { length: params.length, width: params.width };
-    const rolling = !spec.parked && lanes.find((l) => l.id === spec.laneIds[0])?.motorway === true;
+    const rolling = !spec.parked && (spec.atSpeed === true || lanes.find((l) => l.id === spec.laneIds[0])?.motorway === true);
     return { spec, path, startS: start?.s ?? 0, stops: stops.sort((a, b) => a.s - b.s), zebras: zebraStops, junctions: vehicleJunctions, body, rolling };
   });
 }
@@ -208,6 +211,12 @@ export interface VehicleState {
   cleared: readonly number[];
   /** Time standing at the current stop sign, s. */
   standing: number;
+  /** Time spent waiting to give way at the next junction, s (for breaking a deadlock). */
+  yielding: number;
+  /** The junction where it took its turn to break a deadlock, or null. */
+  waved: string | null;
+  /** How long it has stood still, s. */
+  stuck: number;
 }
 
 export function createVehicles(plans: readonly VehiclePlan[]): VehicleState[] {
@@ -223,6 +232,9 @@ export function createVehicles(plans: readonly VehiclePlan[]): VehicleState[] {
       indicator: null,
       cleared: [],
       standing: 0,
+      yielding: 0,
+      waved: null,
+      stuck: 0,
     };
   });
 }
@@ -261,6 +273,16 @@ function idm(v: number, desired: number, gap: number, leadSpeed: number, p: Traf
   return p.accel * (free - (sStar / gap) ** 2);
 }
 
+/** Slower than this counts as standing still, m/s. */
+const STILL = 0.3;
+/** Taking its turn in a deadlock, nobody else may be due in the junction within this time, s. */
+const CLEAR_SECONDS = 3;
+/** Flow traffic (generated, appearing at speed) stuck this long leaves the road: a jam never blocks a route for good, s. */
+const STUCK_SECONDS = 40;
+
+/** A vehicle appears only when nobody is within this distance of its start point, m. */
+const SPAWN_CLEARANCE = 12;
+
 export function stepTraffic(
   vehicles: readonly VehicleState[],
   plans: readonly VehiclePlan[],
@@ -279,6 +301,12 @@ export function stepTraffic(
       const due = time >= plan.spec.startSeconds;
       const near = plan.spec.triggerDistance === null || dist(player, plan.spec.start) <= plan.spec.triggerDistance;
       if (!due || !near) return v;
+      // Coming up behind the player: only once the player is far enough past the start point.
+      const behind = plan.spec.behindPlayer;
+      if (behind !== undefined && (player.x - v.x) * Math.cos(v.heading) + (player.y - v.y) * Math.sin(v.heading) < behind) return v;
+      // Flow traffic (appearing at speed) never appears on top of anyone: it waits until the spot is clear.
+      const clear = (u: { x: number; y: number }) => Math.hypot(u.x - v.x, u.y - v.y) > SPAWN_CLEARANCE;
+      if (plan.spec.atSpeed && (!clear(player) || vehicles.some((o, k) => k !== i && o.phase === 'driving' && !(plans[k] as VehiclePlan).spec.parked && !clear(o)))) return v;
       const speed = plan.rolling ? Math.min(plan.spec.speed, speedLimitAt(world.zones, world.speedLimits, v, v.heading, world.weatherCap).limit) : 0;
       return { ...v, phase: 'driving', speed };
     }
@@ -309,6 +337,8 @@ export function stepTraffic(
     // Red lights: stop at the line; at amber, stop only if that is still comfortable.
     let cleared = v.cleared;
     let standing = v.standing;
+    let yielding = v.yielding;
+    let waved = v.waved;
     plan.stops.forEach((stop, k) => {
       if (stop.s < front - 0.5) return;
       if (stop.kind === 'signal') {
@@ -343,16 +373,33 @@ export function stepTraffic(
         if (k === i || o.phase !== 'driving') return [];
         return (plans[k] as VehiclePlan).junctions
           .filter((j) => j.junctionId === nextJunction.junctionId)
-          .map((j) => ({ move: j.move, secondsToJunction: secondsToJunction(o, j, (plans[k] as VehiclePlan).body.length) }));
+          .map((j) => ({ move: j.move, secondsToJunction: secondsToJunction(o, j, (plans[k] as VehiclePlan).body.length), standing: o.speed < STILL, waited: o.yielding, rank: k }));
       });
       if (player.junction?.junctionId === nextJunction.junctionId) atJunction.push(player.junction);
-      const yieldTo = atJunction.some(
+      const blockers = atJunction.filter(
         (o) =>
           o.secondsToJunction !== null &&
           o.secondsToJunction < params.yieldGapSeconds &&
           mustYield(nextJunction.move, o.move, nextJunction.priority, world.priority) !== null,
       );
-      if (yieldTo) obstacle(nextJunction.s0 - 0.5);
+      // A give-way-to-the-right deadlock (everyone waiting for the one on their right): after a while,
+      // when everyone this car waits for is standing still, the one that has waited longest goes first
+      // (ties in a fixed order), as drivers settle it with a wave. The player is never waved past.
+      const waitedLonger = (o: OtherAtJunction) => o.waited !== undefined && (o.waited < yielding || (o.waited === yielding && (o.rank ?? -1) > i));
+      const deadlocked =
+        waved === nextJunction.junctionId ||
+        (nextJunction.priority === 'give-way-right' &&
+          yielding > params.deadlockSeconds &&
+          v.speed < STILL &&
+          blockers.every((o) => o.standing === true && waitedLonger(o)) &&
+          // Only when nobody at all is moving into the junction, so two never go at once.
+          atJunction.every((o) => o.standing === true || o.secondsToJunction === null || o.secondsToJunction > CLEAR_SECONDS));
+      // Once it has taken its turn it drives through (it doesn't stop again because the others look on).
+      if (deadlocked && blockers.length > 0) waved = nextJunction.junctionId;
+      if (blockers.length > 0 && !deadlocked) {
+        obstacle(nextJunction.s0 - 0.5);
+        yielding += dt;
+      } else if (blockers.length === 0) yielding = 0;
     }
 
     // Keep to the limit here and where the car would be after braking comfortably.
@@ -368,6 +415,8 @@ export function stepTraffic(
     const speed = Math.max(0, v.speed + a * dt);
     const s = v.s + speed * dt;
     if (s >= plan.path.length) return { ...v, phase: 'done', speed: 0, braking: false, indicator: null };
+    const stuck = speed < STILL ? v.stuck + dt : 0;
+    if (plan.spec.atSpeed && stuck > STUCK_SECONDS) return { ...v, phase: 'done', speed: 0, braking: false, indicator: null };
     const next = poseAt(plan.path, s);
 
     const turn = plan.path.spans.find((sp) => sp.turn && sp.turn !== 'straight' && sp.s1 > s && sp.s0 - (s + half) < params.indicateBefore);
@@ -380,6 +429,9 @@ export function stepTraffic(
       indicator: turn ? (turn.turn as IndicatorSide) : null,
       cleared,
       standing,
+      yielding,
+      waved,
+      stuck,
     };
   });
 }

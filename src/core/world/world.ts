@@ -302,6 +302,13 @@ export interface VehicleSpec {
   startSeconds: number;
   /** ...or, if set, once the player's car is this close to its start point, m. */
   triggerDistance: number | null;
+  /** It appears already moving at its speed (part of the flow of traffic), not from a standstill. */
+  atSpeed?: boolean;
+  /**
+   * It appears only once the player is at least this far past its start point, along its lane (a car
+   * that comes up behind the player), m.
+   */
+  behindPlayer?: number;
 }
 
 export interface Spawn {

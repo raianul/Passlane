@@ -12,7 +12,8 @@ import { isStringKey, t } from '../../i18n';
 import type { RouteRef } from '../events';
 import { activeLevels, activeProgression, activeRegion } from '../region';
 import { DEV_UNLOCK_ALL } from '../devFlags';
-import { loadProgress } from '../save';
+import { loadProgress, loadTraffic, saveTraffic } from '../save';
+import type { TrafficDensity } from '../../core/world/busyTraffic';
 
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const ROW_W = 470;
@@ -45,6 +46,8 @@ export class LevelSelectScene extends Phaser.Scene {
   private routeIndex = 0;
   private focus: 'levels' | 'routes' = 'levels';
   private layer!: Phaser.GameObjects.Container;
+  private traffic: TrafficDensity = 'low';
+  private trafficText!: Phaser.GameObjects.Text;
 
   constructor() {
     super('LevelSelect');
@@ -71,10 +74,17 @@ export class LevelSelectScene extends Phaser.Scene {
     this.add
       .text(this.scale.width - 60, 52, `${t('levels.help')}     ${t('levels.back')}`, { fontFamily: FONT, fontSize: '14px', color: COLORS.sub })
       .setOrigin(1, 0);
+    this.traffic = loadTraffic();
+    this.trafficText = this.add
+      .text(LIST_X, LIST_Y + (activeLevels.levels.length + 1) * (ROW_H + ROW_GAP) + 6, '', { fontFamily: FONT, fontSize: '16px', color: COLORS.sub })
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', () => this.toggleTraffic());
+    this.showTraffic();
     this.layer = this.add.container(0, 0);
     this.redraw();
 
     const kb = this.input.keyboard;
+    kb?.on('keydown-T', () => this.toggleTraffic());
     kb?.on('keydown-UP', () => this.move(-1));
     kb?.on('keydown-DOWN', () => this.move(1));
     kb?.on('keydown-RIGHT', () => this.enterRoutes());
@@ -102,6 +112,18 @@ export class LevelSelectScene extends Phaser.Scene {
       this.routeIndex = Phaser.Math.Clamp(this.routeIndex + delta, 0, Math.max(0, routes - 1));
     }
     this.redraw();
+  }
+
+  /** Traffic density for every route started from here (exam practice is always high). */
+  private toggleTraffic(): void {
+    this.traffic = this.traffic === 'low' ? 'high' : 'low';
+    saveTraffic(this.traffic);
+    this.showTraffic();
+  }
+
+  private showTraffic(): void {
+    this.trafficText.setText(t('levels.traffic', { density: t(`levels.traffic.${this.traffic}`) }));
+    this.trafficText.setColor(this.traffic === 'high' ? '#ffcc00' : COLORS.sub);
   }
 
   /** The exam row is selected (it sits after the levels). */
@@ -207,7 +229,7 @@ export class LevelSelectScene extends Phaser.Scene {
     card.setStrokeStyle(3, open ? COLORS.focus : 0x6b7280);
     const title = this.add.text(CARD_X + 24, LIST_Y + 22, t('levels.exam'), { fontFamily: FONT, fontSize: '22px', fontStyle: 'bold', color: open ? COLORS.text : COLORS.dim });
     const lines = [
-      t('levels.exam.about'),
+      `${t('levels.exam.about')} ${t('levels.exam.traffic')}`,
       rules.maxSerious === 0 ? t('levels.exam.rules-none', { percent: rules.minPercent }) : t('levels.exam.rules', { percent: rules.minPercent, serious: rules.maxSerious }),
       open ? (best ? t('levels.best', { percent: Math.round(best.bestPercent) }) : t('levels.exam.start')) : t('levels.exam.locked'),
     ];

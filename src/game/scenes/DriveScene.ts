@@ -11,6 +11,8 @@ import type { CameraMode } from '../../core/view/camera';
 import { averageConsumption, instantConsumption } from '../../core/sim/fuel';
 import { DRIVE_UPDATE, type DriveSnapshot, type ResultsData, type RouteRef } from '../events';
 import { loadMap } from '../maps';
+import { trafficFor } from '../traffic';
+import { withTraffic, type TrafficDensity } from '../../core/world/busyTraffic';
 import { KeyboardControls } from '../input';
 import { activeLevels, activeProgression, activeRegion, activeScoring } from '../region';
 import { cameraRotationFor, toPx } from '../render/scale';
@@ -93,6 +95,7 @@ export class DriveScene extends Phaser.Scene {
   /** Camera zoom, eased towards the one for the car's speed. */
   private viewZoom = VIEW.zoomStill;
   private route: RouteRef = { levelIndex: 0, routeIndex: 0 };
+  private traffic: TrafficDensity = 'low';
 
   constructor() {
     super('Drive');
@@ -116,7 +119,8 @@ export class DriveScene extends Phaser.Scene {
     this.triangleSprite = null;
     this.cameras.main.setBackgroundColor(0x86a06f);
 
-    const world = loadMap(mapName);
+    this.traffic = trafficFor(data);
+    const world = withTraffic(loadMap(mapName), this.traffic, { drivingSide: activeRegion.drivingSide, speedLimits: activeRegion.speedLimits });
     this.ctx = createDriveContext(world, activeRegion, activeScoring);
     this.drive = createDriveState(this.ctx, this.cameraMode);
     this.prevCar = this.drive.car;

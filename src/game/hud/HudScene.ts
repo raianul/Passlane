@@ -8,6 +8,7 @@ import type { IndicatorSide } from '../../core/sim/indicator';
 import { isStringKey, t } from '../../i18n';
 import { DRIVE_UPDATE, type DashboardAlert, type DriveSnapshot, type RouteRef } from '../events';
 import { activeLevels, activeProgression, activeRegion } from '../region';
+import { trafficFor } from '../traffic';
 
 const PANEL_COLOR = 0x1b1d22;
 const PANEL_ALPHA = 0.88;
@@ -137,7 +138,7 @@ export class HudScene extends Phaser.Scene {
       : '';
     this.add.text(badge.x + badge.width + 10, MARGIN + 14, label, {
       fontFamily: FONT,
-      fontSize: '14px',
+      fontSize: '13px',
       color: '#aab0bb',
     });
     this.scoreText = this.add.text(sx + 16, MARGIN + 38, '', {
@@ -147,6 +148,11 @@ export class HudScene extends Phaser.Scene {
       color: '#ffffff',
     });
     this.scoreBar = this.add.graphics({ x: sx + 16, y: MARGIN + SCORE_H - 22 });
+    if (trafficFor(route) === 'high') {
+      this.add
+        .text(sx + SCORE_W - 16, MARGIN + 48, t('hud.traffic.high'), { fontFamily: FONT, fontSize: '14px', fontStyle: 'bold', color: '#ffcc00' })
+        .setOrigin(1, 0);
+    }
 
     // Fault log, bottom right.
     const lx = width - MARGIN - LOG_W;

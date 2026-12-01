@@ -77,6 +77,11 @@ export interface OtherAtJunction {
   move: JunctionMove;
   /** Seconds until it enters the junction: 0 when inside, null when it isn't heading there (or has left). */
   secondsToJunction: number | null;
+  /** Standing still (waiting at the junction). */
+  standing?: boolean;
+  /** How long it has waited to give way there, s, and a fixed order to break ties (AI traffic only). */
+  waited?: number;
+  rank?: number;
 }
 
 interface Pass {
