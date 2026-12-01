@@ -62,6 +62,8 @@ export class HudScene extends Phaser.Scene {
   /** Fuel meter above the speed panel (eco routes only), made on the first snapshot that has fuel. */
   private fuelPanel: { main: Phaser.GameObjects.Text; sub: Phaser.GameObjects.Text; bar: Phaser.GameObjects.Graphics } | null = null;
   private speedPanelTop = 0;
+  /** Pass rules for this run: the route's, or the stricter exam rules. */
+  private passRules = activeProgression.route;
   /** Warning lamp panel (level 6), made when a lamp first comes on; above the fuel meter if there is one. */
   private warningPanel: { box: Phaser.GameObjects.Container; icon: Phaser.GameObjects.Graphics; title: Phaser.GameObjects.Text; hint: Phaser.GameObjects.Text; kind: DashboardAlert | null } | null = null;
   private shownLights: boolean | null = null;
@@ -122,7 +124,10 @@ export class HudScene extends Phaser.Scene {
       backgroundColor: '#ffcc00',
       padding: { x: 8, y: 3 },
     });
-    const label = level
+    this.passRules = route.exam !== undefined ? activeProgression.exam : activeProgression.route;
+    const label = route.exam !== undefined
+      ? t('hud.route.exam', { route: route.exam + 1, routes: activeLevels.exam.length })
+      : level
       ? t('hud.route.label', {
           level: level.number,
           topic: isStringKey(level.topicKey) ? t(level.topicKey) : level.topicKey,
@@ -313,7 +318,7 @@ export class HudScene extends Phaser.Scene {
     const key = `${score.points}|${score.log.length}|${maxScore}`;
     if (key === this.shownScore) return;
     this.shownScore = key;
-    const rules = activeProgression.route;
+    const rules = this.passRules;
 
     this.scoreText.setText(t('hud.score', { points: score.points, max: maxScore }));
     const result = evaluateRun(score, maxScore, true, rules, activeProgression.stars);

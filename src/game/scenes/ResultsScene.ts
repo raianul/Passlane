@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { nextRoute, recordRun } from '../../core/progression/progress';
+import { nextRoute, pickExamRoute, recordRun } from '../../core/progression/progress';
 import { isStringKey, t } from '../../i18n';
 import type { ResultsData, RouteRef } from '../events';
 import { activeLevels, activeProgression, activeRegion } from '../region';
@@ -100,15 +100,31 @@ export class ResultsScene extends Phaser.Scene {
 
     // Save the run (best result kept), then offer the next route if this one unlocked it.
     // A dev map run (?map=) is not a level route: don't save it.
-    const routeDef = data.route.map ? undefined : activeLevels.levels[data.route.levelIndex]?.routes[data.route.routeIndex];
+    const exam = data.route.exam;
+    const routeDef = data.route.map
+      ? undefined
+      : exam !== undefined
+        ? activeLevels.exam[exam]
+        : activeLevels.levels[data.route.levelIndex]?.routes[data.route.routeIndex];
     let progress = loadProgress(activeRegion.id);
     if (routeDef) {
       progress = recordRun(progress, routeDef.id, result);
       saveProgress(activeRegion.id, progress);
     }
-    const next = result.passed && routeDef ? nextRoute(activeLevels, progress, data.route.levelIndex, data.route.routeIndex) : null;
+    // Exam practice: Enter drives another exam route (picked at random), R the same one again.
+    const nextExam = exam !== undefined ? pickExamRoute(activeLevels, exam, Math.random()) : null;
+    const next =
+      nextExam !== null
+        ? { levelIndex: data.route.levelIndex, routeIndex: 0, exam: nextExam }
+        : result.passed && routeDef
+          ? nextRoute(activeLevels, progress, data.route.levelIndex, data.route.routeIndex)
+          : null;
     const enterGoesTo: RouteRef = next ?? data.route;
-    const help = [next ? t('results.next') : t('results.again'), ...(next ? [t('results.retry-key')] : []), t('results.levels')];
+    const help = [
+      nextExam !== null ? t('results.next-exam') : next ? t('results.next') : t('results.again'),
+      ...(next ? [t('results.retry-key')] : []),
+      t('results.levels'),
+    ];
     this.add
       .text(cx, height - 40, help.join('      '), { fontFamily: FONT, fontSize: '18px', color: '#e8eaee' })
       .setOrigin(0.5);

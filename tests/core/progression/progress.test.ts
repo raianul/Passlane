@@ -3,6 +3,8 @@ import { parseLevelsConfig, type LevelsConfig } from '../../../src/core/progress
 import type { RunResult } from '../../../src/core/progression/passRules';
 import {
   EMPTY_PROGRESS,
+  bestExamResult,
+  pickExamRoute,
   isExamUnlocked,
   isLevelComplete,
   isLevelUnlocked,
@@ -36,9 +38,16 @@ describe('levels.json', () => {
   it('eu-de parses, and every route map exists', () => {
     const config = parseLevelsConfig(euDeLevels);
     expect(config.levels).toHaveLength(7);
-    for (const route of config.levels.flatMap((l) => l.routes)) {
+    for (const route of [...config.levels.flatMap((l) => l.routes), ...config.exam]) {
       expect(MAP_NAMES.has(route.map), route.map).toBe(true);
     }
+    expect(config.exam.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('exam routes are optional, and share the id space with level routes', () => {
+    const lv = { id: 'L1', number: 1, topicKey: 'k', routes: routes(1) };
+    expect(parseLevelsConfig({ routesPerLevel: 3, levels: [lv] }).exam).toEqual([]);
+    expect(() => parseLevelsConfig({ routesPerLevel: 3, levels: [lv], exam: [{ id: (routes(1)[0] as { id: string }).id, map: 'x' }] })).toThrow(/duplicate/);
   });
 
   it('rejects a level with the wrong number of routes, out-of-order numbers, and duplicate ids', () => {
@@ -117,5 +126,25 @@ describe('parseProgress', () => {
   it('treats garbage as no progress', () => {
     expect(parseProgress(null)).toEqual(EMPTY_PROGRESS);
     expect(parseProgress({ routes: 5 })).toEqual(EMPTY_PROGRESS);
+  });
+});
+
+describe('exam practice', () => {
+  const config = parseLevelsConfig(euDeLevels);
+
+  it('picks any route of the pool at random, but never the one just driven', () => {
+    const n = config.exam.length;
+    const picks = new Set(Array.from({ length: 50 }, (_, i) => pickExamRoute(config, null, i / 50)));
+    expect(picks.size).toBe(n);
+    for (let prev = 0; prev < n; prev++) {
+      for (let i = 0; i < 50; i++) expect(pickExamRoute(config, prev, i / 50)).not.toBe(prev);
+    }
+    expect(pickExamRoute({ ...config, exam: [] }, null, 0.5)).toBeNull();
+  });
+
+  it('the best exam result is the best over all exam routes', () => {
+    expect(bestExamResult(config, EMPTY_PROGRESS)).toBeNull();
+    const p = recordRun(recordRun(EMPTY_PROGRESS, 'EXAM-1', fail(60)), 'EXAM-2', pass(88, 2));
+    expect(bestExamResult(config, p)).toEqual({ passed: true, bestPercent: 88, bestStars: 2 });
   });
 });

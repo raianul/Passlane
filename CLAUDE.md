@@ -129,6 +129,9 @@ Each region folder holds:
   scripted events, decision moments). `levels/levels.json` lists the levels
   in order, each with `topicKey` and exactly `routesPerLevel` routes
   (`id`, `map` = file name in `src/maps`), or none while not built yet.
+  An `exam` list holds the exam practice routes (mixing all levels); one is
+  picked at random each time (never the one just driven), and runs are
+  judged by the exam rules in `progression.json`.
 - `signs/`: sign sprites and their IDs
 - `strings/`: localized UI text and fault explanations
 

@@ -54,6 +54,30 @@ export function isExamUnlocked(levels: LevelsConfig, progress: Progress): boolea
   return levels.levels.length > 0 && levels.levels.every((_, i) => isLevelComplete(levels, progress, i));
 }
 
+/**
+ * Picks an exam practice route: `random` in [0, 1) chooses among the pool,
+ * never the one just driven (`previous`) when there is another. Null if the
+ * pool is empty.
+ */
+export function pickExamRoute(levels: LevelsConfig, previous: number | null, random: number): number | null {
+  const n = levels.exam.length;
+  if (n === 0) return null;
+  if (n === 1 || previous === null) return Math.min(n - 1, Math.floor(random * n));
+  const k = Math.min(n - 2, Math.floor(random * (n - 1)));
+  return k >= previous ? k + 1 : k;
+}
+
+/** Best exam practice result so far, over all exam routes (for the level select). */
+export function bestExamResult(levels: LevelsConfig, progress: Progress): RouteProgress | null {
+  const runs = levels.exam.map((r) => progress.routes[r.id]).filter((r): r is RouteProgress => r !== undefined);
+  if (runs.length === 0) return null;
+  return {
+    passed: runs.some((r) => r.passed),
+    bestPercent: Math.max(...runs.map((r) => r.bestPercent)),
+    bestStars: Math.max(...runs.map((r) => r.bestStars)),
+  };
+}
+
 /** The route after this one, if it is unlocked now: the next route of the level, or the first of the next level. */
 export function nextRoute(
   levels: LevelsConfig,

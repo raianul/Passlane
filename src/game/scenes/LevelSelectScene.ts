@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import {
+  bestExamResult,
   isExamUnlocked,
+  pickExamRoute,
   isLevelComplete,
   isLevelUnlocked,
   isRouteUnlocked,
@@ -8,7 +10,7 @@ import {
 } from '../../core/progression/progress';
 import { isStringKey, t } from '../../i18n';
 import type { RouteRef } from '../events';
-import { activeLevels, activeRegion } from '../region';
+import { activeLevels, activeProgression, activeRegion } from '../region';
 import { DEV_UNLOCK_ALL } from '../devFlags';
 import { loadProgress } from '../save';
 
@@ -78,7 +80,7 @@ export class LevelSelectScene extends Phaser.Scene {
     kb?.on('keydown-RIGHT', () => this.enterRoutes());
     kb?.on('keydown-LEFT', () => this.back());
     kb?.on('keydown-ESC', () => this.back());
-    kb?.on('keydown-ENTER', () => (this.focus === 'levels' ? this.enterRoutes() : this.startRoute(this.routeIndex)));
+    kb?.on('keydown-ENTER', () => (this.focus === 'routes' ? this.startRoute(this.routeIndex) : this.isExamRow() ? this.startExam() : this.enterRoutes()));
   }
 
   /** The furthest level the player can play, to open the screen there. */
@@ -102,8 +104,27 @@ export class LevelSelectScene extends Phaser.Scene {
     this.redraw();
   }
 
+  /** The exam row is selected (it sits after the levels). */
+  private isExamRow(): boolean {
+    return this.levelIndex === activeLevels.levels.length;
+  }
+
+  private examOpen(): boolean {
+    return activeLevels.exam.length > 0 && (DEV_UNLOCK_ALL || isExamUnlocked(activeLevels, this.progress));
+  }
+
+  /** Exam practice: a random route from the pool, judged by the exam rules. */
+  private startExam(): void {
+    if (!this.examOpen()) return;
+    const exam = pickExamRoute(activeLevels, null, Math.random());
+    if (exam === null) return;
+    const ref: RouteRef = { levelIndex: activeLevels.levels.length, routeIndex: 0, exam };
+    this.scene.start('Drive', ref);
+  }
+
   private enterRoutes(): void {
     if (this.focus === 'routes') return;
+    if (this.isExamRow()) return this.startExam();
     if (!this.routeOpen(this.levelIndex, 0)) return;
     this.focus = 'routes';
     this.redraw();
@@ -140,9 +161,15 @@ export class LevelSelectScene extends Phaser.Scene {
         this.redraw();
       });
     });
-    const exam = isExamUnlocked(activeLevels, this.progress);
-    // TODO(after V1): exam practice routes.
-    this.row(levels.length, t('levels.exam'), exam ? t('levels.soon') : t('levels.locked'), false, () => undefined);
+    const examOpen = this.examOpen();
+    const examBest = bestExamResult(activeLevels, this.progress);
+    const examStatus = !examOpen ? t('levels.locked') : examBest?.passed ? '✓' : '';
+    this.row(levels.length, t('levels.exam'), examStatus, examOpen, () => {
+      this.levelIndex = levels.length;
+      this.focus = 'levels';
+      this.redraw();
+    });
+    if (this.isExamRow()) this.drawExamCard(examOpen, examBest);
 
     this.drawRoutes();
   }
@@ -167,6 +194,25 @@ export class LevelSelectScene extends Phaser.Scene {
       .text(LIST_X + ROW_W - 18, y + ROW_H / 2, status, { fontFamily: FONT, fontSize: '15px', color: status === '✓' ? '#34c759' : COLORS.dim })
       .setOrigin(1, 0.5);
     this.layer.add([bg, text, right]);
+  }
+
+  /** What exam practice is, its pass rules and the best result so far. */
+  private drawExamCard(open: boolean, best: ReturnType<typeof bestExamResult>): void {
+    const rules = activeProgression.exam;
+    const card = this.add
+      .rectangle(CARD_X, LIST_Y, CARD_W, CARD_H + 60, open ? COLORS.row : COLORS.rowLocked)
+      .setOrigin(0)
+      .setInteractive({ useHandCursor: open })
+      .on('pointerdown', () => this.startExam());
+    card.setStrokeStyle(3, open ? COLORS.focus : 0x6b7280);
+    const title = this.add.text(CARD_X + 24, LIST_Y + 22, t('levels.exam'), { fontFamily: FONT, fontSize: '22px', fontStyle: 'bold', color: open ? COLORS.text : COLORS.dim });
+    const lines = [
+      t('levels.exam.about'),
+      rules.maxSerious === 0 ? t('levels.exam.rules-none', { percent: rules.minPercent }) : t('levels.exam.rules', { percent: rules.minPercent, serious: rules.maxSerious }),
+      open ? (best ? t('levels.best', { percent: Math.round(best.bestPercent) }) : t('levels.exam.start')) : t('levels.exam.locked'),
+    ];
+    const sub = this.add.text(CARD_X + 24, LIST_Y + 60, lines.join('\n'), { fontFamily: FONT, fontSize: '16px', color: COLORS.sub, lineSpacing: 8, wordWrap: { width: CARD_W - 48 } });
+    this.layer.add([card, title, sub]);
   }
 
   private drawRoutes(): void {

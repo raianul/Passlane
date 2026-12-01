@@ -42,6 +42,8 @@ export interface RouteRef {
   routeIndex: number;
   /** Dev only (?map=): drive this map instead of the route's. Not saved. */
   map?: string;
+  /** Exam practice: index into the exam route pool (levelIndex/routeIndex are then unused). */
+  exam?: number;
 }
 
 /** What the Drive scene hands the Results scene when a run ends. */

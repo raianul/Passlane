@@ -23,6 +23,8 @@ export interface LevelsConfig {
   levels: LevelDef[];
   /** Routes per complete level. */
   routesPerLevel: number;
+  /** Exam practice: routes mixing rules from all levels; one is picked at random each time. */
+  exam: RouteDef[];
 }
 
 export function parseLevelsConfig(raw: unknown): LevelsConfig {
@@ -45,17 +47,21 @@ export function parseLevelsConfig(raw: unknown): LevelsConfig {
     if (l.routes.length !== 0 && l.routes.length !== routesPerLevel) {
       throw new Error(`${where}: needs ${routesPerLevel} routes (or none while it is not built)`);
     }
-    const routes = l.routes.map((rt: unknown, k: number): RouteDef => {
-      const rw = `${where} route ${k + 1}`;
-      if (typeof rt !== 'object' || rt === null) throw new Error(`${rw}: expected an object`);
-      const o = rt as Record<string, unknown>;
-      if (typeof o.id !== 'string' || o.id === '') throw new Error(`${rw}: "id" is required`);
-      if (typeof o.map !== 'string' || o.map === '') throw new Error(`${rw}: "map" is required`);
-      if (ids.has(o.id)) throw new Error(`${rw}: duplicate route id "${o.id}"`);
-      ids.add(o.id);
-      return { id: o.id, map: o.map };
-    });
+    const routes = l.routes.map((rt: unknown, k: number): RouteDef => parseRoute(rt, `${where} route ${k + 1}`, ids));
     return { id: l.id, number: l.number as number, topicKey: l.topicKey, routes };
   });
-  return { levels, routesPerLevel };
+  const rawExam = r.exam ?? [];
+  if (!Array.isArray(rawExam)) throw new Error('levels.json: "exam" must be an array of routes');
+  const exam = rawExam.map((rt: unknown, k: number) => parseRoute(rt, `levels.json exam route ${k + 1}`, ids));
+  return { levels, routesPerLevel, exam };
+}
+
+function parseRoute(rt: unknown, rw: string, ids: Set<string>): RouteDef {
+  if (typeof rt !== 'object' || rt === null) throw new Error(`${rw}: expected an object`);
+  const o = rt as Record<string, unknown>;
+  if (typeof o.id !== 'string' || o.id === '') throw new Error(`${rw}: "id" is required`);
+  if (typeof o.map !== 'string' || o.map === '') throw new Error(`${rw}: "map" is required`);
+  if (ids.has(o.id)) throw new Error(`${rw}: duplicate route id "${o.id}"`);
+  ids.add(o.id);
+  return { id: o.id, map: o.map };
 }

@@ -100,7 +100,7 @@ export class DriveScene extends Phaser.Scene {
 
   create(data: RouteRef): void {
     this.route = data;
-    const routeDef = activeLevels.levels[data.levelIndex]?.routes[data.routeIndex];
+    const routeDef = data.exam !== undefined ? activeLevels.exam[data.exam] : activeLevels.levels[data.levelIndex]?.routes[data.routeIndex];
     const mapName = data.map ?? routeDef?.map;
     if (!mapName) throw new Error(`No route ${data.routeIndex + 1} in level ${data.levelIndex + 1}`);
     // The scene object is reused when a run restarts: reset per-run fields.
@@ -258,7 +258,8 @@ export class DriveScene extends Phaser.Scene {
       score,
       maxScore: this.ctx.maxScore,
       fuel: this.ctx.eco ? { average: averageConsumption(this.drive.fuel), target: this.ctx.fuelTarget } : null,
-      result: evaluateRun(score, this.ctx.maxScore, ended === 'arrived', activeProgression.route, activeProgression.stars),
+      // Exam practice is judged by the stricter exam rules (CLAUDE.md, Progression).
+      result: evaluateRun(score, this.ctx.maxScore, ended === 'arrived', this.route.exam !== undefined ? activeProgression.exam : activeProgression.route, activeProgression.stars),
     };
     this.time.delayedCall(RESULTS_DELAY_MS, () => {
       this.scene.stop('Hud');
