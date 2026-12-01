@@ -45,7 +45,7 @@ import {
   type OtherAtJunction,
 } from '../rules/giveWay';
 import type { PriorityRules } from '../rules/priority';
-import { distanceAlong, pointInPolygon, polylineLength, projectOnPolyline } from '../geometry';
+import { pointAtDistance, distanceAlong, pointInPolygon, polylineLength, projectOnPolyline } from '../geometry';
 import { INITIAL_NO_OVERTAKING_STATE, checkNoOvertaking, type NoOvertakingParams, type NoOvertakingState } from '../rules/noOvertaking';
 import { DEFAULT_HAZARD_TIMING, createHazards, hazardActors, stepHazards, type HazardContext, type HazardParams, type HazardState } from '../events/hazards';
 import { INITIAL_BUS_STOP_STATE, checkBusStops, type BusStopParams, type BusStopState } from '../rules/busStop';
@@ -79,6 +79,7 @@ import {
   type StopSignRules,
   type StopSignState,
 } from '../rules/stopSign';
+import { INITIAL_BREAKDOWN_STATE, checkBreakdown, engineDead, type BreakdownParams, type BreakdownRules, type BreakdownState } from '../rules/breakdown';
 import { checkEmergencyStop, initialEmergencyStop, type EmergencyStopParams, type EmergencyStopRules, type EmergencyStopState } from '../rules/emergencyStop';
 import { INITIAL_TUNNEL_STATE, checkTunnel, type TunnelRules, type TunnelState } from '../rules/tunnel';
 import { INITIAL_WARNING_LAMP_STATE, atRoadSide, checkWarningLamp, type WarningLampParams, type WarningLampRules, type WarningLampState } from '../rules/warningLamp';
@@ -206,6 +207,10 @@ export interface DriveContext {
   tunnelRules: TunnelRules;
   emergencyStopParams: EmergencyStopParams;
   emergencyStopRules: EmergencyStopRules;
+  breakdownParams: BreakdownParams;
+  breakdownRules: BreakdownRules;
+  /** How far back along the road the warning triangle is set down, m. */
+  triangleDistance: number;
 }
 
 const FOG_SPEEDING_IDS = { minor: RULE_IDS.fogSpeedMinor, serious: RULE_IDS.fogSpeedSerious };
@@ -246,6 +251,19 @@ export function createDriveContext(
   };
   // Low beam in fog or heavy rain (§17 Abs. 3), and at dusk (§17 Abs. 1).
   const needsLowBeam = lowBeamRequired(world.weather, lowBeamParams.lowBeamVisibility) || world.daylight === 'dusk';
+  const breakdownRules: BreakdownRules = {
+    hazardLights: isRuleEnabled(region, RULE_IDS.breakdownHazardLights),
+    hazardLightsLate: isRuleEnabled(region, RULE_IDS.breakdownHazardLightsLate),
+    stoppedAtSide: isRuleEnabled(region, RULE_IDS.breakdownStoppedAtSide),
+    stoppedInLane: isRuleEnabled(region, RULE_IDS.breakdownStoppedInLane),
+    triangle: isRuleEnabled(region, RULE_IDS.breakdownTriangle),
+    triangleMissing: isRuleEnabled(region, RULE_IDS.breakdownTriangleMissing),
+  };
+  const breakdownParams: BreakdownParams = {
+    hazardSeconds: breakdownRules.hazardLightsLate ? ruleParam(region, RULE_IDS.breakdownHazardLightsLate, 'withinSeconds') : Infinity,
+    triangleSeconds: breakdownRules.triangleMissing ? ruleParam(region, RULE_IDS.breakdownTriangleMissing, 'withinSeconds') : Infinity,
+  };
+  const triangleDistance = breakdownRules.triangle ? ruleParam(region, RULE_IDS.breakdownTriangle, 'distanceM') : 100;
   const emergencyStopRules: EmergencyStopRules = {
     stopped: isRuleEnabled(region, RULE_IDS.emergencyStopped),
     collision: isRuleEnabled(region, RULE_IDS.obstacleCollision),
@@ -342,6 +360,7 @@ export function createDriveContext(
     fuelTarget: fuelTarget !== null,
     warningLamps: world.warningLamps.length,
     obstacles: world.obstacles.length,
+    breakdowns: world.breakdowns.length,
     tunnels: world.zones.filter((z) => z.type === 'tunnel').map((z) => z.polygon),
     rewardPoints: (ruleId) => {
       const entry = scoring.get(ruleId);
@@ -482,9 +501,27 @@ export function createDriveContext(
     warningLampRules,
     emergencyStopParams,
     emergencyStopRules,
+    breakdownParams,
+    breakdownRules,
+    triangleDistance,
     tunnelRules: { reward: isRuleEnabled(region, RULE_IDS.tunnelLowBeam), missing: isRuleEnabled(region, RULE_IDS.tunnelLowBeamMissing) },
   };
 }
+
+/** Where the warning triangle goes: `distance` m back along the car's lane, near its kerb edge. */
+function triangleSpot(lane: Lane, car: Vec2, distance: number, drivingSide: 'left' | 'right'): Vec2 | null {
+  const proj = projectOnPolyline(car, lane.points);
+  if (!proj) return null;
+  const back = Math.max(0, distanceAlong(lane.points, proj) - distance);
+  const p = pointAtDistance(lane.points, back);
+  const q = pointAtDistance(lane.points, back + 1);
+  const h = Math.atan2(q.y - p.y, q.x - p.x);
+  const off = (drivingSide === 'right' ? 1 : -1) * (lane.width / 2 - TRIANGLE_FROM_EDGE);
+  return { x: p.x - Math.sin(h) * off, y: p.y + Math.cos(h) * off };
+}
+
+/** The warning triangle stands this far in from the lane's kerb edge, m. */
+const TRIANGLE_FROM_EDGE = 0.6;
 
 function motorwayContext(world: World, region: RegionRules, graph: RoadGraph): MotorwayContext {
   const rules = {
@@ -589,6 +626,7 @@ export interface DriveState {
   warningLamp: WarningLampState;
   tunnel: TunnelState;
   emergencyStop: EmergencyStopState;
+  breakdown: BreakdownState;
   eco: EcoState;
   fuel: FuelState;
   score: ScoreState;
@@ -641,6 +679,7 @@ export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): Dri
     warningLamp: INITIAL_WARNING_LAMP_STATE,
     tunnel: INITIAL_TUNNEL_STATE,
     emergencyStop: initialEmergencyStop(ctx.world.obstacles),
+    breakdown: INITIAL_BREAKDOWN_STATE,
     eco: INITIAL_ECO_STATE,
     fuel: INITIAL_FUEL,
     score: INITIAL_SCORE,
@@ -658,6 +697,8 @@ export interface DriveInput {
   engineTap?: boolean;
   /** Hazard warning light switch tap this step: on or off. */
   hazardTap?: boolean;
+  /** Put the warning triangle out this step (T; after a breakdown). */
+  triangleTap?: boolean;
   cameraMode: CameraMode;
 }
 
@@ -670,7 +711,8 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
   if (state.ended) return { state, events: [] };
   const time = state.time + dt;
   // The engine is switched on or off only at a standstill; without it there is no drive.
-  const engineOn = input.engineTap && isStopped(state.car, ctx.carParams) ? !state.engineOn : state.engineOn;
+  // After a breakdown the engine is dead: it stops at once and can't be started.
+  const engineOn = engineDead(state.breakdown) ? false : input.engineTap && isStopped(state.car, ctx.carParams) ? !state.engineOn : state.engineOn;
   const carInput = engineOn ? input.car : { ...input.car, throttle: 0 };
   const driveAccel = driveAcceleration(state.car.speed, state.car.gear, carInput.throttle, ctx.carParams);
   const car = stepCar(state.car, carInput, ctx.carParams, dt);
@@ -895,6 +937,25 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
           ctx.emergencyStopRules,
         );
   hits.push(...emergencyResult.hits);
+  const breakdownResult =
+    ctx.world.breakdowns.length === 0
+      ? { state: state.breakdown, hits: [] }
+      : checkBreakdown(
+          state.breakdown,
+          ctx.world.breakdowns,
+          {
+            time,
+            position: car,
+            stopped,
+            atSide: stopped && atRoadSide(ctx.world, ctx.graph, ctx.region.drivingSide, car, junction !== null),
+            hazardLightsOn: hazardLightsSince !== null,
+            triangleTap: input.triangleTap ?? false,
+            triangleSpot: input.triangleTap && lane ? triangleSpot(lane.lane, car, ctx.triangleDistance, ctx.region.drivingSide) : null,
+          },
+          ctx.breakdownParams,
+          ctx.breakdownRules,
+        );
+  hits.push(...breakdownResult.hits);
 
   const wrongWayResult = checkWrongWay(state.wrongWay, car, ctx.oneWayLanes);
   hits.push(...wrongWayResult.hits);
@@ -953,9 +1014,10 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
   // dealt with the last warning lamp (stopped at the side, engine off: the lesson is over).
   const lampsDone = ctx.world.warningLamps.length > 0 && warningResult.state.phase === 'done' && warningResult.state.next === ctx.world.warningLamps.length;
   const obstaclesDone = ctx.world.obstacles.length > 0 && emergencyResult.state.phases.every((p) => p === 'done');
+  const breakdownDone = ctx.world.breakdowns.length > 0 && breakdownResult.state.phase === 'done';
   const ended: RunEnd | null = events.some((e) => e.severity === 'critical')
     ? 'critical'
-    : (navResult.nav.arrived && ctx.nav.hasFinish) || lampsDone || obstaclesDone
+    : (navResult.nav.arrived && ctx.nav.hasFinish) || lampsDone || obstaclesDone || breakdownDone
       ? 'arrived'
       : null;
 
@@ -998,6 +1060,7 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
       tunnel: tunnelResult.state,
       hazardLightsSince,
       emergencyStop: emergencyResult.state,
+      breakdown: breakdownResult.state,
       eco: ecoResult.state,
       fuel,
       score,

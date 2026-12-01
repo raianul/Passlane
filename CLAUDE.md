@@ -230,6 +230,9 @@ Conventions (parser: `src/core/world/tiled.ts`):
   `tree`) with `headingDeg` (its long side), `length`, `width` and
   `triggerDistance`: it comes down across the lane when the car is that
   close. Builder: `obstacle(id, road, dir, at, triggerDistance)`.
+- `breakdowns` layer (level 7): a point with `triggerDistance`: the engine
+  dies when the car is that close and can't be restarted. Builder:
+  `breakdown(id, road, dir, at, triggerDistance)`.
 - Map property `daylight` (`day` or `dusk`; builder `dusk()`): at dusk low
   beam is required (§17 Abs. 1) and the view is dimmed.
 - Eco routes (level 5): map property `eco: true` (the engine starts off,
@@ -361,6 +364,12 @@ indicator (late if switched on mid-crossing). Staying on a line longer than
   (parking strip, or the kerb side of the outermost lane, not in a junction)
   within the time, then switch the engine off; that ends the drive. Driving
   on is serious; leaving the engine running a minor fault
+- **Breakdown** (`src/core/rules/breakdown.ts`, level 7, StVO §15): when
+  the engine dies, hazard lights on at once (reward, or a fault after a few
+  seconds), roll to the side before stopping (reward, or a fault for
+  stopping in the lane), then the warning triangle out with T (reward; the
+  game sets it down about 100 m back; forgetting it is serious); that ends
+  the drive
 - **Emergency stop** (`src/core/rules/emergencyStop.ts`, level 6): stop
   before an obstacle that suddenly blocks the lane (reward; hitting it is
   critical), then hazard lights on within the time (reward, or a fault);
@@ -504,7 +513,8 @@ After V1:
     (for example "Serious 0/1"), plus a pass status line.
   - Controls: W accelerate, A/D steer, Space (or S) brake, Left/Right
     arrow for the left/right indicator, Up arrow for the hazard lights
-    (both sides flash; they don't count as an indicator), L low beam, E engine on/off (only
+    (both sides flash; they don't count as an indicator), T to put out the
+    warning triangle (after a breakdown, when stopped), L low beam, E engine on/off (only
     when stopped), H handbrake, R to switch between
     drive and reverse (only when stopped; automatic gearbox, so braking
     never turns into reversing), V to switch camera view, Esc to pause.

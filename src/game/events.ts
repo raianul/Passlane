@@ -7,6 +7,9 @@ import type { IndicatorSide } from '../core/sim/indicator';
 import type { CameraMode } from '../core/view/camera';
 import type { WarningLampKind } from '../core/world/world';
 
+/** What the dashboard alert panel can show. */
+export type DashboardAlert = WarningLampKind | 'engine-failure';
+
 /** Event the Drive scene emits on game.events every frame; the HUD listens. */
 export const DRIVE_UPDATE = 'drive:update';
 
@@ -20,8 +23,8 @@ export interface DriveSnapshot {
   lights: boolean;
   /** The engine is running. */
   engineOn: boolean;
-  /** A red warning lamp lit on the dashboard (level 6), or null. */
-  warningLamp: WarningLampKind | null;
+  /** A red alert on the dashboard: a warning lamp (level 6) or the engine failing (level 7), or null. */
+  warningLamp: DashboardAlert | null;
   /** Fuel meter, on eco routes only (level 5): consumption now (l/100 km, or l/h when standing), the average and the target. */
   fuel: { instant: number | null; perHour: number; average: number | null; target: number | null } | null;
   /** Rule events from the sim steps run this frame (usually none). */

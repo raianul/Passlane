@@ -309,6 +309,36 @@
       "severity": "minor",
       "points": -10,
       "messageKey": "fault.hazard.warning-lights-missing"
+    },
+    "breakdown.hazard-lights": {
+      "severity": "reward",
+      "points": 10,
+      "messageKey": "reward.breakdown.hazard-lights"
+    },
+    "breakdown.hazard-lights-late": {
+      "severity": "minor",
+      "points": -10,
+      "messageKey": "fault.breakdown.hazard-lights-late"
+    },
+    "breakdown.stopped-at-side": {
+      "severity": "reward",
+      "points": 10,
+      "messageKey": "reward.breakdown.stopped-at-side"
+    },
+    "breakdown.stopped-in-lane": {
+      "severity": "minor",
+      "points": -10,
+      "messageKey": "fault.breakdown.stopped-in-lane"
+    },
+    "breakdown.warning-triangle": {
+      "severity": "reward",
+      "points": 20,
+      "messageKey": "reward.breakdown.warning-triangle"
+    },
+    "breakdown.warning-triangle-missing": {
+      "severity": "serious",
+      "points": -30,
+      "messageKey": "fault.breakdown.warning-triangle-missing"
     }
   }
 }

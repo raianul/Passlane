@@ -319,6 +319,7 @@ export class MapBuilder {
   private ecoSpec: { fuelTarget: number | null } | null = null;
   private readonly obstacles: { id: string; road: string; dir: Dir; at: number; triggerDistance: number }[] = [];
   private duskSpec = false;
+  private readonly breakdowns: { id: string; road: string; dir: Dir; at: number; triggerDistance: number }[] = [];
   private readonly warningLamps: { id: string; kind: 'oil-pressure'; road: string; dir: Dir; at: number; triggerDistance: number }[] = [];
   private readonly junctionCrossings: { id: string; road: string; node: string }[] = [];
   private readonly pedestrians: {
@@ -602,6 +603,13 @@ export class MapBuilder {
   obstacle(id: string, road: string, dir: Dir, at: number, triggerDistance: number): this {
     this.getRoad(road);
     this.obstacles.push({ id, road, dir, at, triggerDistance });
+    return this;
+  }
+
+  /** The engine dies when the car is within `triggerDistance` of the point `at` m along lane 1 of `dir` (level 7). */
+  breakdown(id: string, road: string, dir: Dir, at: number, triggerDistance: number): this {
+    this.getRoad(road);
+    this.breakdowns.push({ id, road, dir, at, triggerDistance });
     return this;
   }
 
@@ -1253,6 +1261,9 @@ export class MapBuilder {
         prop('triggerDistance', 'float', o.triggerDistance),
       ]);
     });
+    const breakdownObjs = this.breakdowns.map((b) =>
+      point(b.id, '', pointAt(this.lanePoints(b.road, b.dir, 1), b.at).p, [prop('triggerDistance', 'float', b.triggerDistance)]),
+    );
     const warningObjs = this.warningLamps.map((w) =>
       point(w.id, w.kind, pointAt(this.lanePoints(w.road, w.dir, 1), w.at).p, [prop('triggerDistance', 'float', w.triggerDistance)]),
     );
@@ -1282,7 +1293,7 @@ export class MapBuilder {
       height: tiles,
       tilewidth: tile,
       tileheight: tile,
-      nextlayerid: 15,
+      nextlayerid: 16,
       nextobjectid: nextId,
       properties: [
         prop('pixelsPerMeter', 'float', ppm),
@@ -1308,6 +1319,7 @@ export class MapBuilder {
         layer(11, 'hazards', hazardObjs),
         layer(13, 'warnings', warningObjs),
         layer(14, 'obstacles', obstacleObjs),
+        layer(15, 'breakdowns', breakdownObjs),
       ],
     };
   }

@@ -27,6 +27,7 @@ import {
   DAYLIGHTS,
   type Daylight,
   type ObstacleSpec,
+  type BreakdownSpec,
   type WarningLampKind,
   type WarningLampSpec,
   type Roundabout,
@@ -99,6 +100,8 @@ import {
  * - `obstacles` layer (optional, level 6): points at an obstacle's centre
  *   with `headingDeg` (its long side), `length`, `width` (m) and
  *   `triggerDistance` (m: it appears when the car is this close).
+ * - `breakdowns` layer (optional, level 7): points with `triggerDistance`
+ *   (m): the engine dies when the car is this close.
  * - Optional map property `daylight` (day or dusk; default day).
  * - `route` layer: a point object named `start` with property `headingDeg`
  *   (compass degrees: 0 = north, 90 = east); optional points `wp1`, `wp2`, ...
@@ -456,6 +459,14 @@ export function parseTiledMap(raw: unknown): World {
     return { id: obj.name || `warning-${obj.id}`, kind: kind as WarningLampKind, position: { x: obj.x / ppm, y: obj.y / ppm }, triggerDistance };
   });
 
+  const breakdowns: BreakdownSpec[] = objectLayer(layers, 'breakdowns', false).map((obj) => {
+    const where = objectLabel('breakdowns', obj);
+    if (!obj.point) fail(`${where} must be a point`);
+    const triggerDistance = numberProp(obj.properties, 'triggerDistance', where);
+    if (!(triggerDistance > 0)) fail(`${where}: triggerDistance must be positive`);
+    return { id: obj.name || `breakdown-${obj.id}`, position: { x: obj.x / ppm, y: obj.y / ppm }, triggerDistance };
+  });
+
   const obstacles: ObstacleSpec[] = objectLayer(layers, 'obstacles', false).map((obj) => {
     const where = objectLabel('obstacles', obj);
     if (!obj.point) fail(`${where} must be a point (its centre)`);
@@ -548,6 +559,7 @@ export function parseTiledMap(raw: unknown): World {
     hazards,
     warningLamps,
     obstacles,
+    breakdowns,
     spawn,
     route,
     weather,

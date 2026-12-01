@@ -5,9 +5,8 @@ import type { ScoreState } from '../../core/scoring/score';
 import { navDistanceToDisplay, speedToDisplay } from '../../core/units';
 import type { RuleEvent } from '../../core/rules/types';
 import type { IndicatorSide } from '../../core/sim/indicator';
-import type { WarningLampKind } from '../../core/world/world';
 import { isStringKey, t } from '../../i18n';
-import { DRIVE_UPDATE, type DriveSnapshot, type RouteRef } from '../events';
+import { DRIVE_UPDATE, type DashboardAlert, type DriveSnapshot, type RouteRef } from '../events';
 import { activeLevels, activeProgression, activeRegion } from '../region';
 
 const PANEL_COLOR = 0x1b1d22;
@@ -64,7 +63,7 @@ export class HudScene extends Phaser.Scene {
   private fuelPanel: { main: Phaser.GameObjects.Text; sub: Phaser.GameObjects.Text; bar: Phaser.GameObjects.Graphics } | null = null;
   private speedPanelTop = 0;
   /** Warning lamp panel (level 6), made when a lamp first comes on; above the fuel meter if there is one. */
-  private warningPanel: Phaser.GameObjects.Container | null = null;
+  private warningPanel: { box: Phaser.GameObjects.Container; icon: Phaser.GameObjects.Graphics; title: Phaser.GameObjects.Text; hint: Phaser.GameObjects.Text; kind: DashboardAlert | null } | null = null;
   private shownLights: boolean | null = null;
   private shownIndicator: IndicatorSide | 'both' | null | undefined = undefined;
   private navIcon!: Phaser.GameObjects.Graphics;
@@ -264,10 +263,10 @@ export class HudScene extends Phaser.Scene {
     sub.setText(parts.filter((p) => p !== '').join('   ·   '));
   }
 
-  /** A red warning lamp: a red oil can and what to do. Shown while the lamp is lit; blinks to catch the eye at first. */
-  private drawWarningLamp(kind: WarningLampKind | null): void {
+  /** A red alert: the warning lamp's symbol and what to do. Shown while it lasts. */
+  private drawWarningLamp(kind: DashboardAlert | null): void {
     if (kind === null) {
-      this.warningPanel?.setVisible(false);
+      this.warningPanel?.box.setVisible(false);
       return;
     }
     if (!this.warningPanel) {
@@ -280,18 +279,33 @@ export class HudScene extends Phaser.Scene {
       bg.fillRoundedRect(0, 0, w, h, 10);
       bg.lineStyle(2, 0xff3b30);
       bg.strokeRoundedRect(0, 0, w, h, 10);
-      // Oil can: body, spout and a drip.
       const icon = this.add.graphics({ x: 32, y: h / 2 });
-      icon.fillStyle(0xff3b30);
-      icon.fillRect(-14, -4, 18, 10);
-      icon.fillRect(-10, -9, 6, 5);
-      icon.fillTriangle(4, -2, 4, 4, 16, -7);
-      icon.fillCircle(17, 4, 2.5);
-      const title = this.add.text(62, 10, t(`hud.warning.${kind}`), { fontFamily: FONT, fontSize: '16px', fontStyle: 'bold', color: '#ff6b5e' });
-      const hint = this.add.text(62, 32, t('hud.warning.hint'), { fontFamily: FONT, fontSize: '12px', color: '#e8eaee', wordWrap: { width: w - 76 } });
-      this.warningPanel = this.add.container(x, y, [bg, icon, title, hint]);
+      const title = this.add.text(62, 8, '', { fontFamily: FONT, fontSize: '16px', fontStyle: 'bold', color: '#ff6b5e' });
+      const hint = this.add.text(62, 29, '', { fontFamily: FONT, fontSize: '12px', color: '#e8eaee', wordWrap: { width: w - 76 } });
+      this.warningPanel = { box: this.add.container(x, y, [bg, icon, title, hint]), icon, title, hint, kind: null };
     }
-    this.warningPanel.setVisible(true);
+    const panel = this.warningPanel;
+    panel.box.setVisible(true);
+    if (panel.kind === kind) return;
+    panel.kind = kind;
+    panel.title.setText(t(`hud.warning.${kind}`));
+    panel.hint.setText(t(`hud.warning.hint.${kind}`));
+    const g = panel.icon.clear();
+    g.fillStyle(0xff3b30);
+    if (kind === 'oil-pressure') {
+      // Oil can: body, spout and a drip.
+      g.fillRect(-14, -4, 18, 10);
+      g.fillRect(-10, -9, 6, 5);
+      g.fillTriangle(4, -2, 4, 4, 16, -7);
+      g.fillCircle(17, 4, 2.5);
+    } else {
+      // Engine block outline with a warning stroke.
+      g.lineStyle(3, 0xff3b30);
+      g.strokeRect(-12, -7, 22, 14);
+      g.fillRect(-7, -11, 10, 4);
+      g.fillRect(10, -3, 5, 6);
+      g.fillRect(-16, -3, 4, 6);
+    }
   }
 
   /** Score panel and fault log. Redrawn only when the score changes. */

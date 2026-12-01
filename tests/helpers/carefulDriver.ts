@@ -331,13 +331,20 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
         return { car: { ...NO_INPUT, steer: 0, throttle: 0 }, indicatorTap: null, lightsTap: true, cameraMode: 'car-up' };
       }
       // Engine on first (eco routes start with it off).
-      if (!state.engineOn) return { car: { ...NO_INPUT, brake: 1 }, indicatorTap: null, engineTap: true, cameraMode: 'car-up' };
+      if (!state.engineOn && state.breakdown.phase === 'driving') return { car: { ...NO_INPUT, brake: 1 }, indicatorTap: null, engineTap: true, cameraMode: 'car-up' };
       s = progress(plan, car, s);
 
       // A red warning lamp: once stopped at the side, the engine off; until then, pull over.
       const lamp = state.warningLamp.phase;
       if (lamp === 'stopped') return { car: { ...NO_INPUT, brake: 1 }, indicatorTap: null, engineTap: state.engineOn && Math.abs(car.speed) < 0.05, cameraMode: 'car-up' };
       if (lamp === 'on' && !pullOver) pullOver = { from: s, offset: kerbOffset(ctx, car) };
+      // A breakdown: hazard lights on at once, roll to the side and stop, then the warning triangle.
+      const breakdown = state.breakdown.phase;
+      if (breakdown === 'stopped') return { car: { ...NO_INPUT, brake: 1 }, indicatorTap: null, triangleTap: true, cameraMode: 'car-up' };
+      if (breakdown === 'failed') {
+        if (state.hazardLightsSince === null) return { car: { ...NO_INPUT, steer: 0 }, indicatorTap: null, hazardTap: true, cameraMode: 'car-up' };
+        if (!pullOver) pullOver = { from: s, offset: KERB_PULL };
+      }
       // After an emergency stop: stand, hazard lights on.
       if (state.emergencyStop.phases.includes('stopped')) {
         return { car: { ...NO_INPUT, brake: 1 }, indicatorTap: null, hazardTap: state.hazardLightsSince === null, cameraMode: 'car-up' };
@@ -469,7 +476,8 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
       // Pulling over: indicate towards the kerb, ease across over 20 m, and stop about 45 m on.
       if (pullOver) {
         target = Math.min(target, brakeFrom(0, pullOver.from + PULL_OVER_STOP - s));
-        indicatorTap = state.indicator.side === ctx.region.drivingSide ? null : ctx.region.drivingSide;
+        // With the hazard lights on (a breakdown) there is no indicator to set.
+        if (state.hazardLightsSince === null) indicatorTap = state.indicator.side === ctx.region.drivingSide ? null : ctx.region.drivingSide;
       }
 
       // Pure pursuit towards a point ahead on the plan (from the tracked position, so the path's later parts never pull).

@@ -58,6 +58,9 @@ export class DriveScene extends Phaser.Scene {
   private pendingLights = false;
   private pendingEngine = false;
   private pendingHazards = false;
+  private pendingTriangle = false;
+  /** The warning triangle, once put out. */
+  private triangleSprite: Phaser.GameObjects.Graphics | null = null;
   /** Low beam overlays: the player's car, and other cars when the weather calls for lights. */
   private headlightSprite!: Phaser.GameObjects.Image;
   private weatherView!: WeatherView;
@@ -109,6 +112,8 @@ export class DriveScene extends Phaser.Scene {
     this.pendingLights = false;
     this.pendingEngine = false;
     this.pendingHazards = false;
+    this.pendingTriangle = false;
+    this.triangleSprite = null;
     this.cameras.main.setBackgroundColor(0x86a06f);
 
     const world = loadMap(mapName);
@@ -187,6 +192,7 @@ export class DriveScene extends Phaser.Scene {
     if (frame.toggleLights) this.pendingLights = !this.pendingLights;
     if (frame.toggleEngine) this.pendingEngine = !this.pendingEngine;
     if (frame.toggleHazards) this.pendingHazards = !this.pendingHazards;
+    if (frame.placeTriangle) this.pendingTriangle = true;
 
     const events: RuleEvent[] = [];
     const alpha = this.stepper.advance(deltaMs / 1000, (dt) => {
@@ -201,6 +207,8 @@ export class DriveScene extends Phaser.Scene {
       const lightsTap = this.pendingLights;
       const engineTap = this.pendingEngine;
       const hazardTap = this.pendingHazards;
+      const triangleTap = this.pendingTriangle;
+      this.pendingTriangle = false;
       this.pendingEngine = false;
       this.pendingHazards = false;
       this.pendingGear = null;
@@ -209,7 +217,7 @@ export class DriveScene extends Phaser.Scene {
       this.prevCar = this.drive.car;
       this.prevVehicles = this.drive.vehicles;
       this.prevUpHeading = this.drive.camera.upHeading;
-      const result = stepDrive(this.drive, { car, indicatorTap, lightsTap, engineTap, hazardTap, cameraMode: this.cameraMode }, this.ctx, dt);
+      const result = stepDrive(this.drive, { car, indicatorTap, lightsTap, engineTap, hazardTap, triangleTap, cameraMode: this.cameraMode }, this.ctx, dt);
       this.drive = result.state;
       events.push(...result.events);
     });
@@ -222,7 +230,7 @@ export class DriveScene extends Phaser.Scene {
       indicatorLit: this.indicatorLit(),
       lights: this.drive.lights,
       engineOn: this.drive.engineOn,
-      warningLamp: this.drive.warningLamp.kind,
+      warningLamp: this.drive.warningLamp.kind ?? (this.drive.breakdown.phase === 'failed' || this.drive.breakdown.phase === 'stopped' ? 'engine-failure' : null),
       fuel: this.ctx.eco
         ? {
             instant: instantConsumption(this.drive.fuel.rate, this.drive.car.speed),
@@ -283,6 +291,18 @@ export class DriveScene extends Phaser.Scene {
     this.renderHazards();
     this.drive.emergencyStop.phases.forEach((phase, i) => this.obstacleGfx[i]?.setVisible(phase !== 'hidden'));
     this.duskTint?.setPosition(x, y);
+    const triangle = this.drive.breakdown.triangle;
+    if (triangle && !this.triangleSprite) {
+      // A red warning triangle with a white centre, upright on the screen's road as it faces the traffic behind.
+      const g = this.add.graphics({ x: toPx(triangle.x), y: toPx(triangle.y) });
+      const r = toPx(0.9);
+      g.fillStyle(0xd7261e);
+      g.fillTriangle(0, -r, r * 0.87, r * 0.5, -r * 0.87, r * 0.5);
+      g.fillStyle(0xffffff);
+      g.fillTriangle(0, -r * 0.45, r * 0.4, r * 0.24, -r * 0.4, r * 0.24);
+      this.triangleSprite = g;
+      this.symbols.push(g);
+    }
     this.weatherView.update(x, y, this.drive.time);
 
     const up = lerpAngle(this.prevUpHeading, this.drive.camera.upHeading, alpha);

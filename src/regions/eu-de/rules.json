@@ -376,6 +376,39 @@
       "params": {
         "withinSeconds": 10
       }
+    },
+    "breakdown.hazard-lights": {
+      "enabled": true,
+      "source": "StVO §15: a vehicle left standing where it can't be recognised in time as a standing obstacle must switch the hazard lights on at once; then at least one clearly warning sign (the warning triangle) goes up, well visible and far enough back, on fast roads about 100 m; reward for hazard lights at once (in the route's maximum)"
+    },
+    "breakdown.hazard-lights-late": {
+      "enabled": true,
+      "source": "StVO §15: a vehicle left standing where it can't be recognised in time as a standing obstacle must switch the hazard lights on at once; then at least one clearly warning sign (the warning triangle) goes up, well visible and far enough back, on fast roads about 100 m. TODO(rules): 'sofort' has no number; withinSeconds is a game setting",
+      "params": {
+        "withinSeconds": 5
+      }
+    },
+    "breakdown.stopped-at-side": {
+      "enabled": true,
+      "source": "Game reward (theory test, Liegenbleiben): roll to the side of the road, out of the lane where possible, before stopping"
+    },
+    "breakdown.stopped-in-lane": {
+      "enabled": true,
+      "source": "Game rule (theory test, Liegenbleiben): stopping in the lane when the side of the road was in reach. TODO(rules): confirm the StVO basis (§15 asks to secure the vehicle; §1 Abs. 2)"
+    },
+    "breakdown.warning-triangle": {
+      "enabled": true,
+      "source": "StVO §15: a vehicle left standing where it can't be recognised in time as a standing obstacle must switch the hazard lights on at once; then at least one clearly warning sign (the warning triangle) goes up, well visible and far enough back, on fast roads about 100 m. The game sets the triangle down distanceM back along the road; TODO(rules): about 100 m 'bei schnellem Verkehr', and more is usual on motorways (not in §15)",
+      "params": {
+        "distanceM": 100
+      }
+    },
+    "breakdown.warning-triangle-missing": {
+      "enabled": true,
+      "source": "StVO §15: a vehicle left standing where it can't be recognised in time as a standing obstacle must switch the hazard lights on at once; then at least one clearly warning sign (the warning triangle) goes up, well visible and far enough back, on fast roads about 100 m. TODO(rules): withinSeconds (after stopping) is a game setting",
+      "params": {
+        "withinSeconds": 20
+      }
     }
   }
 }

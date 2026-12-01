@@ -358,6 +358,16 @@ export interface ObstacleSpec {
   triggerDistance: number;
 }
 
+/**
+ * A breakdown (level 7): the engine dies when the car is within
+ * `triggerDistance` of `position` and can't be restarted.
+ */
+export interface BreakdownSpec {
+  id: string;
+  position: Vec2;
+  triggerDistance: number;
+}
+
 /** Time of day: at dusk low beam is required (StVO §17 Abs. 1). */
 export type Daylight = 'day' | 'dusk';
 export const DAYLIGHTS: readonly Daylight[] = ['day', 'dusk'];
@@ -415,6 +425,8 @@ export interface World {
   warningLamps: WarningLampSpec[];
   /** Obstacles that suddenly block a lane (level 6). */
   obstacles: ObstacleSpec[];
+  /** Breakdowns: where the engine dies (level 7). */
+  breakdowns: BreakdownSpec[];
   spawn: Spawn;
   route: RouteSpec;
   weather: Weather;
