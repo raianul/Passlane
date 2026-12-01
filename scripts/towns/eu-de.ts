@@ -47,6 +47,9 @@ const RAMP_BEND_RADIUS = 50;
  * Bike lanes: a Radfahrstreifen along the Hauptstraße, Schutzstreifen on the
  * north ring between NW2 and KN.
  *
+ * Umweltzone (environmental zone): the Altstadt, between the north ring and
+ * the Hauptstraße.
+ *
  * Roundabout: ZJ, just outside town (Zeichen 215 under 205 on each arm).
  *
  * Priority: the Ringstraße and the Hauptstraße / B 27 are priority roads
@@ -273,6 +276,8 @@ export function lindenau(): MapBuilder {
     .area('westviertel-30', 'speed-zone', [[228, 228], [585, 228], [585, 505], [228, 505]], { limit: 30 })
     .area('schulviertel-30', 'speed-zone', [[615, 665], [1000, 665], [1000, 838], [615, 838]], { limit: 30 })
     .area('am-anger', 'play-street', [[880, 775], [925, 775], [925, 830], [880, 830]])
+    // The Altstadt is an environmental zone (Umweltzone, Zeichen 270.1 / 270.2). Signs only: the player's car has its sticker.
+    .area('umweltzone', 'environmental-zone', [[575, 240], [985, 240], [985, 470], [575, 470]])
     // B 27: 70 through the bends, no overtaking on the first stretch out of town.
     .limit('b27-70', 'b27', 'both', 300, 900, 70)
     .noOvertaking('b27-no-overtaking', 'b27', 'both', 80, 500)

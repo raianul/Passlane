@@ -239,6 +239,26 @@
       "severity": "minor",
       "points": -5,
       "messageKey": "fault.roundabout.entry-indicator"
+    },
+    "eco.engine-warmup": {
+      "severity": "minor",
+      "points": -5,
+      "messageKey": "fault.eco.engine-warmup"
+    },
+    "eco.harsh-acceleration": {
+      "severity": "minor",
+      "points": -5,
+      "messageKey": "fault.eco.harsh-acceleration"
+    },
+    "eco.coasted": {
+      "severity": "reward",
+      "points": 10,
+      "messageKey": "reward.eco.coasted"
+    },
+    "eco.economical": {
+      "severity": "reward",
+      "points": 20,
+      "messageKey": "reward.eco.economical"
     }
   }
 }

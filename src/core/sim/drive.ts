@@ -79,6 +79,8 @@ import {
   type StopSignRules,
   type StopSignState,
 } from '../rules/stopSign';
+import { INITIAL_ECO_STATE, checkEco, type EcoParams, type EcoRules, type EcoState } from '../rules/eco';
+import { DEFAULT_FUEL_PARAMS, INITIAL_FUEL, averageConsumption, fuelRate, stepFuel, type FuelParams, type FuelState } from './fuel';
 import { INITIAL_LOW_BEAM_STATE, checkLowBeam, lowBeamRequired, weatherSpeedCap, type LowBeamParams, type LowBeamRules, type LowBeamState } from '../rules/weather';
 import { INITIAL_SPEEDING_STATE, checkSpeeding, type SpeedingParams, type SpeedingRules, type SpeedingState } from '../rules/speeding';
 import { speedFromDisplay } from '../units';
@@ -93,6 +95,7 @@ import {
   DEFAULT_CAR_PARAMS,
   bodyCorners,
   createCar,
+  driveAcceleration,
   isStopped,
   stepCar,
   wetCarParams,
@@ -188,6 +191,13 @@ export interface DriveContext {
   lowBeamRequired: boolean;
   lowBeamParams: LowBeamParams;
   lowBeamRules: LowBeamRules;
+  /** Eco-driving route (level 5): engine starts off, eco rules run. */
+  eco: boolean;
+  ecoParams: EcoParams;
+  ecoRules: EcoRules;
+  /** Finishing at or under this average earns the economical-driving reward, l/100 km; null for none. */
+  fuelTarget: number | null;
+  fuelParams: FuelParams;
 }
 
 const FOG_SPEEDING_IDS = { minor: RULE_IDS.fogSpeedMinor, serious: RULE_IDS.fogSpeedSerious };
@@ -227,6 +237,19 @@ export function createDriveContext(
     minSpeed: LOW_BEAM_MIN_SPEED,
   };
   const needsLowBeam = lowBeamRequired(world.weather, lowBeamParams.lowBeamVisibility);
+  const eco = world.eco !== null;
+  const ecoRules: EcoRules = {
+    harsh: eco && isRuleEnabled(region, RULE_IDS.ecoHarshAcceleration),
+    warmup: eco && isRuleEnabled(region, RULE_IDS.ecoWarmup),
+    coasted: eco && isRuleEnabled(region, RULE_IDS.ecoCoasted),
+  };
+  const ecoParams: EcoParams = {
+    maxAccel: ecoRules.harsh ? ruleParam(region, RULE_IDS.ecoHarshAcceleration, 'maxAccel') : Infinity,
+    harshSeconds: ecoRules.harsh ? ruleParam(region, RULE_IDS.ecoHarshAcceleration, 'minSeconds') : 0,
+    warmupSeconds: ecoRules.warmup ? ruleParam(region, RULE_IDS.ecoWarmup, 'maxSeconds') : Infinity,
+    minCoastMeters: ecoRules.coasted ? ruleParam(region, RULE_IDS.ecoCoasted, 'minCoastMeters') : Infinity,
+  };
+  const fuelTarget = eco && isRuleEnabled(region, RULE_IDS.ecoEconomical) ? (world.eco?.fuelTarget ?? null) : null;
   const markingsById = new Map(world.markings.map((m) => [m.id, m]));
   const laneChangeRules: LaneChangeRules = {
     noIndicator: isRuleEnabled(region, RULE_IDS.laneChangeNoIndicator),
@@ -287,6 +310,7 @@ export function createDriveContext(
     ),
     busPositions: world.vehicles.filter((v) => v.kind === 'bus' && v.parked && v.hazardLights).map((v) => v.start),
     lowBeamRequired: needsLowBeam,
+    fuelTarget: fuelTarget !== null,
     rewardPoints: (ruleId) => {
       const entry = scoring.get(ruleId);
       return isRuleEnabled(region, ruleId) && entry?.severity === 'reward' ? entry.points : 0;
@@ -417,6 +441,11 @@ export function createDriveContext(
     lowBeamRequired: needsLowBeam,
     lowBeamParams,
     lowBeamRules,
+    eco,
+    ecoParams,
+    ecoRules,
+    fuelTarget,
+    fuelParams: DEFAULT_FUEL_PARAMS,
   };
 }
 
@@ -515,6 +544,10 @@ export interface DriveState {
   /** Low beam on. */
   lights: boolean;
   lowBeam: LowBeamState;
+  /** The engine is running (it starts off on eco routes). */
+  engineOn: boolean;
+  eco: EcoState;
+  fuel: FuelState;
   score: ScoreState;
   /** Set when the run is over; the drive no longer advances. */
   ended: RunEnd | null;
@@ -560,6 +593,9 @@ export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): Dri
     motorway: INITIAL_MOTORWAY_STATE,
     lights: false,
     lowBeam: INITIAL_LOW_BEAM_STATE,
+    engineOn: !ctx.eco,
+    eco: INITIAL_ECO_STATE,
+    fuel: INITIAL_FUEL,
     score: INITIAL_SCORE,
     ended: null,
   };
@@ -571,6 +607,8 @@ export interface DriveInput {
   indicatorTap: IndicatorSide | null;
   /** Light switch tap this step: low beam on or off. */
   lightsTap?: boolean;
+  /** Ignition tap this step: engine on or off (only at a standstill). */
+  engineTap?: boolean;
   cameraMode: CameraMode;
 }
 
@@ -582,7 +620,12 @@ export interface DriveStepResult {
 export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContext, dt: number): DriveStepResult {
   if (state.ended) return { state, events: [] };
   const time = state.time + dt;
-  const car = stepCar(state.car, input.car, ctx.carParams, dt);
+  // The engine is switched on or off only at a standstill; without it there is no drive.
+  const engineOn = input.engineTap && isStopped(state.car, ctx.carParams) ? !state.engineOn : state.engineOn;
+  const carInput = engineOn ? input.car : { ...input.car, throttle: 0 };
+  const driveAccel = driveAcceleration(state.car.speed, state.car.gear, carInput.throttle, ctx.carParams);
+  const car = stepCar(state.car, carInput, ctx.carParams, dt);
+  const fuel = stepFuel(state.fuel, fuelRate(engineOn, Math.abs(driveAccel), state.car.speed, carInput.throttle, ctx.fuelParams), car.speed, dt);
   const indicator = stepIndicator(state.indicator, input.indicatorTap, car.heading, car.steerAngle, time, ctx.indicatorParams);
   const wheels = wheelPositions(car, ctx.carParams);
   const lane = laneAt(ctx.world, car, car.heading);
@@ -754,6 +797,25 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
   const lowBeamResult = checkLowBeam(state.lowBeam, ctx.lowBeamRequired, lights, car.speed, { x: car.x, y: car.y }, ctx.lowBeamParams, ctx.lowBeamRules);
   hits.push(...lowBeamResult.hits);
 
+  const ecoResult = ctx.eco
+    ? checkEco(
+        state.eco,
+        {
+          time,
+          dt,
+          engineOn,
+          driveAccel: Math.abs(driveAccel),
+          throttle: carInput.throttle,
+          speed: car.speed,
+          position: car,
+          stoppedAtRed: [...lightResult.state.approaches].some(([id, a]) => a.stoppedAtRed && !state.trafficLights.approaches.get(id)?.stoppedAtRed),
+        },
+        ctx.ecoParams,
+        ctx.ecoRules,
+      )
+    : { state: state.eco, hits: [] };
+  hits.push(...ecoResult.hits);
+
   const wrongWayResult = checkWrongWay(state.wrongWay, car, ctx.oneWayLanes);
   hits.push(...wrongWayResult.hits);
   const giveWayResult = checkGiveWay(
@@ -798,6 +860,11 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
 
   const navResult = stepNav(state.nav, { car, lane: lane?.lane ?? null, pass: turnResult.pass, time }, ctx.nav);
   hits.push(...navResult.hits);
+  // Economical driving: judged on arrival, against the route's fuel target.
+  if (ctx.fuelTarget !== null && navResult.nav.arrived && !state.nav.arrived) {
+    const average = averageConsumption(fuel);
+    if (average !== null && average <= ctx.fuelTarget) hits.push({ ruleId: RULE_IDS.ecoEconomical, position: { x: car.x, y: car.y } });
+  }
 
   // Only rules the region enables are scored.
   const events = hits.filter((h) => isRuleEnabled(ctx.region, h.ruleId)).map((hit) => resolveHit(ctx.scoring, hit));
@@ -843,6 +910,9 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
       motorway: motorwayResult.state,
       lights,
       lowBeam: lowBeamResult.state,
+      engineOn,
+      eco: ecoResult.state,
+      fuel,
       score,
       ended,
     },

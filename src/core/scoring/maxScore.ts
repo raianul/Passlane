@@ -17,7 +17,8 @@ import type { Lane } from '../world/world';
  * - each zebra on the path that has a pedestrian (letting them cross),
  * - each hazard beside the path (reacting to it), and each bus at a stop
  *   with hazard lights beside the path (passing it at walking pace),
- * - each merge from an on-ramp's acceleration lane onto the motorway.
+ * - each merge from an on-ramp's acceleration lane onto the motorway,
+ * - low beam when the weather calls for it, and economical driving where the route has a fuel target.
  * The stopped-at-red reward depends on the light when the car arrives, so
  * it is a bonus and not part of the maximum; the percentage is capped at 100.
  */
@@ -33,6 +34,8 @@ export interface MaxScoreInput {
   busPositions?: readonly Vec2[];
   /** The weather calls for low beam (judged once, when pulling away). */
   lowBeamRequired?: boolean;
+  /** The route has a fuel target (economical-driving reward on arrival). */
+  fuelTarget?: boolean;
   /** Points of a reward rule, or 0 if the region doesn't enable it. */
   rewardPoints: (ruleId: string) => number;
 }
@@ -95,6 +98,7 @@ export function routeMaxScore(input: MaxScoreInput): number {
     hazards * rewardPoints(RULE_IDS.hazardReacted) +
     buses * rewardPoints(RULE_IDS.busPassedCarefully) +
     merges * rewardPoints(RULE_IDS.motorwayMerged) +
-    (input.lowBeamRequired ? rewardPoints(RULE_IDS.lowBeamOn) : 0)
+    (input.lowBeamRequired ? rewardPoints(RULE_IDS.lowBeamOn) : 0) +
+    (input.fuelTarget ? rewardPoints(RULE_IDS.ecoEconomical) : 0)
   );
 }

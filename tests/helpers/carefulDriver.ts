@@ -56,6 +56,8 @@ const GIVE_WAY_MARGIN = 4;
 const GIVE_WAY_SPEED = 3;
 /** Stands this long at a stop line, s. */
 const STOP_SECONDS = 1;
+/** On eco routes, never more throttle than this: smooth acceleration, well under the harsh-acceleration limit. */
+const ECO_MAX_THROTTLE = 0.55;
 /** Cruising speed where there is no limit (motorway), m/s: about 115 km/h, under the recommended 130. */
 const CRUISE_NO_LIMIT = 32;
 /** Before merging, lets traffic in the target lane go first that is behind (within this many seconds) or alongside, s. */
@@ -298,6 +300,8 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
       const car = state.car;
       // Low beam on before pulling away when the weather calls for it.
       if (ctx.lowBeamRequired && !state.lights) return { car: { ...NO_INPUT, brake: 1 }, indicatorTap: null, lightsTap: true, cameraMode: 'car-up' };
+      // Engine on first (eco routes start with it off).
+      if (!state.engineOn) return { car: { ...NO_INPUT, brake: 1 }, indicatorTap: null, engineTap: true, cameraMode: 'car-up' };
       s = progress(plan, car, s);
 
       // Target speed: the lowest of every limit and turn ahead, reachable with a gentle brake.
@@ -422,7 +426,7 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
       const input: CarInput = {
         ...NO_INPUT,
         steer,
-        throttle: err > 0.2 ? clamp(err * 0.4, 0.15, 1) : 0,
+        throttle: err > 0.2 ? clamp(err * 0.4, 0.15, ctx.eco ? ECO_MAX_THROTTLE : 1) : 0,
         brake: err < -0.3 ? clamp(-err * 0.3, 0.05, 1) : 0,
       };
       return { car: input, indicatorTap, cameraMode: 'car-up' };

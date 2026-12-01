@@ -298,6 +298,32 @@
     "roundabout.entry-indicator": {
       "enabled": true,
       "source": "StVO §9a Abs. 1 Satz 2: entering a roundabout signed with Zeichen 215 under Zeichen 205, using the indicator is not allowed. Leaving it is judged as a turn (turn.no-indicator, turn.indicator-late: StVO §9 Abs. 1 Satz 1). TODO(rules): confirm with a driving instructor that leaving a roundabout counts as turning under §9 Abs. 1"
+    },
+    "eco.engine-warmup": {
+      "enabled": true,
+      "source": "StVO §30 Abs. 1 Satz 2: it is forbidden to let vehicle engines run unnecessarily (warming the engine up at a standstill). Judged on eco routes (level 5). TODO(rules): maxSeconds (s at a standstill with the engine running before pulling away) is a game setting",
+      "params": {
+        "maxSeconds": 10
+      }
+    },
+    "eco.harsh-acceleration": {
+      "enabled": true,
+      "source": "Game rule, not a StVO rule: eco-driving technique (accelerate smoothly). Judged on eco routes (level 5). TODO(rules): maxAccel (m/s², what the engine adds) and minSeconds are game settings",
+      "params": {
+        "maxAccel": 2.5,
+        "minSeconds": 1
+      }
+    },
+    "eco.coasted": {
+      "enabled": true,
+      "source": "Game reward, not a legal rule: eco-driving technique (anticipate a red light and roll up to it off the throttle). A bonus outside the route maximum, like signal.stopped-at-red. minCoastMeters is a game setting",
+      "params": {
+        "minCoastMeters": 40
+      }
+    },
+    "eco.economical": {
+      "enabled": true,
+      "source": "Game reward, not a legal rule: finishing an eco route at or under its fuel target (map property fuelTarget, l/100 km)"
     }
   }
 }

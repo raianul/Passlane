@@ -108,6 +108,19 @@ export function isStopped(car: CarState, params: CarParams): boolean {
   return Math.abs(car.speed) < params.stopThreshold;
 }
 
+/**
+ * What the engine adds to the speed at this throttle, m/s² (signed along the
+ * heading), before rolling resistance and brakes. Engine force fades out
+ * towards top speed in the current gear.
+ */
+export function driveAcceleration(speed: number, gear: Gear, throttle: number, params: CarParams): number {
+  const dir = gear === 'D' ? 1 : -1;
+  const gearMax = gear === 'D' ? params.maxSpeed : params.maxReverseSpeed;
+  const gearAccel = gear === 'D' ? params.engineAccel : params.reverseAccel;
+  const engineFactor = clamp(1 - (speed * dir) / gearMax, 0, 1);
+  return dir * clamp(throttle, 0, 1) * gearAccel * engineFactor;
+}
+
 /** Advances the car by `dt` seconds. Pure: returns a new state. */
 export function stepCar(car: CarState, input: CarInput, params: CarParams, dt: number): CarState {
   const steerInput = clamp(input.steer, -1, 1);
@@ -118,13 +131,7 @@ export function stepCar(car: CarState, input: CarInput, params: CarParams, dt: n
   let gear = car.gear;
   if (input.gearRequest !== null && isStopped(car, params)) gear = input.gearRequest;
 
-  // Engine force fades out towards top speed in the current gear.
-  const dir = gear === 'D' ? 1 : -1;
-  const gearMax = gear === 'D' ? params.maxSpeed : params.maxReverseSpeed;
-  const gearAccel = gear === 'D' ? params.engineAccel : params.reverseAccel;
-  const speedInGear = car.speed * dir;
-  const engineFactor = clamp(1 - speedInGear / gearMax, 0, 1);
-  const driveAccel = dir * throttle * gearAccel * engineFactor;
+  const driveAccel = driveAcceleration(car.speed, gear, throttle, params);
 
   // Resistive forces oppose motion and can stop the car but never reverse it.
   const resist =

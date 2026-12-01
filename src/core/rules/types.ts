@@ -71,4 +71,8 @@ export const RULE_IDS = {
   lowBeamOn: 'lights.low-beam',
   lowBeamMissing: 'lights.low-beam-missing',
   roundaboutEntryIndicator: 'roundabout.entry-indicator',
+  ecoWarmup: 'eco.engine-warmup',
+  ecoHarshAcceleration: 'eco.harsh-acceleration',
+  ecoCoasted: 'eco.coasted',
+  ecoEconomical: 'eco.economical',
 } as const;

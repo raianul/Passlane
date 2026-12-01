@@ -199,6 +199,22 @@ export function drawSigns(scene: Phaser.Scene, signs: readonly Sign[], drivingSi
           g.lineBetween(-s * 1.2, s * 0.6, s * 1.2, -s * 0.6);
         }
         break;
+      case 'environmental-zone':
+      case 'environmental-zone-end': {
+        // Zeichen 270.1 / 270.2: white panel, a red ring with "Umwelt" and "ZONE" below; the end sign is
+        // greyed and struck through. Sign art (German text), not UI text.
+        const active = sign.type === 'environmental-zone';
+        g.fillStyle(0xffffff);
+        g.fillRect(-s * 1.1, -s * 1.25, s * 2.2, s * 2.5);
+        g.lineStyle(2, 0x111111);
+        g.strokeRect(-s * 1.1, -s * 1.25, s * 2.2, s * 2.5);
+        g.lineStyle(s * 0.14, active ? 0xc8102e : 0x777777);
+        g.strokeCircle(0, -s * 0.35, s * 0.7);
+        label('Umwelt', 0, -s * 0.35, s * 0.27, active ? '#111111' : '#777777');
+        label('ZONE', 0, s * 0.78, s * 0.42, active ? '#111111' : '#777777');
+        if (!active) strike(g, s);
+        break;
+      }
       case 'play-street':
       case 'play-street-end':
         // Zeichen 325.1 / 325.2: blue panel with a house and a ball (simplified); the end sign is struck through.

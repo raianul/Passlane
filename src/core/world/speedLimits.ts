@@ -15,7 +15,7 @@ import type { Zone, ZoneType } from './world';
  * where it is lower than the limit here, it is the limit, with source `weather`.
  */
 
-export type LimitSource = Exclude<ZoneType, 'no-overtaking'> | 'rural' | 'weather';
+export type LimitSource = Exclude<ZoneType, 'no-overtaking' | 'environmental-zone'> | 'rural' | 'weather';
 
 export interface SpeedLimit {
   /** m/s */

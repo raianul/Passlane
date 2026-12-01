@@ -13,10 +13,14 @@ const TURN = 'turn.clean';
 const STOP = 'sign.stop-correct';
 /** A bonus outside the route's maximum (it depends on the light when the car arrives). */
 const RED = 'signal.stopped-at-red';
-const BONUSES = [RED];
+/** Rolled up to a red light off the throttle (level 5): also a bonus, for the same reason. */
+const COAST = 'eco.coasted';
+const BONUSES = [RED, COAST];
 const HAZARD = 'hazard.reacted';
 const BUS = 'bus.passed-carefully';
 const LOW_BEAM = 'lights.low-beam';
+/** Under the route's fuel target (level 5), judged on arrival. */
+const ECO = 'eco.economical';
 
 interface RouteExpectation {
   /** Rewards a careful drive earns, in order: they are also the route's maximum. */
@@ -29,6 +33,8 @@ interface RouteExpectation {
   pedestrianCrossings?: number;
   /** Junctions without priority signs (give way to the right). */
   unsignedJunctions?: boolean;
+  /** An eco route (level 5): engine starts off, fuel target. */
+  eco?: boolean;
   /** Scripted hazards and buses at their stop (level 4). */
   hazards?: number;
   buses?: number;
@@ -61,13 +67,16 @@ const EXPECTED: Record<string, RouteExpectation> = {
   'l4-r1': { rewards: [TURN, HAZARD, STOP, TURN], laneChanges: 0, signs: ['speed-zone', 'play-street', 'stop'], hazards: 1 },
   'l4-r2': { rewards: [LOW_BEAM, HAZARD, BUS, HAZARD], laneChanges: 0, signs: [], signals: true, hazards: 2, buses: 1 },
   'l4-r3': { rewards: [LOW_BEAM, TURN, HAZARD, TURN], laneChanges: 1, signs: ['town'], hazards: 1 },
+  'l5-r1': { rewards: [ECO], laneChanges: 0, signs: ['environmental-zone', 'environmental-zone-end'], signals: true, eco: true },
+  'l5-r2': { rewards: [COAST, RED, TURN, TURN, ECO], laneChanges: 1, signs: ['environmental-zone'], signals: true, eco: true },
+  'l5-r3': { rewards: [TURN, ECO], laneChanges: 1, signs: ['speed-limit-end', 'town', 'environmental-zone'], signals: true, eco: true },
 };
 
 describe('EU-DE levels', () => {
   const built = config.levels.filter((l) => l.routes.length > 0);
 
   it('levels 1 to 4 are built, each route on its own map', () => {
-    expect(built.map((l) => l.number)).toEqual([1, 2, 3, 4]);
+    expect(built.map((l) => l.number)).toEqual([1, 2, 3, 4, 5]);
     for (const l of built) {
       expect(l.routes.map((r) => r.map)).toEqual([1, 2, 3].map((k) => `l${l.number}-r${k}`));
       for (const r of l.routes) expect(mapText(r.map)).toBeDefined();
@@ -94,6 +103,8 @@ describe('EU-DE levels', () => {
           expect(unsigned).toBe(want.unsignedJunctions ?? false);
           expect(ctx.world.hazards).toHaveLength(want.hazards ?? 0);
           expect(ctx.world.vehicles.filter((v) => v.kind === 'bus' && v.hazardLights)).toHaveLength(want.buses ?? 0);
+          expect(ctx.eco).toBe(want.eco ?? false);
+          if (want.eco) expect(ctx.fuelTarget).not.toBeNull();
         });
 
         if (level.number === 1) {

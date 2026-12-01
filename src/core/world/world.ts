@@ -142,7 +142,10 @@ export type SignType =
    */
   | 'lane-end'
   /** Zeichen 215: roundabout (under Zeichen 205 at each entry). */
-  | 'roundabout';
+  | 'roundabout'
+  /** Zeichen 270.1 / 270.2: start and end of an environmental zone (Umweltzone). */
+  | 'environmental-zone'
+  | 'environmental-zone-end';
 export const SIGN_TYPES: readonly SignType[] = [
   'stop',
   'give-way',
@@ -168,6 +171,8 @@ export const SIGN_TYPES: readonly SignType[] = [
   'exit',
   'lane-end',
   'roundabout',
+  'environmental-zone',
+  'environmental-zone-end',
 ];
 /** Sign types that show a speed number. */
 export const SIGNS_WITH_LIMIT: readonly SignType[] = ['speed-limit', 'speed-limit-end', 'speed-zone', 'speed-zone-end'];
@@ -189,8 +194,13 @@ export type ZoneType =
   /** A no-overtaking stretch (Zeichen 276 to 280), optionally for one direction only. Not a speed limit. */
   | 'no-overtaking'
   /** A motorway (Zeichen 330.1 to 330.2): the region's motorway limit (none in Germany). */
-  | 'motorway';
-export const ZONE_TYPES: readonly ZoneType[] = ['built-up', 'speed-limit', 'speed-zone', 'play-street', 'no-overtaking', 'motorway'];
+  | 'motorway'
+  /**
+   * An environmental zone (Zeichen 270.1 to 270.2): only vehicles with the right emissions sticker may
+   * drive in. Not a speed limit; the player's car has its sticker, so no rule reads it yet.
+   */
+  | 'environmental-zone';
+export const ZONE_TYPES: readonly ZoneType[] = ['built-up', 'speed-limit', 'speed-zone', 'play-street', 'no-overtaking', 'motorway', 'environmental-zone'];
 
 export interface Zone {
   id: string;
@@ -340,6 +350,15 @@ export interface Weather {
 
 export const CLEAR_WEATHER: Readonly<Weather> = { kind: 'clear', visibility: Infinity };
 
+/**
+ * An eco-driving route (level 5): the engine starts switched off, eco rules
+ * are judged and the fuel meter shows. `fuelTarget` (l/100 km): finishing at
+ * or under it earns the economical-driving reward; null for none.
+ */
+export interface EcoSpec {
+  fuelTarget: number | null;
+}
+
 export interface World {
   /** Map size, m. */
   width: number;
@@ -359,4 +378,6 @@ export interface World {
   spawn: Spawn;
   route: RouteSpec;
   weather: Weather;
+  /** Eco-driving route settings, or null on other routes. */
+  eco: EcoSpec | null;
 }

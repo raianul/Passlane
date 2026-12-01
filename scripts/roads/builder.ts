@@ -65,7 +65,7 @@ export interface RoadOptions {
 export type BikeLaneKind = 'cycle-lane' | 'protective-strip';
 
 /** Areas with start and end signs where roads cross their edge. */
-export type AreaType = 'built-up' | 'speed-zone' | 'play-street' | 'motorway';
+export type AreaType = 'built-up' | 'speed-zone' | 'play-street' | 'motorway' | 'environmental-zone';
 
 /**
  * Bike lane widths, m. TODO(rules): typical German widths (ERA 2010:
@@ -308,6 +308,7 @@ export class MapBuilder {
   private readonly noOvertakings: { id: string; road: string; dir: Dir | 'both'; from: number; to: number }[] = [];
   private readonly zebras: { id: string; road: string; at: number }[] = [];
   private weatherSpec: { kind: 'rain' | 'fog'; visibility: number } | null = null;
+  private ecoSpec: { fuelTarget: number | null } | null = null;
   private readonly junctionCrossings: { id: string; road: string; node: string }[] = [];
   private readonly pedestrians: {
     id: string;
@@ -551,6 +552,15 @@ export class MapBuilder {
 
   finish(road: string, dir: Dir, lane: number, at: number): this {
     this.routePoints.push({ name: 'finish', road, dir, lane, at });
+    return this;
+  }
+
+  /**
+   * An eco-driving route (level 5): the engine starts off, eco rules are judged and the fuel meter
+   * shows; finishing at or under `fuelTarget` (l/100 km) earns the economical-driving reward.
+   */
+  eco(fuelTarget: number | null = null): this {
+    this.ecoSpec = { fuelTarget };
     return this;
   }
 
@@ -979,6 +989,7 @@ export class MapBuilder {
       'speed-zone': ['speed-zone', 'speed-zone-end'],
       'play-street': ['play-street', 'play-street-end'],
       motorway: ['motorway', 'motorway-end'],
+      'environmental-zone': ['environmental-zone', 'environmental-zone-end'],
     } as const;
     for (const a of this.areas) {
       zones.push(poly(a.id, a.type, a.polygon, a.limit === undefined || a.type !== 'speed-zone' ? [] : [prop('limit', 'int', a.limit)], 'polygon'));
@@ -1202,6 +1213,8 @@ export class MapBuilder {
         prop('pixelsPerMeter', 'float', ppm),
         prop('speedUnit', 'string', this.opts.speedUnit),
         ...(this.weatherSpec ? [prop('weather', 'string', this.weatherSpec.kind), prop('visibility', 'float', this.weatherSpec.visibility)] : []),
+        ...(this.ecoSpec ? [prop('eco', 'bool', true)] : []),
+        ...(this.ecoSpec && this.ecoSpec.fuelTarget !== null ? [prop('fuelTarget', 'float', this.ecoSpec.fuelTarget)] : []),
       ],
       tilesets: [],
       layers: [

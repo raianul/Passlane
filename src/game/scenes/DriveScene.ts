@@ -8,6 +8,7 @@ import { navInstruction } from '../../core/route/navigation';
 import { FixedStepper } from '../../core/sim/fixedStep';
 import { isIndicatorLit, type IndicatorSide } from '../../core/sim/indicator';
 import type { CameraMode } from '../../core/view/camera';
+import { averageConsumption, instantConsumption } from '../../core/sim/fuel';
 import { DRIVE_UPDATE, type DriveSnapshot, type ResultsData, type RouteRef } from '../events';
 import { loadMap } from '../maps';
 import { KeyboardControls } from '../input';
@@ -54,6 +55,7 @@ export class DriveScene extends Phaser.Scene {
   private pendingGear: Gear | null = null;
   private pendingIndicator: IndicatorSide | null = null;
   private pendingLights = false;
+  private pendingEngine = false;
   /** Low beam overlays: the player's car, and other cars when the weather calls for lights. */
   private headlightSprite!: Phaser.GameObjects.Image;
   private weatherView!: WeatherView;
@@ -100,6 +102,7 @@ export class DriveScene extends Phaser.Scene {
     this.pendingGear = null;
     this.pendingIndicator = null;
     this.pendingLights = false;
+    this.pendingEngine = false;
     this.cameras.main.setBackgroundColor(0x86a06f);
 
     const world = loadMap(mapName);
@@ -168,6 +171,7 @@ export class DriveScene extends Phaser.Scene {
     if (frame.indicatorLeft) this.pendingIndicator = 'left';
     if (frame.indicatorRight) this.pendingIndicator = 'right';
     if (frame.toggleLights) this.pendingLights = !this.pendingLights;
+    if (frame.toggleEngine) this.pendingEngine = !this.pendingEngine;
 
     const events: RuleEvent[] = [];
     const alpha = this.stepper.advance(deltaMs / 1000, (dt) => {
@@ -180,13 +184,15 @@ export class DriveScene extends Phaser.Scene {
       };
       const indicatorTap = this.pendingIndicator;
       const lightsTap = this.pendingLights;
+      const engineTap = this.pendingEngine;
+      this.pendingEngine = false;
       this.pendingGear = null;
       this.pendingIndicator = null;
       this.pendingLights = false;
       this.prevCar = this.drive.car;
       this.prevVehicles = this.drive.vehicles;
       this.prevUpHeading = this.drive.camera.upHeading;
-      const result = stepDrive(this.drive, { car, indicatorTap, lightsTap, cameraMode: this.cameraMode }, this.ctx, dt);
+      const result = stepDrive(this.drive, { car, indicatorTap, lightsTap, engineTap, cameraMode: this.cameraMode }, this.ctx, dt);
       this.drive = result.state;
       events.push(...result.events);
     });
@@ -198,6 +204,15 @@ export class DriveScene extends Phaser.Scene {
       cameraMode: this.cameraMode,
       indicatorLit: this.indicatorLit(),
       lights: this.drive.lights,
+      engineOn: this.drive.engineOn,
+      fuel: this.ctx.eco
+        ? {
+            instant: instantConsumption(this.drive.fuel.rate, this.drive.car.speed),
+            perHour: this.drive.fuel.rate * 3600,
+            average: averageConsumption(this.drive.fuel),
+            target: this.ctx.fuelTarget,
+          }
+        : null,
       events,
       nav: navInstruction(this.drive.nav, this.drive.car, this.ctx.nav, this.drive.time),
       score: this.drive.score,
@@ -216,6 +231,7 @@ export class DriveScene extends Phaser.Scene {
       ended,
       score,
       maxScore: this.ctx.maxScore,
+      fuel: this.ctx.eco ? { average: averageConsumption(this.drive.fuel), target: this.ctx.fuelTarget } : null,
       result: evaluateRun(score, this.ctx.maxScore, ended === 'arrived', activeProgression.route, activeProgression.stars),
     };
     this.time.delayedCall(RESULTS_DELAY_MS, () => {

@@ -17,6 +17,10 @@ export interface DriveSnapshot {
   indicatorLit: IndicatorSide | null;
   /** Low beam on. */
   lights: boolean;
+  /** The engine is running. */
+  engineOn: boolean;
+  /** Fuel meter, on eco routes only (level 5): consumption now (l/100 km, or l/h when standing), the average and the target. */
+  fuel: { instant: number | null; perHour: number; average: number | null; target: number | null } | null;
   /** Rule events from the sim steps run this frame (usually none). */
   events: readonly RuleEvent[];
   /** What the navigation panel should say. */
@@ -41,4 +45,6 @@ export interface ResultsData {
   result: RunResult;
   score: ScoreState;
   maxScore: number;
+  /** Average fuel use on an eco route, l/100 km, and its target; null elsewhere. */
+  fuel: { average: number | null; target: number | null } | null;
 }

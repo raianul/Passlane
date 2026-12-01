@@ -59,6 +59,9 @@ export class HudScene extends Phaser.Scene {
   private toast: Phaser.GameObjects.Container | null = null;
   private indicatorArrows!: Record<IndicatorSide, Phaser.GameObjects.Graphics>;
   private lampIcon!: Phaser.GameObjects.Graphics;
+  /** Fuel meter above the speed panel (eco routes only), made on the first snapshot that has fuel. */
+  private fuelPanel: { main: Phaser.GameObjects.Text; sub: Phaser.GameObjects.Text; bar: Phaser.GameObjects.Graphics } | null = null;
+  private speedPanelTop = 0;
   private shownLights: boolean | null = null;
   private shownIndicator: IndicatorSide | null | undefined = undefined;
   private navIcon!: Phaser.GameObjects.Graphics;
@@ -157,6 +160,8 @@ export class HudScene extends Phaser.Scene {
     const panelH = 90;
     const px = MARGIN;
     const py = height - MARGIN - panelH;
+    this.speedPanelTop = py;
+    this.fuelPanel = null;
     this.panel(px, py, panelW, panelH);
     this.speedText = this.add.text(px + 20, py + 14, '0', {
       fontFamily: FONT,
@@ -199,14 +204,59 @@ export class HudScene extends Phaser.Scene {
   private onDriveUpdate(snapshot: DriveSnapshot): void {
     const speed = Math.round(speedToDisplay(snapshot.car.speed, activeRegion.speedUnit));
     this.speedText.setText(String(speed));
-    this.gearText.setText(t(`hud.gear.${snapshot.car.gear}`));
-    this.gearText.setColor(snapshot.car.gear === 'R' ? '#ffb347' : '#ffffff');
+    this.gearText.setText(snapshot.engineOn ? t(`hud.gear.${snapshot.car.gear}`) : t('hud.gear.off'));
+    this.gearText.setFontSize(snapshot.engineOn ? 30 : 18);
+    this.gearText.setColor(!snapshot.engineOn ? '#8a8f98' : snapshot.car.gear === 'R' ? '#ffb347' : '#ffffff');
+    if (snapshot.fuel) this.drawFuel(snapshot.fuel, snapshot.engineOn);
     this.cameraText.setText(t(`hud.camera.${snapshot.cameraMode}`));
     this.drawIndicators(snapshot.indicatorLit);
     this.drawLights(snapshot.lights);
     this.drawNav(snapshot.nav);
     this.drawScore(snapshot.score, snapshot.maxScore);
     for (const event of snapshot.events) this.showToast(event);
+  }
+
+  /**
+   * Fuel meter (eco routes): consumption right now with a bar (green at or under the route's target,
+   * amber over it), and the average so far. With the engine off it says how to start it.
+   */
+  private drawFuel(fuel: NonNullable<DriveSnapshot['fuel']>, engineOn: boolean): void {
+    if (!this.fuelPanel) {
+      const w = 356;
+      const h = 58;
+      const x = MARGIN;
+      const y = this.speedPanelTop - 8 - h;
+      this.panel(x, y, w, h);
+      this.fuelPanel = {
+        main: this.add.text(x + 16, y + 9, '', { fontFamily: FONT, fontSize: '16px', fontStyle: 'bold', color: '#ffffff' }),
+        sub: this.add.text(x + 16, y + 33, '', { fontFamily: FONT, fontSize: '13px', color: '#aab0bb' }),
+        bar: this.add.graphics({ x: x + 200, y: y + 14 }),
+      };
+    }
+    const { main, sub, bar } = this.fuelPanel;
+    const one = (v: number) => v.toFixed(1);
+    if (!engineOn) {
+      main.setText(t('hud.engine.hint')).setColor('#ffb020');
+      bar.clear();
+    } else {
+      main.setText(fuel.instant !== null ? t('hud.fuel.instant', { value: one(fuel.instant) }) : t('hud.fuel.idle', { value: one(fuel.perHour) })).setColor('#ffffff');
+      // The bar runs to twice the target (or 20 l/100 km); standing still it stays empty.
+      const full = (fuel.target ?? 10) * 2;
+      const share = fuel.instant === null ? 0 : Math.min(1, fuel.instant / full);
+      const over = fuel.target !== null && fuel.instant !== null && fuel.instant > fuel.target;
+      bar.clear();
+      bar.fillStyle(0x2c3039);
+      bar.fillRoundedRect(0, 0, 140, 10, 4);
+      bar.fillStyle(over ? 0xffb020 : 0x34c759);
+      if (share > 0) bar.fillRoundedRect(0, 0, Math.max(8, 140 * share), 10, 4);
+      if (fuel.target !== null) {
+        bar.fillStyle(0xffffff);
+        bar.fillRect(70 - 1, -3, 2, 16);
+      }
+    }
+    const parts = [fuel.average !== null ? t('hud.fuel.average', { value: one(fuel.average) }) : ''];
+    if (fuel.target !== null) parts.push(t('hud.fuel.target', { value: one(fuel.target) }));
+    sub.setText(parts.filter((p) => p !== '').join('   ·   '));
   }
 
   /** Score panel and fault log. Redrawn only when the score changes. */

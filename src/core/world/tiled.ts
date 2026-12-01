@@ -44,6 +44,8 @@ import {
  *
  * Map conventions (see "Map model" in CLAUDE.md):
  * - Map property `pixelsPerMeter` (float) sets the scale of Tiled pixels.
+ * - Optional map property `eco` (bool): an eco-driving route (engine starts
+ *   off, eco rules, fuel meter), with optional `fuelTarget` (l/100 km).
  * - Optional map properties `weather` (clear, rain or fog) and `visibility`
  *   (float, m: how far the driver can see; required unless clear).
  * - `lanes` layer: polylines, points in travel order. Properties: `roadId`
@@ -480,6 +482,13 @@ export function parseTiledMap(raw: unknown): World {
     rawWeather === 'clear' ? CLEAR_WEATHER : { kind: rawWeather as WeatherKind, visibility: numberProp(mapProps, 'visibility', 'map') };
   if (!(weather.visibility > 0)) fail('map: "visibility" must be positive');
 
+  const ecoRaw = prop(mapProps, 'eco') ?? false;
+  if (typeof ecoRaw !== 'boolean') fail('map: "eco" must be true or false');
+  const fuelTarget = prop(mapProps, 'fuelTarget');
+  if (fuelTarget !== undefined && (typeof fuelTarget !== 'number' || !(fuelTarget > 0))) fail('map: "fuelTarget" must be a positive number (l/100 km)');
+  if (fuelTarget !== undefined && !ecoRaw) fail('map: "fuelTarget" needs "eco": true');
+  const eco = ecoRaw ? { fuelTarget: fuelTarget ?? null } : null;
+
   return {
     width: widthPx / ppm,
     height: heightPx / ppm,
@@ -497,5 +506,6 @@ export function parseTiledMap(raw: unknown): World {
     spawn,
     route,
     weather,
+    eco,
   };
 }

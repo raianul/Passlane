@@ -44,6 +44,14 @@ export class ResultsScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
+    // Fuel use on an eco route (level 5), in the reasons line's place when there are no reasons.
+    const fuel = this.fuelLine(data);
+    if (fuel) {
+      this.add
+        .text(cx, result.reasons.length ? 256 : 228, fuel, { fontFamily: FONT, fontSize: '16px', color: '#aab0bb', align: 'center' })
+        .setOrigin(0.5);
+    }
+
     const reasons = result.reasons.map((r) =>
       r === 'serious'
         ? t('results.reason.serious', { max: activeProgression.route.maxSerious })
@@ -110,6 +118,14 @@ export class ResultsScene extends Phaser.Scene {
     keyboard?.once('keydown-ENTER', () => this.scene.start('Drive', enterGoesTo));
     keyboard?.once('keydown-R', () => this.scene.start('Drive', data.route));
     keyboard?.once('keydown-ESC', () => this.scene.start('LevelSelect', data.route));
+  }
+
+  private fuelLine(data: ResultsData): string | null {
+    const avg = data.fuel?.average;
+    if (avg === undefined || avg === null) return null;
+    const value = avg.toFixed(1);
+    const target = data.fuel?.target;
+    return target === undefined || target === null ? t('results.fuel', { value }) : t('results.fuel.target', { value, target: target.toFixed(1) });
   }
 
   private drawStars(cx: number, cy: number, earned: number, total: number): void {
