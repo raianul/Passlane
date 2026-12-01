@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 13,
- "nextobjectid": 397,
+ "nextobjectid": 398,
  "properties": [
   {
    "name": "pixelsPerMeter",
@@ -11399,7 +11399,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 397,
+     "id": 398,
      "name": "ZJ",
      "type": "",
      "point": true,
@@ -11430,7 +11430,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 395,
+     "id": 396,
      "name": "start",
      "type": "",
      "point": true,
@@ -11454,12 +11454,12 @@
      ]
     },
     {
-     "id": 396,
+     "id": 397,
      "name": "finish",
      "type": "",
      "point": true,
-     "x": 4276.56,
-     "y": 3388.89,
+     "x": 4298.03,
+     "y": 3848,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -15773,6 +15773,35 @@
        "name": "triggerDistance",
        "type": "float",
        "value": 420
+      }
+     ]
+    },
+    {
+     "id": 395,
+     "name": "round",
+     "type": "",
+     "point": true,
+     "x": 3818,
+     "y": 3832,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "lanes",
+       "type": "string",
+       "value": "zubringer-rev-1,ZJ-ring-2-fwd-1,ZJ-ring-3-fwd-1,rueckweg-rev-1"
+      },
+      {
+       "name": "speed",
+       "type": "float",
+       "value": 50
+      },
+      {
+       "name": "triggerDistance",
+       "type": "float",
+       "value": 110
       }
      ]
     }

@@ -44,7 +44,11 @@ const EXPECTED: Record<string, RouteExpectation> = {
     laneChanges: 0,
     signs: ['route-number', 'no-overtaking', 'no-overtaking-end', 'speed-limit', 'speed-limit-end', 'town', 'priority-road'],
   },
-  'l2-r1': { rewards: [TURN, STOP, TURN], laneChanges: 0, signs: ['speed-zone', 'speed-zone-end', 'play-street', 'play-street-end', 'stop'] },
+  'l2-r1': {
+    rewards: [TURN, STOP, TURN],
+    laneChanges: 0,
+    signs: ['speed-zone', 'speed-zone-end', 'play-street', 'play-street-end', 'stop', 'town-end', 'roundabout', 'give-way'],
+  },
   'l2-r2': { rewards: [TURN, TURN, TURN], laneChanges: 0, signs: ['priority-road', 'no-entry', 'one-way', 'give-way'] },
   'l2-r3': {
     rewards: [STOP, TURN, TURN, TURN, TURN],
