@@ -206,6 +206,7 @@ export function parseTiledMap(raw: unknown): World {
       points: polylineOf('lanes', obj, ppm),
       width,
       index: rawIndex,
+      motorway: prop(obj.properties, 'motorway') === true,
     };
   });
 

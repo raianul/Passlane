@@ -87,12 +87,20 @@ export function planPath(
 }
 
 export interface Maneuver {
+  /** The junction passed, or '' at a seam. */
   junctionId: string;
   /** Index in the path of the group before the junction. */
   index: number;
   turn: Turn;
   /** Lanes to be in before the junction, or null when there is no choice. */
   lanes: Lane[] | null;
+  /**
+   * At a seam (lanes running on without a junction): `exit` when only the
+   * outermost lanes lead on (an exit ramp: move towards the driving side),
+   * `merge` when the outermost lane ends (an acceleration lane: move into
+   * the through lanes), `continue` when every lane leads on. Null at a junction.
+   */
+  seam: 'exit' | 'merge' | 'continue' | null;
 }
 
 /** The junction moves along a path, including straight passes. */
@@ -101,8 +109,16 @@ export function maneuvers(path: readonly LaneGroup[], drivingSide: DrivingSide):
   for (let i = 0; i + 1 < path.length; i++) {
     const a = path[i] as LaneGroup;
     const b = path[i + 1] as LaneGroup;
+    const leading = a.seams.get(b.id);
+    if (leading) {
+      const outermost = a.lanes[a.lanes.length - 1] as Lane;
+      const all = leading.length === a.lanes.length;
+      const seam = all ? 'continue' : leading.includes(outermost) ? 'exit' : 'merge';
+      out.push({ junctionId: '', index: i, turn: 'straight', lanes: all ? null : [...leading], seam });
+      continue;
+    }
     const turn = classifyTurn(a.endHeading, b.startHeading);
-    out.push({ junctionId: a.to ?? '', index: i, turn, lanes: requiredLanes(a, turn, drivingSide) });
+    out.push({ junctionId: a.to ?? '', index: i, turn, lanes: requiredLanes(a, turn, drivingSide), seam: null });
   }
   return out;
 }

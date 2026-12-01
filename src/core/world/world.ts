@@ -31,6 +31,8 @@ export interface Lane {
   width: number;
   /** Position among lanes going the same way: 1 is next to the center line, counting outwards. */
   index: number;
+  /** Part of a motorway (Autobahn, Zeichen 330.1): a carriageway or a ramp. */
+  motorway: boolean;
 }
 
 export type MarkingType = 'solid' | 'dashed' | 'double-solid' | 'stop-line';
@@ -113,7 +115,12 @@ export type SignType =
   | 'no-entry'
   /** Zeichen 276 / 280: start and end of a no-overtaking stretch. */
   | 'no-overtaking'
-  | 'no-overtaking-end';
+  | 'no-overtaking-end'
+  /** Zeichen 330.1 / 330.2: start and end of a motorway (Autobahn). */
+  | 'motorway'
+  | 'motorway-end'
+  /** Zeichen 333: exit from the motorway (Ausfahrt), where the exit ramp leaves. */
+  | 'exit';
 export const SIGN_TYPES: readonly SignType[] = [
   'stop',
   'give-way',
@@ -134,6 +141,9 @@ export const SIGN_TYPES: readonly SignType[] = [
   'no-entry',
   'no-overtaking',
   'no-overtaking-end',
+  'motorway',
+  'motorway-end',
+  'exit',
 ];
 /** Sign types that show a speed number. */
 export const SIGNS_WITH_LIMIT: readonly SignType[] = ['speed-limit', 'speed-limit-end', 'speed-zone', 'speed-zone-end'];
@@ -153,8 +163,10 @@ export type ZoneType =
   /** A play street (Zeichen 325.1): walking pace. */
   | 'play-street'
   /** A no-overtaking stretch (Zeichen 276 to 280), optionally for one direction only. Not a speed limit. */
-  | 'no-overtaking';
-export const ZONE_TYPES: readonly ZoneType[] = ['built-up', 'speed-limit', 'speed-zone', 'play-street', 'no-overtaking'];
+  | 'no-overtaking'
+  /** A motorway (Zeichen 330.1 to 330.2): the region's motorway limit (none in Germany). */
+  | 'motorway';
+export const ZONE_TYPES: readonly ZoneType[] = ['built-up', 'speed-limit', 'speed-zone', 'play-street', 'no-overtaking', 'motorway'];
 
 export interface Zone {
   id: string;

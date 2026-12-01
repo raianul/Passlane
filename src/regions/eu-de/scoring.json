@@ -194,6 +194,26 @@
       "severity": "serious",
       "points": -30,
       "messageKey": "fault.bus.passed-too-fast"
+    },
+    "motorway.merged": {
+      "severity": "reward",
+      "points": 15,
+      "messageKey": "reward.motorway.merged"
+    },
+    "motorway.merge-failed": {
+      "severity": "critical",
+      "points": 0,
+      "messageKey": "fault.motorway.merge-failed"
+    },
+    "overtaking.right": {
+      "severity": "serious",
+      "points": -30,
+      "messageKey": "fault.overtaking.right"
+    },
+    "lane.keep-right": {
+      "severity": "minor",
+      "points": -10,
+      "messageKey": "fault.lane.keep-right"
     }
   }
 }

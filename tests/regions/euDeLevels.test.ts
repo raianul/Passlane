@@ -1,38 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { parseLevelsConfig } from '../../src/core/progression/levels';
-import { evaluateRun, parseProgressionConfig } from '../../src/core/progression/passRules';
-import { parseRegionRules } from '../../src/core/region';
-import { parseScoringConfig } from '../../src/core/scoring/config';
-import { createDriveContext, createDriveState, stepDrive } from '../../src/core/sim/drive';
+import { parseProgressionConfig, evaluateRun } from '../../src/core/progression/passRules';
 import type { SignType } from '../../src/core/world/world';
-import { angleDiff } from '../../src/core/math';
-import { parseTiledMap } from '../../src/core/world/tiled';
 import levels from '../../src/regions/eu-de/levels/levels.json';
 import progression from '../../src/regions/eu-de/progression.json';
-import rules from '../../src/regions/eu-de/rules.json';
-import scoring from '../../src/regions/eu-de/scoring.json';
-import { carefulDriver } from '../helpers/carefulDriver';
+import { careful, mapText, scoringConfig, signsAlong } from '../helpers/routeDrive';
 
-const DT = 1 / 60;
-const region = parseRegionRules(rules);
-const scoringConfig = parseScoringConfig(scoring);
 const progressionConfig = parseProgressionConfig(progression);
-const maps = import.meta.glob<string>('../../src/maps/*.tmj', { query: '?raw', import: 'default', eager: true });
-const mapText = (name: string) => maps[`../../src/maps/${name}.tmj`] as string;
 const config = parseLevelsConfig(levels);
-
-function careful(map: string) {
-  const ctx = createDriveContext(parseTiledMap(JSON.parse(mapText(map))), region, scoringConfig);
-  let state = createDriveState(ctx, 'car-up');
-  const driver = carefulDriver(ctx, state);
-  const events: string[] = [];
-  for (let i = 0; i < 60 * 300 && !state.ended; i++) {
-    const r = stepDrive(state, driver.step(state), ctx, DT);
-    state = r.state;
-    events.push(...r.events.map((e) => e.ruleId));
-  }
-  return { ctx, state, events, driver };
-}
 
 const TURN = 'turn.clean';
 const STOP = 'sign.stop-correct';
@@ -82,26 +57,6 @@ const EXPECTED: Record<string, RouteExpectation> = {
   'l4-r2': { rewards: [HAZARD, BUS, HAZARD], laneChanges: 0, signs: [], signals: true, hazards: 2, buses: 1 },
   'l4-r3': { rewards: [TURN, HAZARD, TURN], laneChanges: 1, signs: ['town'], hazards: 1 },
 };
-
-/** Sign types standing beside the driver's path that the driver can see (not facing away). */
-function signsAlong(ctx: ReturnType<typeof careful>['ctx'], plan: ReturnType<typeof careful>['driver']['plan']): Set<SignType> {
-  const seen = new Set<SignType>();
-  const total = plan.cum.at(-1) as number;
-  for (let d = 0; d < total; d += 4) {
-    const i = Math.max(1, plan.cum.findIndex((c) => c > d));
-    const a = plan.path[i - 1]!;
-    const b = plan.path[i]!;
-    const t = (d - plan.cum[i - 1]!) / Math.max(1e-6, plan.cum[i]! - plan.cum[i - 1]!);
-    const p = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
-    const heading = Math.atan2(b.y - a.y, b.x - a.x);
-    for (const sign of ctx.world.signs) {
-      // Facing the driver or across their way (a no-entry sign at a side street), not away from them.
-      const facesDriver = Math.abs(angleDiff(sign.facing + Math.PI, heading)) < (100 * Math.PI) / 180;
-      if (facesDriver && Math.hypot(sign.position.x - p.x, sign.position.y - p.y) < 12) seen.add(sign.type);
-    }
-  }
-  return seen;
-}
 
 describe('EU-DE levels', () => {
   const built = config.levels.filter((l) => l.routes.length > 0);

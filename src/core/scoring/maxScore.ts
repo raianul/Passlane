@@ -15,7 +15,8 @@ import type { Lane } from '../world/world';
  * - each stop sign on the path (full stop),
  * - each zebra on the path that has a pedestrian (letting them cross),
  * - each hazard beside the path (reacting to it), and each bus at a stop
- *   with hazard lights beside the path (passing it at walking pace).
+ *   with hazard lights beside the path (passing it at walking pace),
+ * - each merge from an on-ramp's acceleration lane onto the motorway.
  * The stopped-at-red reward depends on the light when the car arrives, so
  * it is a bonus and not part of the maximum; the percentage is capped at 100.
  */
@@ -77,11 +78,19 @@ export function routeMaxScore(input: MaxScoreInput): number {
   const stops = input.stopApproaches.filter((ap) => endsAtStopLine(stopLanes, ap)).length;
   const hazards = (input.hazardPoints ?? []).filter((p) => besidePath(lanes, p, 6)).length;
   const buses = (input.busPositions ?? []).filter((p) => besidePath(lanes, p, 8)).length;
+  // A merge counts where the path arrives in the group on the lane that ends (from an on-ramp).
+  const moves = maneuvers(path, input.drivingSide);
+  const merges = moves.filter((m) => {
+    if (m.seam !== 'merge' || m.index === 0) return false;
+    const into = [...(path[m.index - 1] as LaneGroup).leadsInto.values()];
+    return into.some((l) => (path[m.index] as LaneGroup).lanes.includes(l) && !(m.lanes ?? []).includes(l));
+  }).length;
   return (
     turns * rewardPoints(RULE_IDS.turnClean) +
     zebras * rewardPoints(RULE_IDS.zebraYield) +
     stops * rewardPoints(RULE_IDS.stopSignCorrect) +
     hazards * rewardPoints(RULE_IDS.hazardReacted) +
-    buses * rewardPoints(RULE_IDS.busPassedCarefully)
+    buses * rewardPoints(RULE_IDS.busPassedCarefully) +
+    merges * rewardPoints(RULE_IDS.motorwayMerged)
   );
 }

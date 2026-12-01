@@ -56,6 +56,10 @@ const GIVE_WAY_MARGIN = 4;
 const GIVE_WAY_SPEED = 3;
 /** Stands this long at a stop line, s. */
 const STOP_SECONDS = 1;
+/** Cruising speed where there is no limit (motorway), m/s: about 115 km/h, under the recommended 130. */
+const CRUISE_NO_LIMIT = 32;
+/** Before merging, lets traffic in the target lane go first that is behind (within this many seconds) or alongside, s. */
+const MERGE_LOOK_SECONDS = 3;
 
 interface Waypoint {
   /** Distance along the driver's path where the action begins, m. */
@@ -75,6 +79,8 @@ export interface CarefulPlan {
   holds: Hold[];
   /** Junction crossings on the path: where along it the band begins, m. */
   crossings: { id: string; at: number }[];
+  /** Merges from an acceleration lane: where the lane change starts, and into which lane. */
+  merges: { at: number; laneId: string }[];
 }
 
 interface Hold {
@@ -144,6 +150,7 @@ export function planCarefulDrive(ctx: DriveContext, state: DriveState): CarefulP
   const actions: Waypoint[] = [];
   const turnsAt: number[] = [];
   const holds: Hold[] = [];
+  const merges: CarefulPlan['merges'] = [];
   let prev: Lane | null = start;
   let length = 0;
   const push = (pts: readonly Vec2[]) => {
@@ -156,9 +163,13 @@ export function planCarefulDrive(ctx: DriveContext, state: DriveState): CarefulP
 
   groups.forEach((group, i) => {
     const into = i === 0 ? null : (moves[i - 1] ?? null);
-    const entry = i === 0 ? (start ?? (group.lanes[0] as Lane)) : laneForEntry(group, into?.turn ?? 'straight', side, prev);
+    // At a seam the car runs on in the lane its lane leads into.
+    const seamEntry = into?.seam && prev ? (groups[i - 1] as LaneGroup).leadsInto.get(prev.id) : undefined;
+    const entry = i === 0 ? (start ?? (group.lanes[0] as Lane)) : (seamEntry ?? laneForEntry(group, into?.turn ?? 'straight', side, prev));
     const out = moves[i];
-    const exit = out?.lanes?.[0] ?? (group.lanes.find((l) => l.index === entry.index) as Lane);
+    // Of the lanes that lead on, the one nearest the lane it is in.
+    const nearest = out?.lanes ? [...out.lanes].sort((a, b) => Math.abs(a.index - entry.index) - Math.abs(b.index - entry.index))[0] : undefined;
+    const exit = nearest ?? (group.lanes.find((l) => l.index === entry.index) as Lane);
     const s0 = i === 0 ? along(entry.points, state.car) : 0;
     const laneLen = cumulative(entry.points).at(-1) as number;
     if (into && into.turn !== 'straight') turnsAt.push(length);
@@ -182,6 +193,7 @@ export function planCarefulDrive(ctx: DriveContext, state: DriveState): CarefulP
       const changeStart = changeEnd - CHANGE_LENGTH;
       if (changeStart < s0 + 5) throw new Error(`group ${group.id}: too short for a lane change`);
       push(slice(entry.points, s0, changeStart));
+      if (out?.seam === 'merge') merges.push({ at: length, laneId: exit.id });
       actions.push({ at: length, side: exit.index < entry.index === (side === 'right') ? 'left' : 'right' });
       push(slice(exit.points, changeEnd, laneLen));
     }
@@ -228,7 +240,7 @@ export function planCarefulDrive(ctx: DriveContext, state: DriveState): CarefulP
       }
     }
   }
-  return { path, cum, actions, turnsAt, holds, crossings };
+  return { path, cum, actions, turnsAt, holds, crossings, merges };
 }
 
 /** Where the car is along the plan, searched near the last known position. */
@@ -266,7 +278,7 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
   const limitAhead = (d: number): number => {
     const p = pointAlong(plan.path, plan.cum, d);
     const q = pointAlong(plan.path, plan.cum, d + 1);
-    const limit = speedLimitAt(ctx.world.zones, ctx.region.speedLimits, p, Math.atan2(q.y - p.y, q.x - p.x)).limit;
+    const limit = Math.min(CRUISE_NO_LIMIT, speedLimitAt(ctx.world.zones, ctx.region.speedLimits, p, Math.atan2(q.y - p.y, q.x - p.x)).limit);
     return limit - Math.min(LIMIT_MARGIN, limit * LIMIT_MARGIN_SHARE);
   };
 
@@ -301,6 +313,18 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
         target = Math.min(target, gap < wanted ? v.speed * Math.max(0, gap / wanted) : v.speed + (gap - wanted) / 4);
       });
       if (total - s < 3) target = 0;
+
+      // Merging: traffic on the motorway goes first. Before moving over, drop back behind anyone in the
+      // target lane who is alongside or close behind.
+      for (const m of plan.merges) {
+        if (s > m.at + 5 || m.at - s > 120) continue;
+        state.vehicles.forEach((v) => {
+          if (v.phase !== 'driving' || laneAt(ctx.world, v, v.heading)?.lane.id !== m.laneId) return;
+          const along = (v.x - car.x) * Math.cos(car.heading) + (v.y - car.y) * Math.sin(car.heading);
+          const reach = ctx.carParams.length + 4;
+          if (along < reach && along > -reach - MERGE_LOOK_SECONDS * v.speed) target = Math.min(target, v.speed * 0.5);
+        });
+      }
 
       // Junctions: the nearest one not yet passed. Stop at stop signs and red lights; give way to anyone with priority.
       const dt = state.time - lastTime;

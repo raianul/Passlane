@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 12,
- "nextobjectid": 314,
+ "nextobjectid": 390,
  "properties": [
   {
    "name": "pixelsPerMeter",
@@ -4140,6 +4140,2042 @@
     },
     {
      "id": 120,
+     "name": "a71-1-fwd-1",
+     "type": "",
+     "x": 9560,
+     "y": 4384,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -3160,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-1"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 121,
+     "name": "a71-1-fwd-2",
+     "type": "",
+     "x": 9560,
+     "y": 4368,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -3160,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-1"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 2
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 122,
+     "name": "a71-1-rev-1",
+     "type": "",
+     "x": 6400,
+     "y": 4416,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 3160,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-1"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 123,
+     "name": "a71-1-rev-2",
+     "type": "",
+     "x": 6400,
+     "y": 4432,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 3160,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-1"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 2
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 128,
+     "name": "a71-2-fwd-1",
+     "type": "",
+     "x": 6400,
+     "y": 4384,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -1000,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-2"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 129,
+     "name": "a71-2-fwd-2",
+     "type": "",
+     "x": 6400,
+     "y": 4368,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -1000,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-2"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 2
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 130,
+     "name": "a71-2-fwd-3",
+     "type": "",
+     "x": 6400,
+     "y": 4352,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -1000,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-2"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 3
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 131,
+     "name": "a71-2-rev-1",
+     "type": "",
+     "x": 5400,
+     "y": 4416,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 1000,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-2"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 132,
+     "name": "a71-2-rev-2",
+     "type": "",
+     "x": 5400,
+     "y": 4432,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 1000,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-2"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 2
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 138,
+     "name": "a71-3-fwd-1",
+     "type": "",
+     "x": 5400,
+     "y": 4384,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -200.17,
+       "y": 0
+      },
+      {
+       "x": -331.26,
+       "y": 2.79
+      },
+      {
+       "x": -457.01,
+       "y": 11.17
+      },
+      {
+       "x": -577.27,
+       "y": 25.16
+      },
+      {
+       "x": -692.04,
+       "y": 44.75
+      },
+      {
+       "x": -801.3,
+       "y": 69.97
+      },
+      {
+       "x": -905.07,
+       "y": 100.82
+      },
+      {
+       "x": -1003.33,
+       "y": 137.31
+      },
+      {
+       "x": -1096.06,
+       "y": 179.46
+      },
+      {
+       "x": -1183.24,
+       "y": 227.27
+      },
+      {
+       "x": -1264.87,
+       "y": 280.75
+      },
+      {
+       "x": -1340.9,
+       "y": 339.89
+      },
+      {
+       "x": -1411.32,
+       "y": 404.68
+      },
+      {
+       "x": -1476.11,
+       "y": 475.1
+      },
+      {
+       "x": -1535.25,
+       "y": 551.13
+      },
+      {
+       "x": -1588.73,
+       "y": 632.76
+      },
+      {
+       "x": -1636.54,
+       "y": 719.94
+      },
+      {
+       "x": -1678.69,
+       "y": 812.67
+      },
+      {
+       "x": -1715.18,
+       "y": 910.93
+      },
+      {
+       "x": -1746.03,
+       "y": 1014.7
+      },
+      {
+       "x": -1771.25,
+       "y": 1123.96
+      },
+      {
+       "x": -1790.84,
+       "y": 1238.73
+      },
+      {
+       "x": -1804.83,
+       "y": 1358.99
+      },
+      {
+       "x": -1813.21,
+       "y": 1484.74
+      },
+      {
+       "x": -1816,
+       "y": 1615.83
+      },
+      {
+       "x": -1816,
+       "y": 2216
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-3"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 139,
+     "name": "a71-3-fwd-2",
+     "type": "",
+     "x": 5400,
+     "y": 4368,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -200.34,
+       "y": 0
+      },
+      {
+       "x": -331.96,
+       "y": 2.8
+      },
+      {
+       "x": -458.47,
+       "y": 11.23
+      },
+      {
+       "x": -579.54,
+       "y": 25.31
+      },
+      {
+       "x": -695.18,
+       "y": 45.06
+      },
+      {
+       "x": -805.39,
+       "y": 70.49
+      },
+      {
+       "x": -910.14,
+       "y": 101.63
+      },
+      {
+       "x": -1009.43,
+       "y": 138.51
+      },
+      {
+       "x": -1103.22,
+       "y": 181.14
+      },
+      {
+       "x": -1191.49,
+       "y": 229.55
+      },
+      {
+       "x": -1274.18,
+       "y": 283.72
+      },
+      {
+       "x": -1351.25,
+       "y": 343.66
+      },
+      {
+       "x": -1422.65,
+       "y": 409.35
+      },
+      {
+       "x": -1488.34,
+       "y": 480.75
+      },
+      {
+       "x": -1548.28,
+       "y": 557.82
+      },
+      {
+       "x": -1602.45,
+       "y": 640.51
+      },
+      {
+       "x": -1650.86,
+       "y": 728.78
+      },
+      {
+       "x": -1693.49,
+       "y": 822.57
+      },
+      {
+       "x": -1730.37,
+       "y": 921.86
+      },
+      {
+       "x": -1761.51,
+       "y": 1026.61
+      },
+      {
+       "x": -1786.94,
+       "y": 1136.82
+      },
+      {
+       "x": -1806.69,
+       "y": 1252.46
+      },
+      {
+       "x": -1820.77,
+       "y": 1373.53
+      },
+      {
+       "x": -1829.2,
+       "y": 1500.04
+      },
+      {
+       "x": -1832,
+       "y": 1631.66
+      },
+      {
+       "x": -1832,
+       "y": 2232
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-3"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 2
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 140,
+     "name": "a71-3-rev-1",
+     "type": "",
+     "x": 3616,
+     "y": 6600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -599.83
+      },
+      {
+       "x": 2.77,
+       "y": -729.85
+      },
+      {
+       "x": 11.05,
+       "y": -854.1
+      },
+      {
+       "x": 24.84,
+       "y": -972.73
+      },
+      {
+       "x": 44.14,
+       "y": -1085.74
+      },
+      {
+       "x": 68.92,
+       "y": -1193.14
+      },
+      {
+       "x": 99.18,
+       "y": -1294.93
+      },
+      {
+       "x": 134.91,
+       "y": -1391.12
+      },
+      {
+       "x": 176.1,
+       "y": -1481.72
+      },
+      {
+       "x": 222.73,
+       "y": -1566.76
+      },
+      {
+       "x": 274.81,
+       "y": -1646.24
+      },
+      {
+       "x": 332.33,
+       "y": -1720.21
+      },
+      {
+       "x": 395.32,
+       "y": -1788.68
+      },
+      {
+       "x": 463.79,
+       "y": -1851.67
+      },
+      {
+       "x": 537.76,
+       "y": -1909.19
+      },
+      {
+       "x": 617.24,
+       "y": -1961.27
+      },
+      {
+       "x": 702.28,
+       "y": -2007.9
+      },
+      {
+       "x": 792.88,
+       "y": -2049.09
+      },
+      {
+       "x": 889.07,
+       "y": -2084.82
+      },
+      {
+       "x": 990.86,
+       "y": -2115.08
+      },
+      {
+       "x": 1098.26,
+       "y": -2139.86
+      },
+      {
+       "x": 1211.27,
+       "y": -2159.16
+      },
+      {
+       "x": 1329.9,
+       "y": -2172.95
+      },
+      {
+       "x": 1454.15,
+       "y": -2181.23
+      },
+      {
+       "x": 1584.17,
+       "y": -2184
+      },
+      {
+       "x": 1784,
+       "y": -2184
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-3"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 141,
+     "name": "a71-3-rev-2",
+     "type": "",
+     "x": 3632,
+     "y": 6600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -599.66
+      },
+      {
+       "x": 2.76,
+       "y": -729.15
+      },
+      {
+       "x": 10.99,
+       "y": -852.64
+      },
+      {
+       "x": 24.69,
+       "y": -970.46
+      },
+      {
+       "x": 43.83,
+       "y": -1082.59
+      },
+      {
+       "x": 68.4,
+       "y": -1189.06
+      },
+      {
+       "x": 98.37,
+       "y": -1289.86
+      },
+      {
+       "x": 133.71,
+       "y": -1385.02
+      },
+      {
+       "x": 174.41,
+       "y": -1474.55
+      },
+      {
+       "x": 220.45,
+       "y": -1558.51
+      },
+      {
+       "x": 271.83,
+       "y": -1636.93
+      },
+      {
+       "x": 328.56,
+       "y": -1709.86
+      },
+      {
+       "x": 390.65,
+       "y": -1777.35
+      },
+      {
+       "x": 458.14,
+       "y": -1839.44
+      },
+      {
+       "x": 531.07,
+       "y": -1896.17
+      },
+      {
+       "x": 609.49,
+       "y": -1947.55
+      },
+      {
+       "x": 693.45,
+       "y": -1993.59
+      },
+      {
+       "x": 782.98,
+       "y": -2034.29
+      },
+      {
+       "x": 878.14,
+       "y": -2069.63
+      },
+      {
+       "x": 978.94,
+       "y": -2099.6
+      },
+      {
+       "x": 1085.41,
+       "y": -2124.17
+      },
+      {
+       "x": 1197.54,
+       "y": -2143.31
+      },
+      {
+       "x": 1315.36,
+       "y": -2157.01
+      },
+      {
+       "x": 1438.85,
+       "y": -2165.24
+      },
+      {
+       "x": 1568.34,
+       "y": -2168
+      },
+      {
+       "x": 1768,
+       "y": -2168
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-3"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 2
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 146,
+     "name": "a71-4-fwd-1",
+     "type": "",
+     "x": 3584,
+     "y": 6600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 1000
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-4"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 147,
+     "name": "a71-4-fwd-2",
+     "type": "",
+     "x": 3568,
+     "y": 6600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 1000
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-4"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 2
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 148,
+     "name": "a71-4-fwd-3",
+     "type": "",
+     "x": 3552,
+     "y": 6600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 1000
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-4"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 3
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 149,
+     "name": "a71-4-rev-1",
+     "type": "",
+     "x": 3616,
+     "y": 7600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -1000
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-4"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 150,
+     "name": "a71-4-rev-2",
+     "type": "",
+     "x": 3632,
+     "y": 7600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -1000
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-4"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 2
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 156,
+     "name": "a71-5-fwd-1",
+     "type": "",
+     "x": 3584,
+     "y": 7600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 1960
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-5"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 157,
+     "name": "a71-5-fwd-2",
+     "type": "",
+     "x": 3568,
+     "y": 7600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 1960
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-5"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 2
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 158,
+     "name": "a71-5-rev-1",
+     "type": "",
+     "x": 3616,
+     "y": 9560,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -1960
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-5"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 159,
+     "name": "a71-5-rev-2",
+     "type": "",
+     "x": 3632,
+     "y": 9560,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -1960
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-5"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 2
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 164,
+     "name": "zubringer-n-fwd-1",
+     "type": "",
+     "x": 3592,
+     "y": 3430,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 380
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "zubringer-n"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 165,
+     "name": "zubringer-n-rev-1",
+     "type": "",
+     "x": 3608,
+     "y": 3810,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -380
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "zubringer-n"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 167,
+     "name": "zubringer-fwd-1",
+     "type": "",
+     "x": 3630,
+     "y": 3848,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 3348,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "zubringer"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 168,
+     "name": "zubringer-rev-1",
+     "type": "",
+     "x": 6978,
+     "y": 3832,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -3348,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "zubringer"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 170,
+     "name": "a71-auf-fwd-1",
+     "type": "",
+     "x": 7000,
+     "y": 3870,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 90
+      },
+      {
+       "x": -2.72,
+       "y": 152.61
+      },
+      {
+       "x": -10.89,
+       "y": 209.78
+      },
+      {
+       "x": -24.5,
+       "y": 261.5
+      },
+      {
+       "x": -43.56,
+       "y": 307.78
+      },
+      {
+       "x": -68.06,
+       "y": 348.61
+      },
+      {
+       "x": -98,
+       "y": 384
+      },
+      {
+       "x": -133.39,
+       "y": 413.94
+      },
+      {
+       "x": -174.22,
+       "y": 438.44
+      },
+      {
+       "x": -220.5,
+       "y": 457.5
+      },
+      {
+       "x": -272.22,
+       "y": 471.11
+      },
+      {
+       "x": -329.39,
+       "y": 479.28
+      },
+      {
+       "x": -392,
+       "y": 482
+      },
+      {
+       "x": -600,
+       "y": 482
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-auf"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 171,
+     "name": "a71-ab-fwd-1",
+     "type": "",
+     "x": 3552,
+     "y": 7600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 80
+      },
+      {
+       "x": -3.33,
+       "y": 156.67
+      },
+      {
+       "x": -13.33,
+       "y": 226.67
+      },
+      {
+       "x": -30,
+       "y": 290
+      },
+      {
+       "x": -53.33,
+       "y": 346.67
+      },
+      {
+       "x": -83.33,
+       "y": 396.67
+      },
+      {
+       "x": -120,
+       "y": 440
+      },
+      {
+       "x": -163.33,
+       "y": 476.67
+      },
+      {
+       "x": -213.33,
+       "y": 506.67
+      },
+      {
+       "x": -270,
+       "y": 530
+      },
+      {
+       "x": -333.33,
+       "y": 546.67
+      },
+      {
+       "x": -403.33,
+       "y": 556.67
+      },
+      {
+       "x": -480,
+       "y": 560
+      },
+      {
+       "x": -482,
+       "y": 560
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-ab"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 172,
+     "name": "rueckweg-fwd-1",
+     "type": "",
+     "x": 3048,
+     "y": 8138,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -538.06
+      },
+      {
+       "x": -2.4,
+       "y": -696.25
+      },
+      {
+       "x": -9.61,
+       "y": -850.51
+      },
+      {
+       "x": -21.64,
+       "y": -1000.78
+      },
+      {
+       "x": -38.47,
+       "y": -1147.06
+      },
+      {
+       "x": -60.11,
+       "y": -1289.35
+      },
+      {
+       "x": -86.57,
+       "y": -1427.66
+      },
+      {
+       "x": -117.85,
+       "y": -1561.98
+      },
+      {
+       "x": -153.94,
+       "y": -1692.3
+      },
+      {
+       "x": -194.84,
+       "y": -1818.63
+      },
+      {
+       "x": -240.54,
+       "y": -1940.89
+      },
+      {
+       "x": -400.53,
+       "y": -2340.88
+      },
+      {
+       "x": -430.83,
+       "y": -2422.6
+      },
+      {
+       "x": -457.92,
+       "y": -2508.24
+      },
+      {
+       "x": -481.83,
+       "y": -2597.9
+      },
+      {
+       "x": -502.55,
+       "y": -2691.57
+      },
+      {
+       "x": -520.1,
+       "y": -2789.27
+      },
+      {
+       "x": -534.46,
+       "y": -2890.98
+      },
+      {
+       "x": -545.63,
+       "y": -2996.71
+      },
+      {
+       "x": -553.61,
+       "y": -3106.46
+      },
+      {
+       "x": -558.4,
+       "y": -3220.22
+      },
+      {
+       "x": -560,
+       "y": -3337.92
+      },
+      {
+       "x": -555.01,
+       "y": -3490.78
+      },
+      {
+       "x": -540.08,
+       "y": -3630.13
+      },
+      {
+       "x": -515.23,
+       "y": -3756.04
+      },
+      {
+       "x": -480.5,
+       "y": -3868.5
+      },
+      {
+       "x": -435.94,
+       "y": -3967.53
+      },
+      {
+       "x": -381.59,
+       "y": -4053.17
+      },
+      {
+       "x": -317.47,
+       "y": -4125.51
+      },
+      {
+       "x": -243.54,
+       "y": -4184.65
+      },
+      {
+       "x": -159.73,
+       "y": -4230.67
+      },
+      {
+       "x": -65.92,
+       "y": -4263.59
+      },
+      {
+       "x": 37.98,
+       "y": -4283.38
+      },
+      {
+       "x": 152.23,
+       "y": -4290
+      },
+      {
+       "x": 522,
+       "y": -4290
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "rueckweg"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 173,
+     "name": "rueckweg-rev-1",
+     "type": "",
+     "x": 3570,
+     "y": 3832,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -370.23,
+       "y": 0
+      },
+      {
+       "x": -485.98,
+       "y": 6.71
+      },
+      {
+       "x": -592.08,
+       "y": 26.92
+      },
+      {
+       "x": -688.27,
+       "y": 60.67
+      },
+      {
+       "x": -774.46,
+       "y": 107.99
+      },
+      {
+       "x": -850.53,
+       "y": 168.85
+      },
+      {
+       "x": -916.41,
+       "y": 243.17
+      },
+      {
+       "x": -972.06,
+       "y": 330.86
+      },
+      {
+       "x": -1017.5,
+       "y": 431.83
+      },
+      {
+       "x": -1052.77,
+       "y": 546.04
+      },
+      {
+       "x": -1077.92,
+       "y": 673.46
+      },
+      {
+       "x": -1092.99,
+       "y": 814.11
+      },
+      {
+       "x": -1098,
+       "y": 967.92
+      },
+      {
+       "x": -1096.4,
+       "y": 1086.22
+      },
+      {
+       "x": -1091.59,
+       "y": 1200.46
+      },
+      {
+       "x": -1083.57,
+       "y": 1310.71
+      },
+      {
+       "x": -1072.34,
+       "y": 1416.98
+      },
+      {
+       "x": -1057.9,
+       "y": 1519.27
+      },
+      {
+       "x": -1040.25,
+       "y": 1617.57
+      },
+      {
+       "x": -1019.37,
+       "y": 1711.9
+      },
+      {
+       "x": -995.28,
+       "y": 1802.24
+      },
+      {
+       "x": -967.97,
+       "y": 1888.6
+      },
+      {
+       "x": -937.47,
+       "y": 1970.88
+      },
+      {
+       "x": -777.46,
+       "y": 2370.89
+      },
+      {
+       "x": -731.96,
+       "y": 2492.63
+      },
+      {
+       "x": -691.26,
+       "y": 2618.3
+      },
+      {
+       "x": -655.35,
+       "y": 2747.98
+      },
+      {
+       "x": -624.23,
+       "y": 2881.66
+      },
+      {
+       "x": -597.89,
+       "y": 3019.35
+      },
+      {
+       "x": -576.33,
+       "y": 3161.06
+      },
+      {
+       "x": -559.56,
+       "y": 3306.78
+      },
+      {
+       "x": -547.59,
+       "y": 3456.51
+      },
+      {
+       "x": -540.4,
+       "y": 3610.25
+      },
+      {
+       "x": -538,
+       "y": 3768.06
+      },
+      {
+       "x": -538,
+       "y": 4306
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "rueckweg"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 4
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": 175,
      "name": "wv-w1-fwd-1",
      "type": "",
      "x": 830,
@@ -4177,7 +6213,7 @@
      ]
     },
     {
-     "id": 121,
+     "id": 176,
      "name": "wv-w1-rev-1",
      "type": "",
      "x": 1290,
@@ -4215,7 +6251,7 @@
      ]
     },
     {
-     "id": 123,
+     "id": 178,
      "name": "wv-12-fwd-1",
      "type": "",
      "x": 1350,
@@ -4253,7 +6289,7 @@
      ]
     },
     {
-     "id": 124,
+     "id": 179,
      "name": "wv-12-rev-1",
      "type": "",
      "x": 1810,
@@ -4291,7 +6327,7 @@
      ]
     },
     {
-     "id": 126,
+     "id": 181,
      "name": "wv-w2-fwd-1",
      "type": "",
      "x": 830,
@@ -4329,7 +6365,7 @@
      ]
     },
     {
-     "id": 127,
+     "id": 182,
      "name": "wv-w2-rev-1",
      "type": "",
      "x": 1290,
@@ -4367,7 +6403,7 @@
      ]
     },
     {
-     "id": 129,
+     "id": 184,
      "name": "wv-34-fwd-1",
      "type": "",
      "x": 1350,
@@ -4405,7 +6441,7 @@
      ]
     },
     {
-     "id": 130,
+     "id": 185,
      "name": "wv-34-rev-1",
      "type": "",
      "x": 1810,
@@ -4443,7 +6479,7 @@
      ]
     },
     {
-     "id": 132,
+     "id": 187,
      "name": "wv-n1-fwd-1",
      "type": "",
      "x": 1312,
@@ -4481,7 +6517,7 @@
      ]
     },
     {
-     "id": 133,
+     "id": 188,
      "name": "wv-n1-rev-1",
      "type": "",
      "x": 1328,
@@ -4519,7 +6555,7 @@
      ]
     },
     {
-     "id": 135,
+     "id": 190,
      "name": "wv-13-fwd-1",
      "type": "",
      "x": 1312,
@@ -4557,7 +6593,7 @@
      ]
     },
     {
-     "id": 136,
+     "id": 191,
      "name": "wv-13-rev-1",
      "type": "",
      "x": 1328,
@@ -4595,7 +6631,7 @@
      ]
     },
     {
-     "id": 138,
+     "id": 193,
      "name": "wv-n2-fwd-1",
      "type": "",
      "x": 1832,
@@ -4633,7 +6669,7 @@
      ]
     },
     {
-     "id": 139,
+     "id": 194,
      "name": "wv-n2-rev-1",
      "type": "",
      "x": 1848,
@@ -4671,7 +6707,7 @@
      ]
     },
     {
-     "id": 141,
+     "id": 196,
      "name": "wv-24-fwd-1",
      "type": "",
      "x": 1832,
@@ -4709,7 +6745,7 @@
      ]
     },
     {
-     "id": 142,
+     "id": 197,
      "name": "wv-24-rev-1",
      "type": "",
      "x": 1848,
@@ -4747,7 +6783,7 @@
      ]
     },
     {
-     "id": 144,
+     "id": 199,
      "name": "wv-stub-fwd-1",
      "type": "",
      "x": 1832,
@@ -4785,7 +6821,7 @@
      ]
     },
     {
-     "id": 145,
+     "id": 200,
      "name": "wv-stub-rev-1",
      "type": "",
      "x": 1848,
@@ -6456,7 +8492,1152 @@
      ]
     },
     {
-     "id": 122,
+     "id": 124,
+     "name": "a71-1-fwd-median-edge",
+     "type": "solid",
+     "x": 9560,
+     "y": 4392,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -3160,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "width",
+       "type": "float",
+       "value": 0.15
+      }
+     ]
+    },
+    {
+     "id": 125,
+     "name": "a71-1-rev-median-edge",
+     "type": "solid",
+     "x": 9560,
+     "y": 4408,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -3160,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "width",
+       "type": "float",
+       "value": 0.15
+      }
+     ]
+    },
+    {
+     "id": 126,
+     "name": "a71-1-fwd-divider-1-dashed",
+     "type": "dashed",
+     "x": 9560,
+     "y": 4376,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -3160,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "id": 127,
+     "name": "a71-1-rev-divider-1-dashed",
+     "type": "dashed",
+     "x": 9560,
+     "y": 4424,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -3160,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "id": 133,
+     "name": "a71-2-fwd-median-edge",
+     "type": "solid",
+     "x": 6400,
+     "y": 4392,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -1000,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "width",
+       "type": "float",
+       "value": 0.15
+      }
+     ]
+    },
+    {
+     "id": 134,
+     "name": "a71-2-rev-median-edge",
+     "type": "solid",
+     "x": 6400,
+     "y": 4408,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -1000,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "width",
+       "type": "float",
+       "value": 0.15
+      }
+     ]
+    },
+    {
+     "id": 135,
+     "name": "a71-2-fwd-divider-1-dashed",
+     "type": "dashed",
+     "x": 6400,
+     "y": 4376,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -1000,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "id": 136,
+     "name": "a71-2-fwd-divider-2-dashed",
+     "type": "dashed",
+     "x": 6400,
+     "y": 4360,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -1000,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "width",
+       "type": "float",
+       "value": 0.3
+      }
+     ]
+    },
+    {
+     "id": 137,
+     "name": "a71-2-rev-divider-1-dashed",
+     "type": "dashed",
+     "x": 6400,
+     "y": 4424,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -1000,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "id": 142,
+     "name": "a71-3-fwd-median-edge",
+     "type": "solid",
+     "x": 5400,
+     "y": 4392,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -200.09,
+       "y": 0
+      },
+      {
+       "x": -330.91,
+       "y": 2.78
+      },
+      {
+       "x": -456.28,
+       "y": 11.14
+      },
+      {
+       "x": -576.14,
+       "y": 25.08
+      },
+      {
+       "x": -690.46,
+       "y": 44.6
+      },
+      {
+       "x": -799.26,
+       "y": 69.71
+      },
+      {
+       "x": -902.54,
+       "y": 100.41
+      },
+      {
+       "x": -1000.27,
+       "y": 136.71
+      },
+      {
+       "x": -1092.47,
+       "y": 178.62
+      },
+      {
+       "x": -1179.12,
+       "y": 226.14
+      },
+      {
+       "x": -1260.21,
+       "y": 279.26
+      },
+      {
+       "x": -1335.73,
+       "y": 338
+      },
+      {
+       "x": -1405.66,
+       "y": 402.34
+      },
+      {
+       "x": -1470,
+       "y": 472.27
+      },
+      {
+       "x": -1528.74,
+       "y": 547.79
+      },
+      {
+       "x": -1581.86,
+       "y": 628.88
+      },
+      {
+       "x": -1629.38,
+       "y": 715.53
+      },
+      {
+       "x": -1671.29,
+       "y": 807.73
+      },
+      {
+       "x": -1707.59,
+       "y": 905.46
+      },
+      {
+       "x": -1738.29,
+       "y": 1008.74
+      },
+      {
+       "x": -1763.4,
+       "y": 1117.54
+      },
+      {
+       "x": -1782.92,
+       "y": 1231.86
+      },
+      {
+       "x": -1796.86,
+       "y": 1351.72
+      },
+      {
+       "x": -1805.22,
+       "y": 1477.09
+      },
+      {
+       "x": -1808,
+       "y": 1607.91
+      },
+      {
+       "x": -1808,
+       "y": 2208
+      }
+     ],
+     "properties": [
+      {
+       "name": "width",
+       "type": "float",
+       "value": 0.15
+      }
+     ]
+    },
+    {
+     "id": 143,
+     "name": "a71-3-rev-median-edge",
+     "type": "solid",
+     "x": 5400,
+     "y": 4408,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -199.91,
+       "y": 0
+      },
+      {
+       "x": -330.2,
+       "y": 2.77
+      },
+      {
+       "x": -454.83,
+       "y": 11.08
+      },
+      {
+       "x": -573.86,
+       "y": 24.92
+      },
+      {
+       "x": -687.31,
+       "y": 44.29
+      },
+      {
+       "x": -795.18,
+       "y": 69.18
+      },
+      {
+       "x": -897.46,
+       "y": 99.59
+      },
+      {
+       "x": -994.17,
+       "y": 135.51
+      },
+      {
+       "x": -1085.31,
+       "y": 176.94
+      },
+      {
+       "x": -1170.88,
+       "y": 223.86
+      },
+      {
+       "x": -1250.9,
+       "y": 276.29
+      },
+      {
+       "x": -1325.38,
+       "y": 334.22
+      },
+      {
+       "x": -1394.34,
+       "y": 397.66
+      },
+      {
+       "x": -1457.78,
+       "y": 466.62
+      },
+      {
+       "x": -1515.71,
+       "y": 541.1
+      },
+      {
+       "x": -1568.14,
+       "y": 621.12
+      },
+      {
+       "x": -1615.06,
+       "y": 706.69
+      },
+      {
+       "x": -1656.49,
+       "y": 797.83
+      },
+      {
+       "x": -1692.41,
+       "y": 894.54
+      },
+      {
+       "x": -1722.82,
+       "y": 996.82
+      },
+      {
+       "x": -1747.71,
+       "y": 1104.69
+      },
+      {
+       "x": -1767.08,
+       "y": 1218.14
+      },
+      {
+       "x": -1780.92,
+       "y": 1337.17
+      },
+      {
+       "x": -1789.23,
+       "y": 1461.8
+      },
+      {
+       "x": -1792,
+       "y": 1592.09
+      },
+      {
+       "x": -1792,
+       "y": 2192
+      }
+     ],
+     "properties": [
+      {
+       "name": "width",
+       "type": "float",
+       "value": 0.15
+      }
+     ]
+    },
+    {
+     "id": 144,
+     "name": "a71-3-fwd-divider-1-dashed",
+     "type": "dashed",
+     "x": 5400,
+     "y": 4376,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -200.26,
+       "y": 0
+      },
+      {
+       "x": -331.61,
+       "y": 2.79
+      },
+      {
+       "x": -457.74,
+       "y": 11.2
+      },
+      {
+       "x": -578.41,
+       "y": 25.23
+      },
+      {
+       "x": -693.61,
+       "y": 44.9
+      },
+      {
+       "x": -803.35,
+       "y": 70.23
+      },
+      {
+       "x": -907.61,
+       "y": 101.22
+      },
+      {
+       "x": -1006.38,
+       "y": 137.91
+      },
+      {
+       "x": -1099.64,
+       "y": 180.3
+      },
+      {
+       "x": -1187.37,
+       "y": 228.41
+      },
+      {
+       "x": -1269.52,
+       "y": 282.24
+      },
+      {
+       "x": -1346.07,
+       "y": 341.78
+      },
+      {
+       "x": -1416.99,
+       "y": 407.01
+      },
+      {
+       "x": -1482.22,
+       "y": 477.93
+      },
+      {
+       "x": -1541.76,
+       "y": 554.48
+      },
+      {
+       "x": -1595.59,
+       "y": 636.63
+      },
+      {
+       "x": -1643.7,
+       "y": 724.36
+      },
+      {
+       "x": -1686.09,
+       "y": 817.62
+      },
+      {
+       "x": -1722.78,
+       "y": 916.39
+      },
+      {
+       "x": -1753.77,
+       "y": 1020.65
+      },
+      {
+       "x": -1779.1,
+       "y": 1130.39
+      },
+      {
+       "x": -1798.77,
+       "y": 1245.59
+      },
+      {
+       "x": -1812.8,
+       "y": 1366.26
+      },
+      {
+       "x": -1821.21,
+       "y": 1492.39
+      },
+      {
+       "x": -1824,
+       "y": 1623.74
+      },
+      {
+       "x": -1824,
+       "y": 2224
+      }
+     ]
+    },
+    {
+     "id": 145,
+     "name": "a71-3-rev-divider-1-dashed",
+     "type": "dashed",
+     "x": 5400,
+     "y": 4424,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -199.74,
+       "y": 0
+      },
+      {
+       "x": -329.5,
+       "y": 2.76
+      },
+      {
+       "x": -453.37,
+       "y": 11.02
+      },
+      {
+       "x": -571.59,
+       "y": 24.77
+      },
+      {
+       "x": -684.17,
+       "y": 43.99
+      },
+      {
+       "x": -791.1,
+       "y": 68.66
+      },
+      {
+       "x": -892.39,
+       "y": 98.78
+      },
+      {
+       "x": -988.07,
+       "y": 134.31
+      },
+      {
+       "x": -1078.14,
+       "y": 175.25
+      },
+      {
+       "x": -1162.63,
+       "y": 221.59
+      },
+      {
+       "x": -1241.59,
+       "y": 273.32
+      },
+      {
+       "x": -1315.04,
+       "y": 330.45
+      },
+      {
+       "x": -1383.01,
+       "y": 392.99
+      },
+      {
+       "x": -1445.55,
+       "y": 460.96
+      },
+      {
+       "x": -1502.68,
+       "y": 534.41
+      },
+      {
+       "x": -1554.41,
+       "y": 613.37
+      },
+      {
+       "x": -1600.75,
+       "y": 697.86
+      },
+      {
+       "x": -1641.69,
+       "y": 787.93
+      },
+      {
+       "x": -1677.22,
+       "y": 883.61
+      },
+      {
+       "x": -1707.34,
+       "y": 984.9
+      },
+      {
+       "x": -1732.01,
+       "y": 1091.83
+      },
+      {
+       "x": -1751.23,
+       "y": 1204.41
+      },
+      {
+       "x": -1764.98,
+       "y": 1322.63
+      },
+      {
+       "x": -1773.24,
+       "y": 1446.5
+      },
+      {
+       "x": -1776,
+       "y": 1576.26
+      },
+      {
+       "x": -1776,
+       "y": 2176
+      }
+     ]
+    },
+    {
+     "id": 151,
+     "name": "a71-4-fwd-median-edge",
+     "type": "solid",
+     "x": 3592,
+     "y": 6600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 1000
+      }
+     ],
+     "properties": [
+      {
+       "name": "width",
+       "type": "float",
+       "value": 0.15
+      }
+     ]
+    },
+    {
+     "id": 152,
+     "name": "a71-4-rev-median-edge",
+     "type": "solid",
+     "x": 3608,
+     "y": 6600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 1000
+      }
+     ],
+     "properties": [
+      {
+       "name": "width",
+       "type": "float",
+       "value": 0.15
+      }
+     ]
+    },
+    {
+     "id": 153,
+     "name": "a71-4-fwd-divider-1-dashed",
+     "type": "dashed",
+     "x": 3576,
+     "y": 6600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 1000
+      }
+     ]
+    },
+    {
+     "id": 154,
+     "name": "a71-4-fwd-divider-2-dashed",
+     "type": "dashed",
+     "x": 3560,
+     "y": 6600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 1000
+      }
+     ],
+     "properties": [
+      {
+       "name": "width",
+       "type": "float",
+       "value": 0.3
+      }
+     ]
+    },
+    {
+     "id": 155,
+     "name": "a71-4-rev-divider-1-dashed",
+     "type": "dashed",
+     "x": 3624,
+     "y": 6600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 1000
+      }
+     ]
+    },
+    {
+     "id": 160,
+     "name": "a71-5-fwd-median-edge",
+     "type": "solid",
+     "x": 3592,
+     "y": 7600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 1960
+      }
+     ],
+     "properties": [
+      {
+       "name": "width",
+       "type": "float",
+       "value": 0.15
+      }
+     ]
+    },
+    {
+     "id": 161,
+     "name": "a71-5-rev-median-edge",
+     "type": "solid",
+     "x": 3608,
+     "y": 7600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 1960
+      }
+     ],
+     "properties": [
+      {
+       "name": "width",
+       "type": "float",
+       "value": 0.15
+      }
+     ]
+    },
+    {
+     "id": 162,
+     "name": "a71-5-fwd-divider-1-dashed",
+     "type": "dashed",
+     "x": 3576,
+     "y": 7600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 1960
+      }
+     ]
+    },
+    {
+     "id": 163,
+     "name": "a71-5-rev-divider-1-dashed",
+     "type": "dashed",
+     "x": 3624,
+     "y": 7600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 1960
+      }
+     ]
+    },
+    {
+     "id": 166,
+     "name": "zubringer-n-center-1",
+     "type": "dashed",
+     "x": 3600,
+     "y": 3430,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 380
+      }
+     ]
+    },
+    {
+     "id": 169,
+     "name": "zubringer-center-1",
+     "type": "dashed",
+     "x": 3630,
+     "y": 3840,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 3348,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "id": 174,
+     "name": "rueckweg-center-1",
+     "type": "dashed",
+     "x": 3040,
+     "y": 8138,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -538
+      },
+      {
+       "x": -2.4,
+       "y": -696
+      },
+      {
+       "x": -9.6,
+       "y": -850
+      },
+      {
+       "x": -21.6,
+       "y": -1000
+      },
+      {
+       "x": -38.4,
+       "y": -1146
+      },
+      {
+       "x": -60,
+       "y": -1288
+      },
+      {
+       "x": -86.4,
+       "y": -1426
+      },
+      {
+       "x": -117.6,
+       "y": -1560
+      },
+      {
+       "x": -153.6,
+       "y": -1690
+      },
+      {
+       "x": -194.4,
+       "y": -1816
+      },
+      {
+       "x": -240,
+       "y": -1938
+      },
+      {
+       "x": -400,
+       "y": -2338
+      },
+      {
+       "x": -430.4,
+       "y": -2420
+      },
+      {
+       "x": -457.6,
+       "y": -2506
+      },
+      {
+       "x": -481.6,
+       "y": -2596
+      },
+      {
+       "x": -502.4,
+       "y": -2690
+      },
+      {
+       "x": -520,
+       "y": -2788
+      },
+      {
+       "x": -534.4,
+       "y": -2890
+      },
+      {
+       "x": -545.6,
+       "y": -2996
+      },
+      {
+       "x": -553.6,
+       "y": -3106
+      },
+      {
+       "x": -558.4,
+       "y": -3220
+      },
+      {
+       "x": -560,
+       "y": -3338
+      },
+      {
+       "x": -555,
+       "y": -3491.33
+      },
+      {
+       "x": -540,
+       "y": -3631.33
+      },
+      {
+       "x": -515,
+       "y": -3758
+      },
+      {
+       "x": -480,
+       "y": -3871.33
+      },
+      {
+       "x": -435,
+       "y": -3971.33
+      },
+      {
+       "x": -380,
+       "y": -4058
+      },
+      {
+       "x": -315,
+       "y": -4131.33
+      },
+      {
+       "x": -240,
+       "y": -4191.33
+      },
+      {
+       "x": -155,
+       "y": -4238
+      },
+      {
+       "x": -60,
+       "y": -4271.33
+      },
+      {
+       "x": 45,
+       "y": -4291.33
+      },
+      {
+       "x": 160,
+       "y": -4298
+      },
+      {
+       "x": 530,
+       "y": -4298
+      }
+     ]
+    },
+    {
+     "id": 177,
      "name": "wv-w1-center-1",
      "type": "dashed",
      "x": 830,
@@ -6477,7 +9658,7 @@
      ]
     },
     {
-     "id": 125,
+     "id": 180,
      "name": "wv-12-center-1",
      "type": "dashed",
      "x": 1350,
@@ -6498,7 +9679,7 @@
      ]
     },
     {
-     "id": 128,
+     "id": 183,
      "name": "wv-w2-center-1",
      "type": "dashed",
      "x": 830,
@@ -6519,7 +9700,7 @@
      ]
     },
     {
-     "id": 131,
+     "id": 186,
      "name": "wv-34-center-1",
      "type": "dashed",
      "x": 1350,
@@ -6540,7 +9721,7 @@
      ]
     },
     {
-     "id": 134,
+     "id": 189,
      "name": "wv-n1-center-1",
      "type": "dashed",
      "x": 1320,
@@ -6561,7 +9742,7 @@
      ]
     },
     {
-     "id": 137,
+     "id": 192,
      "name": "wv-13-center-1",
      "type": "dashed",
      "x": 1320,
@@ -6582,7 +9763,7 @@
      ]
     },
     {
-     "id": 140,
+     "id": 195,
      "name": "wv-n2-center-1",
      "type": "dashed",
      "x": 1840,
@@ -6603,7 +9784,7 @@
      ]
     },
     {
-     "id": 143,
+     "id": 198,
      "name": "wv-24-center-1",
      "type": "dashed",
      "x": 1840,
@@ -6624,7 +9805,7 @@
      ]
     },
     {
-     "id": 146,
+     "id": 201,
      "name": "wv-stub-center-1",
      "type": "dashed",
      "x": 1840,
@@ -6645,7 +9826,7 @@
      ]
     },
     {
-     "id": 187,
+     "id": 242,
      "name": "stop-schulstr-AS",
      "type": "stop-line",
      "x": 3600,
@@ -6666,7 +9847,7 @@
      ]
     },
     {
-     "id": 192,
+     "id": 248,
      "name": "stop-l1100-s-BS",
      "type": "stop-line",
      "x": 2400,
@@ -6687,7 +9868,7 @@
      ]
     },
     {
-     "id": 194,
+     "id": 250,
      "name": "stop-bahnhof-s2-BS",
      "type": "stop-line",
      "x": 2400,
@@ -6708,7 +9889,7 @@
      ]
     },
     {
-     "id": 197,
+     "id": 253,
      "name": "stop-haupt-w-X",
      "type": "stop-line",
      "x": 2353.2,
@@ -6729,7 +9910,7 @@
      ]
     },
     {
-     "id": 199,
+     "id": 255,
      "name": "stop-haupt-m-X",
      "type": "stop-line",
      "x": 2446.8,
@@ -6750,7 +9931,7 @@
      ]
     },
     {
-     "id": 201,
+     "id": 257,
      "name": "stop-bahnhof-m-X",
      "type": "stop-line",
      "x": 2400,
@@ -6771,7 +9952,7 @@
      ]
     },
     {
-     "id": 203,
+     "id": 259,
      "name": "stop-bahnhof-s1-X",
      "type": "stop-line",
      "x": 2416,
@@ -6804,7 +9985,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 147,
+     "id": 202,
      "name": "RW",
      "type": "",
      "x": 770,
@@ -6856,7 +10037,7 @@
      ]
     },
     {
-     "id": 152,
+     "id": 207,
      "name": "WV2",
      "type": "",
      "x": 784,
@@ -6900,7 +10081,7 @@
      ]
     },
     {
-     "id": 156,
+     "id": 211,
      "name": "WV1",
      "type": "",
      "x": 784,
@@ -6944,7 +10125,7 @@
      ]
     },
     {
-     "id": 160,
+     "id": 215,
      "name": "NW1",
      "type": "",
      "x": 1290,
@@ -6988,7 +10169,7 @@
      ]
     },
     {
-     "id": 164,
+     "id": 219,
      "name": "NW2",
      "type": "",
      "x": 1810,
@@ -7032,7 +10213,7 @@
      ]
     },
     {
-     "id": 168,
+     "id": 223,
      "name": "BN",
      "type": "",
      "x": 2370,
@@ -7076,7 +10257,7 @@
      ]
     },
     {
-     "id": 172,
+     "id": 227,
      "name": "KN",
      "type": "",
      "x": 3018,
@@ -7120,7 +10301,7 @@
      ]
     },
     {
-     "id": 176,
+     "id": 231,
      "name": "SN",
      "type": "",
      "x": 3738,
@@ -7164,7 +10345,7 @@
      ]
     },
     {
-     "id": 179,
+     "id": 234,
      "name": "RE",
      "type": "",
      "x": 4370,
@@ -7216,7 +10397,7 @@
      ]
     },
     {
-     "id": 184,
+     "id": 239,
      "name": "AS",
      "type": "",
      "x": 3561.2,
@@ -7247,6 +10428,14 @@
        "y": 32
       },
       {
+       "x": 54.8,
+       "y": 46
+      },
+      {
+       "x": 22.8,
+       "y": 46
+      },
+      {
        "x": 0,
        "y": 32
       }
@@ -7260,7 +10449,7 @@
      ]
     },
     {
-     "id": 189,
+     "id": 245,
      "name": "BS",
      "type": "",
      "x": 2361.2,
@@ -7312,7 +10501,7 @@
      ]
     },
     {
-     "id": 196,
+     "id": 252,
      "name": "X",
      "type": "",
      "x": 2361.2,
@@ -7369,7 +10558,7 @@
      ]
     },
     {
-     "id": 205,
+     "id": 261,
      "name": "H3",
      "type": "",
      "x": 3721.2,
@@ -7413,7 +10602,7 @@
      ]
     },
     {
-     "id": 209,
+     "id": 265,
      "name": "M0",
      "type": "",
      "x": 2384,
@@ -7457,7 +10646,7 @@
      ]
     },
     {
-     "id": 213,
+     "id": 269,
      "name": "M1",
      "type": "",
      "x": 3018,
@@ -7501,7 +10690,7 @@
      ]
     },
     {
-     "id": 214,
+     "id": 270,
      "name": "N1",
      "type": "",
      "x": 3721.2,
@@ -7545,7 +10734,7 @@
      ]
     },
     {
-     "id": 217,
+     "id": 273,
      "name": "SC",
      "type": "",
      "x": 2375.2,
@@ -7589,7 +10778,7 @@
      ]
     },
     {
-     "id": 221,
+     "id": 277,
      "name": "G1",
      "type": "",
      "x": 1290,
@@ -7641,7 +10830,7 @@
      ]
     },
     {
-     "id": 222,
+     "id": 278,
      "name": "G2",
      "type": "",
      "x": 1810,
@@ -7685,7 +10874,7 @@
      ]
     },
     {
-     "id": 223,
+     "id": 279,
      "name": "G3",
      "type": "",
      "x": 1290,
@@ -7729,7 +10918,7 @@
      ]
     },
     {
-     "id": 224,
+     "id": 280,
      "name": "G4",
      "type": "",
      "x": 1810,
@@ -7771,6 +10960,122 @@
        "value": "give-way-right"
       }
      ]
+    },
+    {
+     "id": 281,
+     "name": "ZJ",
+     "type": "",
+     "x": 3570,
+     "y": 3824,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polygon": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 14,
+       "y": -14
+      },
+      {
+       "x": 46,
+       "y": -14
+      },
+      {
+       "x": 60,
+       "y": 0
+      },
+      {
+       "x": 60,
+       "y": 32
+      },
+      {
+       "x": 0,
+       "y": 32
+      }
+     ],
+     "properties": [
+      {
+       "name": "priority",
+       "type": "string",
+       "value": "priority-road"
+      }
+     ]
+    },
+    {
+     "id": 285,
+     "name": "I1",
+     "type": "",
+     "x": 6978,
+     "y": 3824,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polygon": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 30,
+       "y": 46
+      },
+      {
+       "x": 14,
+       "y": 46
+      },
+      {
+       "x": 0,
+       "y": 32
+      }
+     ],
+     "properties": [
+      {
+       "name": "priority",
+       "type": "string",
+       "value": "priority-road"
+      }
+     ]
+    },
+    {
+     "id": 286,
+     "name": "I2",
+     "type": "",
+     "x": 3024,
+     "y": 8138,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polygon": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 32,
+       "y": 0
+      },
+      {
+       "x": 46,
+       "y": 14
+      },
+      {
+       "x": 46,
+       "y": 30
+      }
+     ],
+     "properties": [
+      {
+       "name": "priority",
+       "type": "string",
+       "value": "priority-road"
+      }
+     ]
     }
    ]
   },
@@ -7785,7 +11090,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 310,
+     "id": 386,
      "name": "start",
      "type": "",
      "point": true,
@@ -7804,7 +11109,7 @@
      ]
     },
     {
-     "id": 311,
+     "id": 387,
      "name": "wp1",
      "type": "",
      "point": true,
@@ -7816,7 +11121,7 @@
      "visible": true
     },
     {
-     "id": 312,
+     "id": 388,
      "name": "wp2",
      "type": "",
      "point": true,
@@ -7828,7 +11133,7 @@
      "visible": true
     },
     {
-     "id": 313,
+     "id": 389,
      "name": "finish",
      "type": "",
      "point": true,
@@ -7852,7 +11157,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 291,
+     "id": 367,
      "name": "x-wv1",
      "type": "junction",
      "x": 821,
@@ -7885,7 +11190,7 @@
      ]
     },
     {
-     "id": 293,
+     "id": 369,
      "name": "x-bahnhof",
      "type": "junction",
      "x": 2416,
@@ -7930,7 +11235,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 292,
+     "id": 368,
      "name": "ped-wv1",
      "type": "",
      "x": 821,
@@ -7968,7 +11273,7 @@
      ]
     },
     {
-     "id": 294,
+     "id": 370,
      "name": "ped-bahnhof",
      "type": "",
      "x": 2344,
@@ -8006,7 +11311,7 @@
      ]
     },
     {
-     "id": 295,
+     "id": 371,
      "name": "walk-haupt-1",
      "type": "",
      "x": 1040,
@@ -8034,7 +11339,7 @@
      ]
     },
     {
-     "id": 296,
+     "id": 372,
      "name": "walk-haupt-2",
      "type": "",
      "x": 3600,
@@ -8062,7 +11367,7 @@
      ]
     },
     {
-     "id": 297,
+     "id": 373,
      "name": "walk-bahnhof-1",
      "type": "",
      "x": 2421,
@@ -8090,7 +11395,7 @@
      ]
     },
     {
-     "id": 298,
+     "id": 374,
      "name": "walk-bahnhof-2",
      "type": "",
      "x": 2370.2,
@@ -8118,7 +11423,7 @@
      ]
     },
     {
-     "id": 299,
+     "id": 375,
      "name": "walk-ring-1",
      "type": "",
      "x": 2480,
@@ -8146,7 +11451,7 @@
      ]
     },
     {
-     "id": 300,
+     "id": 376,
      "name": "walk-ring-2",
      "type": "",
      "x": 2320,
@@ -8174,7 +11479,7 @@
      ]
     },
     {
-     "id": 301,
+     "id": 377,
      "name": "walk-markt",
      "type": "",
      "x": 3000,
@@ -8202,7 +11507,7 @@
      ]
     },
     {
-     "id": 302,
+     "id": 378,
      "name": "walk-linden",
      "type": "",
      "x": 3789.8,
@@ -8230,7 +11535,7 @@
      ]
     },
     {
-     "id": 303,
+     "id": 379,
      "name": "walk-schule",
      "type": "",
      "x": 2480,
@@ -8258,7 +11563,7 @@
      ]
     },
     {
-     "id": 304,
+     "id": 380,
      "name": "walk-ring-s",
      "type": "",
      "x": 3440,
@@ -8298,7 +11603,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 198,
+     "id": 254,
      "name": "sig-haupt-w-X",
      "type": "",
      "point": true,
@@ -8332,7 +11637,7 @@
      ]
     },
     {
-     "id": 200,
+     "id": 256,
      "name": "sig-haupt-m-X",
      "type": "",
      "point": true,
@@ -8366,7 +11671,7 @@
      ]
     },
     {
-     "id": 202,
+     "id": 258,
      "name": "sig-bahnhof-m-X",
      "type": "",
      "point": true,
@@ -8400,7 +11705,7 @@
      ]
     },
     {
-     "id": 204,
+     "id": 260,
      "name": "sig-bahnhof-s1-X",
      "type": "",
      "point": true,
@@ -8446,7 +11751,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 148,
+     "id": 203,
      "name": "give-way-ring-w2-RW",
      "type": "give-way",
      "point": true,
@@ -8465,7 +11770,7 @@
      ]
     },
     {
-     "id": 149,
+     "id": 204,
      "name": "give-way-ring-sw-RW",
      "type": "give-way",
      "point": true,
@@ -8484,7 +11789,7 @@
      ]
     },
     {
-     "id": 150,
+     "id": 205,
      "name": "priority-road-haupt-w-RW",
      "type": "priority-road",
      "point": true,
@@ -8503,7 +11808,7 @@
      ]
     },
     {
-     "id": 151,
+     "id": 206,
      "name": "priority-road-l1100-w-RW",
      "type": "priority-road",
      "point": true,
@@ -8522,7 +11827,7 @@
      ]
     },
     {
-     "id": 153,
+     "id": 208,
      "name": "priority-road-ring-w2-WV2",
      "type": "priority-road",
      "point": true,
@@ -8541,7 +11846,7 @@
      ]
     },
     {
-     "id": 154,
+     "id": 209,
      "name": "priority-road-ring-w1-WV2",
      "type": "priority-road",
      "point": true,
@@ -8560,7 +11865,7 @@
      ]
     },
     {
-     "id": 155,
+     "id": 210,
      "name": "give-way-wv-w2-WV2",
      "type": "give-way",
      "point": true,
@@ -8579,7 +11884,7 @@
      ]
     },
     {
-     "id": 157,
+     "id": 212,
      "name": "priority-road-ring-w1-WV1",
      "type": "priority-road",
      "point": true,
@@ -8598,7 +11903,7 @@
      ]
     },
     {
-     "id": 158,
+     "id": 213,
      "name": "priority-road-ring-nw-WV1",
      "type": "priority-road",
      "point": true,
@@ -8617,7 +11922,7 @@
      ]
     },
     {
-     "id": 159,
+     "id": 214,
      "name": "give-way-wv-w1-WV1",
      "type": "give-way",
      "point": true,
@@ -8636,7 +11941,7 @@
      ]
     },
     {
-     "id": 161,
+     "id": 216,
      "name": "priority-road-ring-nw-NW1",
      "type": "priority-road",
      "point": true,
@@ -8655,7 +11960,7 @@
      ]
     },
     {
-     "id": 162,
+     "id": 217,
      "name": "priority-road-ring-n1-NW1",
      "type": "priority-road",
      "point": true,
@@ -8674,7 +11979,7 @@
      ]
     },
     {
-     "id": 163,
+     "id": 218,
      "name": "give-way-wv-n1-NW1",
      "type": "give-way",
      "point": true,
@@ -8693,7 +11998,7 @@
      ]
     },
     {
-     "id": 165,
+     "id": 220,
      "name": "priority-road-ring-n1-NW2",
      "type": "priority-road",
      "point": true,
@@ -8712,7 +12017,7 @@
      ]
     },
     {
-     "id": 166,
+     "id": 221,
      "name": "priority-road-ring-n2-NW2",
      "type": "priority-road",
      "point": true,
@@ -8731,7 +12036,7 @@
      ]
     },
     {
-     "id": 167,
+     "id": 222,
      "name": "give-way-wv-n2-NW2",
      "type": "give-way",
      "point": true,
@@ -8750,7 +12055,7 @@
      ]
     },
     {
-     "id": 169,
+     "id": 224,
      "name": "priority-road-ring-n2-BN",
      "type": "priority-road",
      "point": true,
@@ -8769,7 +12074,7 @@
      ]
     },
     {
-     "id": 170,
+     "id": 225,
      "name": "priority-road-ring-n3-BN",
      "type": "priority-road",
      "point": true,
@@ -8788,7 +12093,7 @@
      ]
     },
     {
-     "id": 171,
+     "id": 226,
      "name": "give-way-bahnhof-n-BN",
      "type": "give-way",
      "point": true,
@@ -8807,7 +12112,7 @@
      ]
     },
     {
-     "id": 173,
+     "id": 228,
      "name": "priority-road-ring-n3-KN",
      "type": "priority-road",
      "point": true,
@@ -8826,7 +12131,7 @@
      ]
     },
     {
-     "id": 174,
+     "id": 229,
      "name": "priority-road-ring-n4-KN",
      "type": "priority-road",
      "point": true,
@@ -8845,7 +12150,7 @@
      ]
     },
     {
-     "id": 175,
+     "id": 230,
      "name": "give-way-kirchgasse-KN",
      "type": "give-way",
      "point": true,
@@ -8864,7 +12169,7 @@
      ]
     },
     {
-     "id": 177,
+     "id": 232,
      "name": "priority-road-ring-n4-SN",
      "type": "priority-road",
      "point": true,
@@ -8883,7 +12188,7 @@
      ]
     },
     {
-     "id": 178,
+     "id": 233,
      "name": "priority-road-ring-ne-SN",
      "type": "priority-road",
      "point": true,
@@ -8902,7 +12207,7 @@
      ]
     },
     {
-     "id": 180,
+     "id": 235,
      "name": "give-way-ring-ne-RE",
      "type": "give-way",
      "point": true,
@@ -8921,7 +12226,7 @@
      ]
     },
     {
-     "id": 181,
+     "id": 236,
      "name": "give-way-ring-se-RE",
      "type": "give-way",
      "point": true,
@@ -8940,7 +12245,7 @@
      ]
     },
     {
-     "id": 182,
+     "id": 237,
      "name": "priority-road-haupt-e-RE",
      "type": "priority-road",
      "point": true,
@@ -8959,7 +12264,7 @@
      ]
     },
     {
-     "id": 183,
+     "id": 238,
      "name": "priority-road-b27-RE",
      "type": "priority-road",
      "point": true,
@@ -8978,7 +12283,7 @@
      ]
     },
     {
-     "id": 185,
+     "id": 240,
      "name": "priority-road-ring-se-AS",
      "type": "priority-road",
      "point": true,
@@ -8997,7 +12302,7 @@
      ]
     },
     {
-     "id": 186,
+     "id": 241,
      "name": "priority-road-ring-s1-AS",
      "type": "priority-road",
      "point": true,
@@ -9016,7 +12321,7 @@
      ]
     },
     {
-     "id": 188,
+     "id": 243,
      "name": "stop-schulstr-AS",
      "type": "stop",
      "point": true,
@@ -9040,7 +12345,26 @@
      ]
     },
     {
-     "id": 190,
+     "id": 244,
+     "name": "priority-road-zubringer-n-AS",
+     "type": "priority-road",
+     "point": true,
+     "x": 3620,
+     "y": 3510,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 180
+      }
+     ]
+    },
+    {
+     "id": 246,
      "name": "priority-road-ring-s1-BS",
      "type": "priority-road",
      "point": true,
@@ -9059,7 +12383,7 @@
      ]
     },
     {
-     "id": 191,
+     "id": 247,
      "name": "priority-road-ring-sw-BS",
      "type": "priority-road",
      "point": true,
@@ -9078,7 +12402,7 @@
      ]
     },
     {
-     "id": 193,
+     "id": 249,
      "name": "stop-l1100-s-BS",
      "type": "stop",
      "point": true,
@@ -9102,7 +12426,7 @@
      ]
     },
     {
-     "id": 195,
+     "id": 251,
      "name": "stop-bahnhof-s2-BS",
      "type": "stop",
      "point": true,
@@ -9126,7 +12450,7 @@
      ]
     },
     {
-     "id": 206,
+     "id": 262,
      "name": "priority-road-haupt-m-H3",
      "type": "priority-road",
      "point": true,
@@ -9145,7 +12469,7 @@
      ]
     },
     {
-     "id": 207,
+     "id": 263,
      "name": "priority-road-haupt-e-H3",
      "type": "priority-road",
      "point": true,
@@ -9164,7 +12488,7 @@
      ]
     },
     {
-     "id": 208,
+     "id": 264,
      "name": "give-way-lindenweg-H3",
      "type": "give-way",
      "point": true,
@@ -9183,7 +12507,7 @@
      ]
     },
     {
-     "id": 210,
+     "id": 266,
      "name": "priority-junction-bahnhof-n-M0",
      "type": "priority-junction",
      "point": true,
@@ -9202,7 +12526,7 @@
      ]
     },
     {
-     "id": 211,
+     "id": 267,
      "name": "priority-junction-bahnhof-m-M0",
      "type": "priority-junction",
      "point": true,
@@ -9221,7 +12545,7 @@
      ]
     },
     {
-     "id": 212,
+     "id": 268,
      "name": "give-way-markt-w-M0",
      "type": "give-way",
      "point": true,
@@ -9240,7 +12564,7 @@
      ]
     },
     {
-     "id": 215,
+     "id": 271,
      "name": "give-way-schlossgasse-N1",
      "type": "give-way",
      "point": true,
@@ -9259,7 +12583,7 @@
      ]
     },
     {
-     "id": 216,
+     "id": 272,
      "name": "priority-junction-lindenweg-N1",
      "type": "priority-junction",
      "point": true,
@@ -9278,7 +12602,7 @@
      ]
     },
     {
-     "id": 218,
+     "id": 274,
      "name": "priority-junction-bahnhof-s1-SC",
      "type": "priority-junction",
      "point": true,
@@ -9297,7 +12621,7 @@
      ]
     },
     {
-     "id": 219,
+     "id": 275,
      "name": "priority-junction-bahnhof-s2-SC",
      "type": "priority-junction",
      "point": true,
@@ -9316,7 +12640,7 @@
      ]
     },
     {
-     "id": 220,
+     "id": 276,
      "name": "give-way-schulstr-SC",
      "type": "give-way",
      "point": true,
@@ -9335,7 +12659,64 @@
      ]
     },
     {
-     "id": 225,
+     "id": 282,
+     "name": "priority-junction-zubringer-n-ZJ",
+     "type": "priority-junction",
+     "point": true,
+     "x": 3580,
+     "y": 3730,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "id": 283,
+     "name": "priority-junction-zubringer-ZJ",
+     "type": "priority-junction",
+     "point": true,
+     "x": 3710,
+     "y": 3820,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 90
+      }
+     ]
+    },
+    {
+     "id": 284,
+     "name": "give-way-rueckweg-ZJ",
+     "type": "give-way",
+     "point": true,
+     "x": 3562,
+     "y": 3860,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 270
+      }
+     ]
+    },
+    {
+     "id": 287,
      "name": "bike-path-haupt-w-fwd",
      "type": "bike-path",
      "point": true,
@@ -9354,7 +12735,7 @@
      ]
     },
     {
-     "id": 226,
+     "id": 288,
      "name": "bike-path-haupt-w-rev",
      "type": "bike-path",
      "point": true,
@@ -9373,7 +12754,7 @@
      ]
     },
     {
-     "id": 227,
+     "id": 289,
      "name": "bike-path-haupt-m-fwd",
      "type": "bike-path",
      "point": true,
@@ -9392,7 +12773,7 @@
      ]
     },
     {
-     "id": 228,
+     "id": 290,
      "name": "bike-path-haupt-m-rev",
      "type": "bike-path",
      "point": true,
@@ -9411,7 +12792,7 @@
      ]
     },
     {
-     "id": 229,
+     "id": 291,
      "name": "bike-path-haupt-e-fwd",
      "type": "bike-path",
      "point": true,
@@ -9430,7 +12811,7 @@
      ]
     },
     {
-     "id": 230,
+     "id": 292,
      "name": "bike-path-haupt-e-rev",
      "type": "bike-path",
      "point": true,
@@ -9449,7 +12830,7 @@
      ]
     },
     {
-     "id": 231,
+     "id": 293,
      "name": "sign-ring-w2-rev-60",
      "type": "priority-road-end",
      "point": true,
@@ -9468,7 +12849,7 @@
      ]
     },
     {
-     "id": 232,
+     "id": 294,
      "name": "sign-ring-sw-fwd-600",
      "type": "priority-road-end",
      "point": true,
@@ -9487,7 +12868,7 @@
      ]
     },
     {
-     "id": 233,
+     "id": 295,
      "name": "sign-ring-ne-fwd-380",
      "type": "priority-road-end",
      "point": true,
@@ -9506,7 +12887,7 @@
      ]
     },
     {
-     "id": 234,
+     "id": 296,
      "name": "sign-ring-se-rev-60",
      "type": "priority-road-end",
      "point": true,
@@ -9525,7 +12906,31 @@
      ]
     },
     {
-     "id": 235,
+     "id": 297,
+     "name": "sign-a71-ab-fwd-4",
+     "type": "exit",
+     "point": true,
+     "x": 3540,
+     "y": 7616,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Ausfahrt"
+      }
+     ]
+    },
+    {
+     "id": 298,
      "name": "sign-b27-fwd-120",
      "type": "route-number",
      "point": true,
@@ -9549,7 +12954,7 @@
      ]
     },
     {
-     "id": 236,
+     "id": 299,
      "name": "sign-b27-rev-1250",
      "type": "route-number",
      "point": true,
@@ -9573,7 +12978,7 @@
      ]
     },
     {
-     "id": 237,
+     "id": 300,
      "name": "one-way-kirchgasse",
      "type": "one-way",
      "point": true,
@@ -9592,7 +12997,7 @@
      ]
     },
     {
-     "id": 238,
+     "id": 301,
      "name": "no-entry-kirchgasse",
      "type": "no-entry",
      "point": true,
@@ -9611,7 +13016,7 @@
      ]
     },
     {
-     "id": 239,
+     "id": 302,
      "name": "one-way-schlossgasse",
      "type": "one-way",
      "point": true,
@@ -9630,7 +13035,7 @@
      ]
     },
     {
-     "id": 240,
+     "id": 303,
      "name": "no-entry-schlossgasse",
      "type": "no-entry",
      "point": true,
@@ -9649,7 +13054,7 @@
      ]
     },
     {
-     "id": 241,
+     "id": 304,
      "name": "one-way-markt-e",
      "type": "one-way",
      "point": true,
@@ -9668,7 +13073,7 @@
      ]
     },
     {
-     "id": 242,
+     "id": 305,
      "name": "no-entry-markt-e",
      "type": "no-entry",
      "point": true,
@@ -9687,7 +13092,7 @@
      ]
     },
     {
-     "id": 243,
+     "id": 306,
      "name": "one-way-markt-w",
      "type": "one-way",
      "point": true,
@@ -9706,7 +13111,7 @@
      ]
     },
     {
-     "id": 244,
+     "id": 307,
      "name": "no-entry-markt-w",
      "type": "no-entry",
      "point": true,
@@ -9725,7 +13130,45 @@
      ]
     },
     {
-     "id": 246,
+     "id": 308,
+     "name": "one-way-a71-auf",
+     "type": "one-way",
+     "point": true,
+     "x": 6988,
+     "y": 3882,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "id": 309,
+     "name": "no-entry-a71-ab",
+     "type": "no-entry",
+     "point": true,
+     "x": 3074.52,
+     "y": 8171.9,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 267.5104470780011
+      }
+     ]
+    },
+    {
+     "id": 311,
      "name": "town-b27-fwd-50",
      "type": "town-end",
      "point": true,
@@ -9749,7 +13192,7 @@
      ]
     },
     {
-     "id": 247,
+     "id": 312,
      "name": "town-b27-rev-50",
      "type": "town",
      "point": true,
@@ -9773,7 +13216,7 @@
      ]
     },
     {
-     "id": 248,
+     "id": 313,
      "name": "town-l1100-w-fwd-140",
      "type": "town",
      "point": true,
@@ -9797,7 +13240,7 @@
      ]
     },
     {
-     "id": 249,
+     "id": 314,
      "name": "town-l1100-w-rev-140",
      "type": "town-end",
      "point": true,
@@ -9821,7 +13264,7 @@
      ]
     },
     {
-     "id": 250,
+     "id": 315,
      "name": "town-l1100-s-fwd-1550",
      "type": "town",
      "point": true,
@@ -9845,7 +13288,7 @@
      ]
     },
     {
-     "id": 251,
+     "id": 316,
      "name": "town-l1100-s-rev-1550",
      "type": "town-end",
      "point": true,
@@ -9869,7 +13312,55 @@
      ]
     },
     {
-     "id": 253,
+     "id": 317,
+     "name": "town-zubringer-n-fwd-55",
+     "type": "town-end",
+     "point": true,
+     "x": 3580,
+     "y": 3620,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Lindenau"
+      }
+     ]
+    },
+    {
+     "id": 318,
+     "name": "town-zubringer-n-rev-55",
+     "type": "town",
+     "point": true,
+     "x": 3620,
+     "y": 3620,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 180
+      },
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Lindenau"
+      }
+     ]
+    },
+    {
+     "id": 320,
      "name": "westviertel-30-wv-w1-fwd-28",
      "type": "speed-zone",
      "point": true,
@@ -9893,7 +13384,7 @@
      ]
     },
     {
-     "id": 254,
+     "id": 321,
      "name": "westviertel-30-wv-w1-rev-28",
      "type": "speed-zone-end",
      "point": true,
@@ -9917,7 +13408,7 @@
      ]
     },
     {
-     "id": 255,
+     "id": 322,
      "name": "westviertel-30-wv-w2-fwd-28",
      "type": "speed-zone",
      "point": true,
@@ -9941,7 +13432,7 @@
      ]
     },
     {
-     "id": 256,
+     "id": 323,
      "name": "westviertel-30-wv-w2-rev-28",
      "type": "speed-zone-end",
      "point": true,
@@ -9965,7 +13456,7 @@
      ]
     },
     {
-     "id": 257,
+     "id": 324,
      "name": "westviertel-30-wv-n1-fwd-28",
      "type": "speed-zone",
      "point": true,
@@ -9989,7 +13480,7 @@
      ]
     },
     {
-     "id": 258,
+     "id": 325,
      "name": "westviertel-30-wv-n1-rev-28",
      "type": "speed-zone-end",
      "point": true,
@@ -10013,7 +13504,7 @@
      ]
     },
     {
-     "id": 259,
+     "id": 326,
      "name": "westviertel-30-wv-n2-fwd-28",
      "type": "speed-zone",
      "point": true,
@@ -10037,7 +13528,7 @@
      ]
     },
     {
-     "id": 260,
+     "id": 327,
      "name": "westviertel-30-wv-n2-rev-28",
      "type": "speed-zone-end",
      "point": true,
@@ -10061,7 +13552,7 @@
      ]
     },
     {
-     "id": 262,
+     "id": 329,
      "name": "schulviertel-30-schulstr-fwd-15",
      "type": "speed-zone",
      "point": true,
@@ -10085,7 +13576,7 @@
      ]
     },
     {
-     "id": 263,
+     "id": 330,
      "name": "schulviertel-30-schulstr-rev-15",
      "type": "speed-zone-end",
      "point": true,
@@ -10109,7 +13600,7 @@
      ]
     },
     {
-     "id": 264,
+     "id": 331,
      "name": "schulviertel-30-schulstr-fwd-428",
      "type": "speed-zone-end",
      "point": true,
@@ -10133,7 +13624,7 @@
      ]
     },
     {
-     "id": 265,
+     "id": 332,
      "name": "schulviertel-30-schulstr-rev-428",
      "type": "speed-zone",
      "point": true,
@@ -10157,7 +13648,7 @@
      ]
     },
     {
-     "id": 267,
+     "id": 334,
      "name": "am-anger-schulstr-fwd-365",
      "type": "play-street",
      "point": true,
@@ -10176,7 +13667,7 @@
      ]
     },
     {
-     "id": 268,
+     "id": 335,
      "name": "am-anger-schulstr-rev-365",
      "type": "play-street-end",
      "point": true,
@@ -10195,7 +13686,7 @@
      ]
     },
     {
-     "id": 269,
+     "id": 336,
      "name": "am-anger-schulstr-fwd-420",
      "type": "play-street-end",
      "point": true,
@@ -10214,7 +13705,7 @@
      ]
     },
     {
-     "id": 270,
+     "id": 337,
      "name": "am-anger-schulstr-rev-420",
      "type": "play-street",
      "point": true,
@@ -10233,7 +13724,45 @@
      ]
     },
     {
-     "id": 272,
+     "id": 339,
+     "name": "a71-a71-auf-fwd-40",
+     "type": "motorway",
+     "point": true,
+     "x": 6986.27,
+     "y": 3999.48,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 2.4895529220004278
+      }
+     ]
+    },
+    {
+     "id": 340,
+     "name": "a71-a71-ab-fwd-151",
+     "type": "motorway-end",
+     "point": true,
+     "x": 3315.43,
+     "y": 8103.26,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 67.61986494804006
+      }
+     ]
+    },
+    {
+     "id": 342,
      "name": "b27-70-fwd-start",
      "type": "speed-limit",
      "point": true,
@@ -10257,7 +13786,7 @@
      ]
     },
     {
-     "id": 273,
+     "id": 343,
      "name": "b27-70-fwd-end",
      "type": "speed-limit-end",
      "point": true,
@@ -10281,7 +13810,7 @@
      ]
     },
     {
-     "id": 274,
+     "id": 344,
      "name": "b27-70-rev-start",
      "type": "speed-limit",
      "point": true,
@@ -10305,7 +13834,7 @@
      ]
     },
     {
-     "id": 275,
+     "id": 345,
      "name": "b27-70-rev-end",
      "type": "speed-limit-end",
      "point": true,
@@ -10329,7 +13858,7 @@
      ]
     },
     {
-     "id": 277,
+     "id": 347,
      "name": "l1100-70-fwd-start",
      "type": "speed-limit",
      "point": true,
@@ -10353,7 +13882,7 @@
      ]
     },
     {
-     "id": 278,
+     "id": 348,
      "name": "l1100-70-fwd-end",
      "type": "speed-limit-end",
      "point": true,
@@ -10377,7 +13906,7 @@
      ]
     },
     {
-     "id": 279,
+     "id": 349,
      "name": "l1100-70-rev-start",
      "type": "speed-limit",
      "point": true,
@@ -10401,7 +13930,7 @@
      ]
     },
     {
-     "id": 280,
+     "id": 350,
      "name": "l1100-70-rev-end",
      "type": "speed-limit-end",
      "point": true,
@@ -10425,7 +13954,103 @@
      ]
     },
     {
-     "id": 282,
+     "id": 352,
+     "name": "a71-auf-60-fwd-start",
+     "type": "speed-limit",
+     "point": true,
+     "x": 6982.95,
+     "y": 4038.07,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 8.130102354154303
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": 60
+      }
+     ]
+    },
+    {
+     "id": 353,
+     "name": "a71-auf-60-fwd-end",
+     "type": "speed-limit-end",
+     "point": true,
+     "x": 6400,
+     "y": 4340,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 90
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": 60
+      }
+     ]
+    },
+    {
+     "id": 355,
+     "name": "a71-ab-60-fwd-start",
+     "type": "speed-limit",
+     "point": true,
+     "x": 3540,
+     "y": 7640,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 0
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": 60
+      }
+     ]
+    },
+    {
+     "id": 356,
+     "name": "a71-ab-60-fwd-end",
+     "type": "speed-limit-end",
+     "point": true,
+     "x": 3130.02,
+     "y": 8145.47,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "facingDeg",
+       "type": "float",
+       "value": 87.51044707800105
+      },
+      {
+       "name": "value",
+       "type": "int",
+       "value": 60
+      }
+     ]
+    },
+    {
+     "id": 358,
      "name": "b27-no-overtaking-fwd-start",
      "type": "no-overtaking",
      "point": true,
@@ -10444,7 +14069,7 @@
      ]
     },
     {
-     "id": 283,
+     "id": 359,
      "name": "b27-no-overtaking-fwd-end",
      "type": "no-overtaking-end",
      "point": true,
@@ -10463,7 +14088,7 @@
      ]
     },
     {
-     "id": 284,
+     "id": 360,
      "name": "b27-no-overtaking-rev-start",
      "type": "no-overtaking",
      "point": true,
@@ -10482,7 +14107,7 @@
      ]
     },
     {
-     "id": 285,
+     "id": 361,
      "name": "b27-no-overtaking-rev-end",
      "type": "no-overtaking-end",
      "point": true,
@@ -10501,7 +14126,7 @@
      ]
     },
     {
-     "id": 287,
+     "id": 363,
      "name": "l1100-no-overtaking-fwd-start",
      "type": "no-overtaking",
      "point": true,
@@ -10520,7 +14145,7 @@
      ]
     },
     {
-     "id": 288,
+     "id": 364,
      "name": "l1100-no-overtaking-fwd-end",
      "type": "no-overtaking-end",
      "point": true,
@@ -10539,7 +14164,7 @@
      ]
     },
     {
-     "id": 289,
+     "id": 365,
      "name": "l1100-no-overtaking-rev-start",
      "type": "no-overtaking",
      "point": true,
@@ -10558,7 +14183,7 @@
      ]
     },
     {
-     "id": 290,
+     "id": 366,
      "name": "l1100-no-overtaking-rev-end",
      "type": "no-overtaking-end",
      "point": true,
@@ -10589,7 +14214,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 245,
+     "id": 310,
      "name": "town",
      "type": "built-up",
      "x": 600,
@@ -10618,7 +14243,7 @@
      ]
     },
     {
-     "id": 252,
+     "id": 319,
      "name": "westviertel-30",
      "type": "speed-zone",
      "x": 912,
@@ -10654,7 +14279,7 @@
      ]
     },
     {
-     "id": 261,
+     "id": 328,
      "name": "schulviertel-30",
      "type": "speed-zone",
      "x": 2460,
@@ -10690,7 +14315,7 @@
      ]
     },
     {
-     "id": 266,
+     "id": 333,
      "name": "am-anger",
      "type": "play-street",
      "x": 3520,
@@ -10719,7 +14344,36 @@
      ]
     },
     {
-     "id": 271,
+     "id": 338,
+     "name": "a71",
+     "type": "motorway",
+     "x": 3320,
+     "y": 4000,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polygon": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 6680,
+       "y": 0
+      },
+      {
+       "x": 6680,
+       "y": 6000
+      },
+      {
+       "x": 0,
+       "y": 6000
+      }
+     ]
+    },
+    {
+     "id": 341,
      "name": "b27-70",
      "type": "speed-limit",
      "x": 5593.57,
@@ -10883,7 +14537,7 @@
      ]
     },
     {
-     "id": 276,
+     "id": 346,
      "name": "l1100-70",
      "type": "speed-limit",
      "x": 1883.15,
@@ -11007,7 +14661,281 @@
      ]
     },
     {
-     "id": 281,
+     "id": 351,
+     "name": "a71-auf-60",
+     "type": "speed-limit",
+     "x": 7004.73,
+     "y": 4041.18,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polygon": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -5.8,
+       "y": 40.58
+      },
+      {
+       "x": -19.73,
+       "y": 93.51
+      },
+      {
+       "x": -39.32,
+       "y": 141.1
+      },
+      {
+       "x": -64.62,
+       "y": 183.27
+      },
+      {
+       "x": -95.63,
+       "y": 219.91
+      },
+      {
+       "x": -132.28,
+       "y": 250.92
+      },
+      {
+       "x": -174.45,
+       "y": 276.22
+      },
+      {
+       "x": -222.04,
+       "y": 295.82
+      },
+      {
+       "x": -274.96,
+       "y": 309.75
+      },
+      {
+       "x": -333.19,
+       "y": 318.07
+      },
+      {
+       "x": -396.51,
+       "y": 320.82
+      },
+      {
+       "x": null,
+       "y": null
+      },
+      {
+       "x": -604.73,
+       "y": 300.82
+      },
+      {
+       "x": -604.73,
+       "y": 320.82
+      },
+      {
+       "x": null,
+       "y": null
+      },
+      {
+       "x": -396.94,
+       "y": 300.82
+      },
+      {
+       "x": -335.04,
+       "y": 298.13
+      },
+      {
+       "x": -278.93,
+       "y": 290.11
+      },
+      {
+       "x": -228.42,
+       "y": 276.82
+      },
+      {
+       "x": -183.45,
+       "y": 258.3
+      },
+      {
+       "x": -143.96,
+       "y": 234.61
+      },
+      {
+       "x": -109.82,
+       "y": 205.72
+      },
+      {
+       "x": -80.94,
+       "y": 171.59
+      },
+      {
+       "x": -57.24,
+       "y": 132.1
+      },
+      {
+       "x": -38.73,
+       "y": 87.13
+      },
+      {
+       "x": -25.43,
+       "y": 36.61
+      },
+      {
+       "x": -19.8,
+       "y": -2.83
+      }
+     ],
+     "properties": [
+      {
+       "name": "limit",
+       "type": "int",
+       "value": 60
+      },
+      {
+       "name": "directionDeg",
+       "type": "float",
+       "value": 242.30436648222167
+      }
+     ]
+    },
+    {
+     "id": 354,
+     "name": "a71-ab-60",
+     "type": "speed-limit",
+     "x": 3562,
+     "y": 7640,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polygon": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 40.22
+      },
+      {
+       "x": -3.36,
+       "y": 117.59
+      },
+      {
+       "x": -13.52,
+       "y": 188.65
+      },
+      {
+       "x": -30.5,
+       "y": 253.19
+      },
+      {
+       "x": -54.37,
+       "y": 311.17
+      },
+      {
+       "x": -85.18,
+       "y": 362.51
+      },
+      {
+       "x": -122.9,
+       "y": 407.1
+      },
+      {
+       "x": -167.49,
+       "y": 444.82
+      },
+      {
+       "x": -218.83,
+       "y": 475.63
+      },
+      {
+       "x": -276.81,
+       "y": 499.5
+      },
+      {
+       "x": -341.35,
+       "y": 516.48
+      },
+      {
+       "x": -412.41,
+       "y": 526.64
+      },
+      {
+       "x": -431.03,
+       "y": 527.45
+      },
+      {
+       "x": -431.9,
+       "y": 507.46
+      },
+      {
+       "x": -414.26,
+       "y": 506.7
+      },
+      {
+       "x": -345.32,
+       "y": 496.85
+      },
+      {
+       "x": -283.19,
+       "y": 480.5
+      },
+      {
+       "x": -227.83,
+       "y": 457.71
+      },
+      {
+       "x": -179.17,
+       "y": 428.51
+      },
+      {
+       "x": -137.1,
+       "y": 392.9
+      },
+      {
+       "x": -101.49,
+       "y": 350.83
+      },
+      {
+       "x": -72.29,
+       "y": 302.17
+      },
+      {
+       "x": -49.5,
+       "y": 246.81
+      },
+      {
+       "x": -33.15,
+       "y": 184.68
+      },
+      {
+       "x": -23.3,
+       "y": 115.74
+      },
+      {
+       "x": -20,
+       "y": 39.78
+      },
+      {
+       "x": -20,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "limit",
+       "type": "int",
+       "value": 60
+      },
+      {
+       "name": "directionDeg",
+       "type": "float",
+       "value": 219.162552972781
+      }
+     ]
+    },
+    {
+     "id": 357,
      "name": "b27-no-overtaking",
      "type": "no-overtaking",
      "x": 4720,
@@ -11132,7 +15060,7 @@
      ]
     },
     {
-     "id": 286,
+     "id": 362,
      "name": "l1100-no-overtaking",
      "type": "no-overtaking",
      "x": 2581.39,
@@ -11309,7 +15237,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 305,
+     "id": 381,
      "name": "oncoming-1",
      "type": "",
      "point": true,
@@ -11338,7 +15266,7 @@
      ]
     },
     {
-     "id": 306,
+     "id": 382,
      "name": "oncoming-2",
      "type": "",
      "point": true,
@@ -11367,7 +15295,7 @@
      ]
     },
     {
-     "id": 307,
+     "id": 383,
      "name": "ring-east",
      "type": "",
      "point": true,
@@ -11396,7 +15324,7 @@
      ]
     },
     {
-     "id": 308,
+     "id": 384,
      "name": "ring-west",
      "type": "",
      "point": true,
@@ -11425,7 +15353,7 @@
      ]
     },
     {
-     "id": 309,
+     "id": 385,
      "name": "cyclist",
      "type": "",
      "point": true,

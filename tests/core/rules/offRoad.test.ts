@@ -4,8 +4,8 @@ import type { Junction, Lane } from '../../../src/core/world/world';
 
 // A road west-east along y = 50 (two lanes, y 46.5..53.5) into a junction at x 100..114.
 const lanes: Lane[] = [
-  { id: 'e', roadId: 'r', kind: 'car', points: [{ x: 0, y: 51.75 }, { x: 100, y: 51.75 }], width: 3.5, index: 1 },
-  { id: 'w', roadId: 'r', kind: 'car', points: [{ x: 100, y: 48.25 }, { x: 0, y: 48.25 }], width: 3.5, index: 1 },
+  { id: 'e', roadId: 'r', kind: 'car', points: [{ x: 0, y: 51.75 }, { x: 100, y: 51.75 }], width: 3.5, index: 1, motorway: false },
+  { id: 'w', roadId: 'r', kind: 'car', points: [{ x: 100, y: 48.25 }, { x: 0, y: 48.25 }], width: 3.5, index: 1, motorway: false },
 ];
 const junctions: Junction[] = [
   { id: 'J', polygon: [{ x: 100, y: 43 }, { x: 114, y: 43 }, { x: 114, y: 57 }, { x: 100, y: 57 }], priority: 'give-way-right', signalPlan: null },

@@ -89,6 +89,8 @@ export interface VehiclePlan {
   junctions: VehicleJunction[];
   /** Body size, m. */
   body: { length: number; width: number };
+  /** Starts on a motorway: it appears already at its speed (nobody stands on the motorway). */
+  rolling: boolean;
 }
 
 /** A junction on a vehicle's path. */
@@ -184,7 +186,8 @@ export function planVehicles(
         : spec.kind === 'bus'
           ? { ...params.bus }
           : { length: params.length, width: params.width };
-    return { spec, path, startS: start?.s ?? 0, stops: stops.sort((a, b) => a.s - b.s), zebras: zebraStops, junctions: vehicleJunctions, body };
+    const rolling = !spec.parked && lanes.find((l) => l.id === spec.laneIds[0])?.motorway === true;
+    return { spec, path, startS: start?.s ?? 0, stops: stops.sort((a, b) => a.s - b.s), zebras: zebraStops, junctions: vehicleJunctions, body, rolling };
   });
 }
 
@@ -273,7 +276,9 @@ export function stepTraffic(
     if (v.phase === 'waiting') {
       const due = time >= plan.spec.startSeconds;
       const near = plan.spec.triggerDistance === null || dist(player, plan.spec.start) <= plan.spec.triggerDistance;
-      return due && near ? { ...v, phase: 'driving' } : v;
+      if (!due || !near) return v;
+      const speed = plan.rolling ? Math.min(plan.spec.speed, speedLimitAt(world.zones, world.speedLimits, v, v.heading).limit) : 0;
+      return { ...v, phase: 'driving', speed };
     }
 
     const half = plan.body.length / 2;

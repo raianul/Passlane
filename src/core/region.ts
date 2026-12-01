@@ -20,6 +20,8 @@ export interface DefaultSpeedLimits {
   builtUp: number;
   rural: number;
   playStreet: number;
+  /** On a motorway; Infinity where there is no general limit. */
+  motorway: number;
 }
 
 export interface RegionRules {
@@ -83,16 +85,23 @@ export function parseRegionRules(raw: unknown): RegionRules {
   const rawLimits = r.speedLimits;
   if (typeof rawLimits !== 'object' || rawLimits === null) throw new Error(`rules.json (${r.id}): "speedLimits" must be an object`);
   const unit = r.speedUnit;
-  const limit = (name: string): number => {
+  // `value: null` (allowed only where `noneAllowed`) means no general limit.
+  const limit = (name: string, noneAllowed = false): number => {
     const v = (rawLimits as Record<string, unknown>)[name];
     const where = `rules.json (${r.id}) speedLimits.${name}`;
     if (typeof v !== 'object' || v === null) throw new Error(`${where}: expected { value, source }`);
     const e = v as Record<string, unknown>;
-    if (typeof e.value !== 'number' || !(e.value > 0)) throw new Error(`${where}: "value" must be a positive number`);
     if (typeof e.source !== 'string' || e.source === '') throw new Error(`${where}: "source" is required`);
+    if (noneAllowed && e.value === null) return Infinity;
+    if (typeof e.value !== 'number' || !(e.value > 0)) throw new Error(`${where}: "value" must be a positive number`);
     return speedFromDisplay(e.value, unit);
   };
-  const speedLimits = { builtUp: limit('built-up'), rural: limit('rural'), playStreet: limit('play-street') };
+  const speedLimits = {
+    builtUp: limit('built-up'),
+    rural: limit('rural'),
+    playStreet: limit('play-street'),
+    motorway: limit('motorway', true),
+  };
 
   // { value, source } like the limits; optional.
   let priorityFromSide: 'left' | 'right' | null = null;

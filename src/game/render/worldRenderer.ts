@@ -7,12 +7,16 @@ import { toPx } from './scale';
 
 const COLORS = {
   sidewalk: 0xcfcabd,
+  /** Paved strip beside a motorway lane (no pavement there). */
+  shoulder: 0x8a8d92,
   asphalt: 0x3d4047,
   marking: 0xf2f2f2,
 };
 
 /** Sidewalk width beside each road and around junctions, m. Must match FOOTWAY_WIDTH in scripts/roads/builder.ts. */
 const SIDEWALK_M = 2.5;
+/** Paved strip beside motorway lanes instead of a pavement, m. Visual only. */
+const SHOULDER_M = 0.6;
 /** Lane strips overlap by this much so no seam shows between lanes, m. */
 const SEAM_OVERLAP_M = 0.05;
 // Dash pattern for lane lines. Visual only; no rule depends on it.
@@ -44,8 +48,11 @@ function band(points: readonly Vec2[], halfWidth: number): Vec2[] {
 export function drawWorld(scene: Phaser.Scene, world: World): Phaser.GameObjects.Graphics {
   const g = scene.add.graphics();
 
+  // Pavements beside town and country roads; motorways have a narrow paved shoulder and the verge instead.
   g.fillStyle(COLORS.sidewalk);
-  for (const lane of world.lanes) g.fillPoints(toPxPoints(band(lane.points, lane.width / 2 + SIDEWALK_M)), true);
+  for (const lane of world.lanes) if (!lane.motorway) g.fillPoints(toPxPoints(band(lane.points, lane.width / 2 + SIDEWALK_M)), true);
+  g.fillStyle(COLORS.shoulder);
+  for (const lane of world.lanes) if (lane.motorway) g.fillPoints(toPxPoints(band(lane.points, lane.width / 2 + SHOULDER_M)), true);
   g.lineStyle(toPx(SIDEWALK_M * 2), COLORS.sidewalk);
   for (const j of world.junctions) g.strokePoints(toPxPoints(j.polygon), true);
 

@@ -98,6 +98,9 @@ export const en = {
   'nav.turn.right': 'In {distance} m, turn right',
   'nav.lane.left': 'Use the left lane',
   'nav.lane.right': 'Use the right lane',
+  'nav.exit': 'In {distance} m, take the exit',
+  'nav.merge': 'Merge onto the motorway within {distance} m',
+  'nav.merge.hint': 'Traffic on the motorway has priority',
   'nav.finish': 'In {distance} m, you reach the destination',
   'nav.arrived': 'You have arrived',
   'nav.rerouted': 'Route recalculated',
@@ -142,6 +145,13 @@ export const en = {
   'reward.bus.passed-carefully': 'Passed the bus at its stop at walking pace',
   'fault.bus.passed-too-fast': 'Passed a bus at its stop too fast',
   'why.bus.passed-too-fast': 'A bus at its stop with its hazard lights on may only be passed at walking pace, also by oncoming traffic: passengers may step out (StVO §20 Abs. 4).',
+  'reward.motorway.merged': 'Merged onto the motorway without cutting anyone off',
+  'fault.motorway.merge-failed': 'Cut off traffic on the motorway when merging',
+  'why.motorway.merge-failed': 'Traffic already on the motorway has priority. Use the acceleration lane to match its speed and move over only into a gap that is big enough (StVO §18 Abs. 3).',
+  'fault.overtaking.right': 'Overtook on the right',
+  'why.overtaking.right': 'Overtake on the left. Outside built-up areas you may pass on the right only past a slow queue on the left (at most 60 km/h), and then only slightly faster (StVO §5 Abs. 1, §7 Abs. 2a).',
+  'fault.lane.keep-right': 'Did not keep to the right lane',
+  'why.lane.keep-right': 'Outside built-up areas, keep to the right-hand lane whenever it is free. Use the left lane to overtake, then move back (StVO §2 Abs. 2, §7 Abs. 1).',
 } as const;
 
 export type StringKey = keyof typeof en;

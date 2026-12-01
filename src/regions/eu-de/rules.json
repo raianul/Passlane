@@ -9,7 +9,11 @@
     },
     "rural": {
       "value": 100,
-      "source": "StVO §3 Abs. 3 Nr. 2 c: 100 km/h outside built-up areas for cars up to 3.5 t. TODO(rules): does not apply on motorways or roads with separated carriageways; those are not modelled yet"
+      "source": "StVO §3 Abs. 3 Nr. 2 c: 100 km/h outside built-up areas for cars up to 3.5 t. TODO(rules): does not apply on roads with separated carriageways and at least two marked lanes each way; those are not modelled yet (motorways are, below)"
+    },
+    "motorway": {
+      "value": null,
+      "source": "StVO §3 Abs. 3 Nr. 2 c applies the 100 km/h limit only off motorways; on the Autobahn (Zeichen 330.1) there is no general limit for cars. The Autobahn-Richtgeschwindigkeits-Verordnung recommends 130 km/h, which is not a limit and is not scored"
     },
     "play-street": {
       "value": 7,
@@ -238,6 +242,34 @@
       "source": "StVO §20 Abs. 4: a bus standing at its stop with hazard warning lights on may be passed only at walking pace, also by oncoming traffic on the same carriageway. Walking pace is the region's play-street value. TODO(rules): toleranceKmh is a game setting, and the severity (scoring.json: serious) a game choice",
       "params": {
         "toleranceKmh": 3
+      }
+    },
+    "motorway.merged": {
+      "enabled": true,
+      "source": "Game reward, not a legal rule: merged from the acceleration lane without cutting off traffic on the motorway (StVO §18 Abs. 3)"
+    },
+    "motorway.merge-failed": {
+      "enabled": true,
+      "source": "StVO §18 Abs. 3: on motorways, traffic on the through carriageway has priority over traffic entering it. TODO(rules): mergeGapSeconds (how close a vehicle behind may be) is a game setting",
+      "params": {
+        "mergeGapSeconds": 1.5
+      }
+    },
+    "overtaking.right": {
+      "enabled": true,
+      "source": "StVO §5 Abs. 1: overtake on the left. Not judged inside built-up areas (§7 Abs. 3: free choice of lane), on acceleration and deceleration lanes (§7a Abs. 1 and 3), nor past a queue on the left that moves at most 60 km/h (§7 Abs. 2a: 'mit geringfügig höherer Geschwindigkeit'). TODO(rules): queueMarginKmh (the 20 km/h read for 'geringfügig') and minSpeedKmh (below it a vehicle stands) are game settings",
+      "params": {
+        "queueSpeedKmh": 60,
+        "queueMarginKmh": 20,
+        "minSpeedKmh": 10
+      }
+    },
+    "lane.keep-right": {
+      "enabled": true,
+      "source": "StVO §2 Abs. 2 (drive as far right as possible) and §7 Abs. 1 (several lanes one way outside built-up areas): keep to the right-hand lane when it is free. TODO(rules): seconds and clearAheadM (when the right lane counts as free) are game settings; dense traffic (§7 Abs. 1 Satz 2) is not modelled",
+      "params": {
+        "seconds": 15,
+        "clearAheadM": 250
       }
     }
   }

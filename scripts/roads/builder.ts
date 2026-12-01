@@ -45,9 +45,25 @@ export interface RoadOptions {
   bike?: BikeLaneKind;
   /** A parking strip along the kerb of each direction (outside the bike lane, if any). */
   parking?: boolean;
+  /**
+   * Part of a motorway (Autobahn): a carriageway pair or a ramp. Its lanes
+   * are motorway lanes (verge instead of pavement, motorway rules).
+   */
+  motorway?: boolean;
+  /**
+   * A central reservation this wide between the two directions (a dual
+   * carriageway), m, instead of a centre line; each direction gets a solid
+   * edge line along it. Lanes are counted out from it (1 = next to it), so
+   * a section with an extra outer lane (acceleration or deceleration lane)
+   * keeps the other lanes where they are.
+   */
+  median?: number;
 }
 
 export type BikeLaneKind = 'cycle-lane' | 'protective-strip';
+
+/** Areas with start and end signs where roads cross their edge. */
+export type AreaType = 'built-up' | 'speed-zone' | 'play-street' | 'motorway';
 
 /**
  * Bike lane widths, m. TODO(rules): typical German widths (ERA 2010:
@@ -95,6 +111,8 @@ const STOP_LINE_SETBACK = 2;
  */
 const PRIORITY_SIGN_BEFORE = 20;
 const POST_OFFSET = 1;
+/** Width of a broad line (Breitstrich), as beside acceleration and deceleration lanes, m. Visual and game geometry. */
+const BROAD_LINE_WIDTH = 0.3;
 const DEFAULT_NO_CHANGE_ZONE = 15;
 const ZEBRA_WIDTH = 4;
 /** Extra room at each junction for the rounded kerb corners, m. */
@@ -250,6 +268,8 @@ interface Road {
   gaps: [number, number][];
   bike: BikeLaneKind | null;
   parking: boolean;
+  motorway: boolean;
+  median: number;
 }
 
 interface TiledProp {
@@ -265,7 +285,7 @@ export class MapBuilder {
   private readonly roads = new Map<string, Road>();
   private readonly control = new Map<string, JunctionControl>();
   private readonly extraSigns: { road: string; dir: Dir; at: number; type: string; value?: number; text?: string }[] = [];
-  private readonly areas: { id: string; type: 'built-up' | 'speed-zone' | 'play-street'; polygon: V[]; limit?: number; townName?: string }[] = [];
+  private readonly areas: { id: string; type: AreaType; polygon: V[]; limit?: number; townName?: string }[] = [];
   private readonly limits: { id: string; road: string; dir: Dir | 'both'; from: number; to: number; limit: number; endValue?: number }[] = [];
   private readonly noOvertakings: { id: string; road: string; dir: Dir | 'both'; from: number; to: number }[] = [];
   private readonly zebras: { id: string; road: string; at: number }[] = [];
@@ -319,7 +339,10 @@ export class MapBuilder {
       gaps: [],
       bike: o.bike ?? null,
       parking: o.parking ?? false,
+      motorway: o.motorway ?? false,
+      median: o.median ?? 0,
     });
+    if ((o.median ?? 0) > 0 && lanes.rev === 0) throw new Error(`road "${id}": a median needs lanes both ways`);
     return this;
   }
 
@@ -335,8 +358,8 @@ export class MapBuilder {
     return this;
   }
 
-  /** A town, Zone 30 or play street: the zone, plus start/end signs wherever a road crosses its edge. */
-  area(id: string, type: 'built-up' | 'speed-zone' | 'play-street', polygon: readonly Pt[], extra: { limit?: number; townName?: string } = {}): this {
+  /** A town, Zone 30, play street or motorway: the zone, plus start/end signs wherever a road crosses its edge. */
+  area(id: string, type: AreaType, polygon: readonly Pt[], extra: { limit?: number; townName?: string } = {}): this {
     if (type === 'speed-zone' && extra.limit === undefined) throw new Error(`area "${id}": a speed zone needs a limit`);
     this.areas.push({ id, type, polygon: polygon.map(([x, y]) => P(x, y)), ...extra });
     return this;
@@ -483,7 +506,20 @@ export class MapBuilder {
       const half = (r.fwd * w) / 2;
       return this.side * (half - (r.fwd - index + 0.5) * w);
     }
-    return (dir === 'fwd' ? 1 : -1) * this.side * (index - 0.5) * w;
+    return (dir === 'fwd' ? 1 : -1) * this.side * (r.median / 2 + (index - 0.5) * w);
+  }
+
+  /**
+   * Where a lane starts or ends, as a point for a node: e.g. the end of an
+   * on-ramp, which must meet the start of an acceleration lane. Only for a
+   * road end at a node that is no junction (a seam), where lanes aren't cut back.
+   */
+  laneEnd(road: string, dir: Dir, index: number, end: 'start' | 'end'): Pt {
+    const r = this.getRoad(road);
+    const pts = offset(r.center, this.laneOffset(r, dir, index));
+    const inTravel = dir === 'fwd' ? pts : pts.reverse();
+    const p = end === 'start' ? at0(inTravel, 0) : at0(inTravel, inTravel.length - 1);
+    return [p.x, p.y];
   }
 
   /** Offsets (right of fwd) of the road edges: [left, right]. */
@@ -494,8 +530,8 @@ export class MapBuilder {
       // The bike lane is on the driving-side kerb.
       return [(-r.fwd * w) / 2 - (this.side < 0 ? bw : 0), (r.fwd * w) / 2 + (this.side > 0 ? bw : 0)];
     }
-    const fwdEdge = this.side * (r.fwd * w + bw);
-    const revEdge = -this.side * (r.rev * w + bw);
+    const fwdEdge = this.side * (r.median / 2 + r.fwd * w + bw);
+    const revEdge = -this.side * (r.median / 2 + r.rev * w + bw);
     return [Math.min(fwdEdge, revEdge), Math.max(fwdEdge, revEdge)];
   }
 
@@ -503,7 +539,7 @@ export class MapBuilder {
   private carEdge(r: Road, dir: Dir): number {
     const w = this.opts.laneWidth;
     if (this.oneWay(r)) return (this.side * r.fwd * w) / 2;
-    return (dir === 'fwd' ? 1 : -1) * this.side * (dir === 'fwd' ? r.fwd : r.rev) * w;
+    return (dir === 'fwd' ? 1 : -1) * this.side * (r.median / 2 + (dir === 'fwd' ? r.fwd : r.rev) * w);
   }
 
   /** Points of the bike lane for `dir`, in travel order. */
@@ -519,6 +555,26 @@ export class MapBuilder {
     const out = Math.sign(edge) * ((r.bike ? BIKE_WIDTH[r.bike] : 0) + PARKING_WIDTH / 2);
     const pts = offset(this.trimmed(r), edge + out);
     return dir === 'fwd' ? pts : pts.reverse();
+  }
+
+  /**
+   * Whether the outermost lane of `dir` is an acceleration or deceleration
+   * lane: a motorway section with more lanes that way than a motorway
+   * section it runs on from or into at a seam.
+   */
+  private auxiliaryOuterLane(r: Road, dir: Dir): boolean {
+    const n = dir === 'fwd' ? r.fwd : r.rev;
+    if (!r.motorway || r.median === 0 || n < 2) return false;
+    const seams = [r.from, r.to].filter((node) => this.roadsAt(node).length === 2 && !this.control.has(node));
+    return [...this.roads.values()].some((q) => {
+      if (q === r || !q.motorway || q.median === 0) return false;
+      // Same orientation where one ends and the other starts; opposite where both start or both end.
+      const same = (q.to === r.from && seams.includes(r.from)) || (q.from === r.to && seams.includes(r.to));
+      const opposite = (q.from === r.from && seams.includes(r.from)) || (q.to === r.to && seams.includes(r.to));
+      if (!same && !opposite) return false;
+      const theirs = (dir === 'fwd') === same ? q.fwd : q.rev;
+      return theirs < n;
+    });
   }
 
   /** Points of a lane by index, or the bike lane, or the parking strip. */
@@ -666,6 +722,7 @@ export class MapBuilder {
               prop('roadId', 'string', r.id),
               prop('width', 'float', w),
               prop('index', 'int', i),
+              ...(r.motorway ? [prop('motorway', 'bool', true)] : []),
             ]),
           );
         }
@@ -693,8 +750,15 @@ export class MapBuilder {
       const len = length(r.center);
       const d0 = r.cutStart;
       const d1 = len - r.cutEnd;
+      // A central reservation: a solid edge line along each side of it.
+      if (r.median > 0) {
+        for (const dir of ['fwd', 'rev'] as const) {
+          const off = (dir === 'fwd' ? 1 : -1) * this.side * (r.median / 2);
+          markings.push(poly(`${r.id}-${dir}-median-edge`, 'solid', offset(slice(r.center, d0, d1), off), [prop('width', 'float', 0.15)]));
+        }
+      }
       // Centre line (two-way roads), broken at zebras.
-      if (!this.oneWay(r)) {
+      if (!this.oneWay(r) && r.median === 0) {
         let pieces: [number, number][] = [[d0, d1]];
         for (const [g0, g1] of r.gaps) pieces = pieces.flatMap(([a, b]) => (g1 <= a || g0 >= b ? [[a, b]] : [[a, g0], [g1, b]].filter(([x, y]) => (y as number) - (x as number) > 0.5)) as [number, number][]);
         pieces.forEach(([a, b], k) => markings.push(poly(`${r.id}-center-${k + 1}`, r.centerType, slice(r.center, a, b), [])));
@@ -713,16 +777,19 @@ export class MapBuilder {
           if (solid) bikeSigns.push({ r, dir, at: dir === 'fwd' ? d0 + 5 : d1 - 5 });
         }
       }
-      // Lane dividers: dashed, solid on the approach to a junction.
+      // Lane dividers: dashed, solid on the approach to a junction. An acceleration or deceleration
+      // lane is set off by a broad dashed line (Zeichen 340 as Breitstrich).
       for (const dir of ['fwd', 'rev'] as const) {
         const n = dir === 'fwd' ? r.fwd : r.rev;
+        const aux = this.auxiliaryOuterLane(r, dir);
         for (let i = 1; i < n; i++) {
           const off = (this.laneOffset(r, dir, i) + this.laneOffset(r, dir, i + 1)) / 2;
           const approachAtEnd = dir === 'fwd' ? junctionAtEnd(r, false) : junctionAtEnd(r, true);
           const z = approachAtEnd ? r.noChangeZone : 0;
           const [dashA, dashB, solidA, solidB] = dir === 'fwd' ? [d0, d1 - z, d1 - z, d1] : [d0 + z, d1, d0, d0 + z];
           const name = `${r.id}-${dir}-divider-${i}`;
-          markings.push(poly(`${name}-dashed`, 'dashed', offset(slice(r.center, dashA, dashB), off), []));
+          const broad = aux && i === n - 1 ? [prop('width', 'float', BROAD_LINE_WIDTH)] : [];
+          markings.push(poly(`${name}-dashed`, 'dashed', offset(slice(r.center, dashA, dashB), off), broad));
           if (z > 0) markings.push(poly(`${name}-solid`, 'solid', offset(slice(r.center, solidA, solidB), off), []));
         }
       }
@@ -814,7 +881,12 @@ export class MapBuilder {
 
     // Areas: the zone, and start/end signs where each road crosses its edge.
     const zones: object[] = [];
-    const AREA_SIGNS = { 'built-up': ['town', 'town-end'], 'speed-zone': ['speed-zone', 'speed-zone-end'], 'play-street': ['play-street', 'play-street-end'] } as const;
+    const AREA_SIGNS = {
+      'built-up': ['town', 'town-end'],
+      'speed-zone': ['speed-zone', 'speed-zone-end'],
+      'play-street': ['play-street', 'play-street-end'],
+      motorway: ['motorway', 'motorway-end'],
+    } as const;
     for (const a of this.areas) {
       zones.push(poly(a.id, a.type, a.polygon, a.limit === undefined || a.type !== 'speed-zone' ? [] : [prop('limit', 'int', a.limit)], 'polygon'));
       const [startType, endType] = AREA_SIGNS[a.type];

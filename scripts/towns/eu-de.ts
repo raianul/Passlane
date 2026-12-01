@@ -21,8 +21,22 @@ import { MapBuilder, bend } from '../roads/builder.ts';
  *        |                      SC--Schulstraße (Zone 30)  |
  *        |                      |       \ play street      |
  *        +----------------------BS-------AS----------------+
- *                               |
- *                               L 1100 (south, 100, 70, no overtaking)
+ *                               |       |
+ *                               |       ZJ--------- Zubringer --------I1
+ *                       L 1100  |       |                              \ on-ramp
+ *                     (south,   |       | Rückweg     A 71 <====MA=====MB===== (from the east)
+ *                     100, 70,  |       |           //  (acceleration lane MA-MB)
+ *                     no over-  |       |          //
+ *                     taking)   |       |         ||  MC
+ *                               |       I2 <-exit-||  MD (deceleration lane MC-MD)
+ *                               |                 ||
+ *                                                 A 71 (to the south)
+ *
+ * The A 71 (no general limit; recommended 130) is a dual carriageway with a
+ * median. Only its town-side carriageway (from the east, bending south) has
+ * ramps: a half interchange (Halbanschlussstelle) to get on at I1 and one to
+ * get off at I2, so a route can go out on the Zubringer, along the
+ * motorway, and back on the Rückweg. No bridges: everything is at grade.
  *
  * Bike lanes: a Radfahrstreifen along the Hauptstraße, Schutzstreifen on the
  * north ring between NW2 and KN.
@@ -72,6 +86,17 @@ export function lindenau(): MapBuilder {
     G3: [330, 410],
     G4: [460, 410],
     G4S: [460, 485],
+    // Zubringer to the A 71 and the Rückweg from it.
+    ZJ: [900, 960],
+    I1: [1750, 960],
+    I2: [760, 2040],
+    // A 71: from the east edge, bending south (centreline on the median).
+    AE: [2390, 1100],
+    MA: [1600, 1100],
+    MB: [1350, 1100],
+    MC: [900, 1650],
+    MD: [900, 1900],
+    AS0: [900, 2390],
     // Country roads out of town.
     W0: [10, 520],
     B27E: [2390, 450],
@@ -144,6 +169,29 @@ export function lindenau(): MapBuilder {
   // --- Schulviertel: the Schulstraße (Zone 30) bends into a play street down to the ring ---
   b.road('schulstr', { from: 'SC', to: 'AS', parking: true, via: [[820, 680], ...bend([820, 680], [900, 680], [900, 760], 10)] });
 
+  // --- A 71 (motorway): two lanes each way, a median, an acceleration lane (MA-MB) and a deceleration lane (MC-MD) ---
+  const motorway = { motorway: true, median: 4, center: 'solid' } as const;
+  b.road('a71-1', { from: 'AE', to: 'MA', lanes: { fwd: 2, rev: 2 }, ...motorway })
+    .road('a71-2', { from: 'MA', to: 'MB', lanes: { fwd: 3, rev: 2 }, ...motorway })
+    .road('a71-3', { from: 'MB', to: 'MC', lanes: { fwd: 2, rev: 2 }, via: [[1300, 1100], ...bend([1300, 1100], [900, 1100], [900, 1500], 24)], ...motorway })
+    .road('a71-4', { from: 'MC', to: 'MD', lanes: { fwd: 3, rev: 2 }, ...motorway })
+    .road('a71-5', { from: 'MD', to: 'AS0', lanes: { fwd: 2, rev: 2 }, ...motorway });
+
+  // --- Zubringer from the ring (AS) to the on-ramp at I1; the Rückweg from the exit (I2) back to it ---
+  b.road('zubringer-n', { from: 'AS', to: 'ZJ' }).road('zubringer', { from: 'ZJ', to: 'I1' });
+  const ramp = { lanes: { fwd: 1, rev: 0 }, motorway: true } as const;
+  // On-ramp: south from I1, round to the west, onto the start of the acceleration lane.
+  const [jx, jy] = b.laneEnd('a71-2', 'fwd', 3, 'start');
+  b.node('RJ1', jx, jy).road('a71-auf', { from: 'I1', to: 'RJ1', via: [[1750, 990], ...bend([1750, 990], [1750, jy], [1750 - (jy - 990), jy], 12)], ...ramp });
+  // Exit ramp: on from the end of the deceleration lane, round to the west to I2.
+  const [ex, ey] = b.laneEnd('a71-4', 'fwd', 3, 'end');
+  b.node('RJ2', ex, ey).road('a71-ab', { from: 'RJ2', to: 'I2', via: [[ex, ey + 20], ...bend([ex, ey + 20], [ex, 2040], [ex - (2040 - ey - 20), 2040], 12)], ...ramp });
+  b.road('rueckweg', {
+    from: 'I2',
+    to: 'ZJ',
+    via: [[760, 1900], ...bend([760, 1900], [760, 1700], [700, 1550], 10), [660, 1450], ...bend([660, 1450], [620, 1350], [620, 1200], 10), ...bend([620, 1200], [620, 960], [800, 960], 12)],
+  });
+
   // --- Westviertel grid (Zone 30, give way to the right) ---
   b.road('wv-w1', { from: 'WV1', to: 'G1' })
     .road('wv-12', { from: 'G1', to: 'G2' })
@@ -174,7 +222,11 @@ export function lindenau(): MapBuilder {
     .junction('SC', { type: 'give-way', roads: ['schulstr'] })
     .junction('N1', { type: 'give-way', roads: ['schlossgasse'] })
     // Only one way in: nobody to give way to.
-    .junction('M1', { type: 'give-way', roads: [], prioritySign: 'none' });
+    .junction('M1', { type: 'give-way', roads: [], prioritySign: 'none' })
+    // The Zubringer: the Rückweg gives way where it joins; the ramps' ends have nobody to give way to.
+    .junction('ZJ', { type: 'give-way', roads: ['rueckweg'] })
+    .junction('I1', { type: 'give-way', roads: [], prioritySign: 'none' })
+    .junction('I2', { type: 'give-way', roads: [], prioritySign: 'none' });
   // G1..G4 have no signs: give way to the right.
 
   // End of the ring's priority before it meets the Hauptstraße (Zeichen 307).
@@ -182,6 +234,9 @@ export function lindenau(): MapBuilder {
     .sign('ring-sw', 'fwd', 600, 'priority-road-end')
     .sign('ring-ne', 'fwd', 380, 'priority-road-end')
     .sign('ring-se', 'rev', 60, 'priority-road-end');
+
+  // Exit sign (Zeichen 333) where the exit ramp leaves the motorway.
+  b.sign('a71-ab', 'fwd', 4, 'exit', { text: 'Ausfahrt' });
 
   // Route number of the Bundesstraße (Zeichen 401), both ways.
   b.sign('b27', 'fwd', 120, 'route-number', { text: 'B 27' }).sign('b27', 'rev', 1250, 'route-number', { text: 'B 27' });
@@ -208,7 +263,12 @@ export function lindenau(): MapBuilder {
     .noOvertaking('b27-no-overtaking', 'b27', 'both', 80, 500)
     // L 1100 south: no overtaking and 70 on the winding part.
     .noOvertaking('l1100-no-overtaking', 'l1100-s', 'both', 200, 900)
-    .limit('l1100-70', 'l1100-s', 'both', 900, 1400, 70);
+    .limit('l1100-70', 'l1100-s', 'both', 900, 1400, 70)
+    // The motorway (Zeichen 330.1 where the on-ramp enters it, 330.2 where the exit ramp leaves it).
+    .area('a71', 'motorway', [[830, 1000], [2500, 1000], [2500, 2500], [830, 2500]])
+    // The ramps' bends: 60. TODO(rules): a game setting for the ramp geometry, not a StVO default.
+    .limit('a71-auf-60', 'a71-auf', 'fwd', 50, 250, 60)
+    .limit('a71-ab-60', 'a71-ab', 'fwd', 10, 200, 60);
 
   return b;
 }

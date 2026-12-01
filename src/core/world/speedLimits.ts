@@ -6,8 +6,9 @@ import type { Zone, ZoneType } from './world';
 /**
  * The speed limit at a point. Zones overlap (a signed limit inside a town,
  * a speed zone inside a town), so the most specific one wins, in this order:
- * play street, signed limit, speed zone, built-up area; outside all of them
- * the rural limit. A signed limit wins even when it is higher than the town
+ * play street, signed limit, motorway, speed zone, built-up area; outside all
+ * of them the rural limit. On a motorway without a signed limit the region's
+ * motorway limit applies (Infinity: none). A signed limit wins even when it is higher than the town
  * limit (Zeichen 274 can allow 70 inside a town).
  */
 
@@ -19,7 +20,7 @@ export interface SpeedLimit {
   source: LimitSource;
 }
 
-const PRECEDENCE: readonly LimitSource[] = ['play-street', 'speed-limit', 'speed-zone', 'built-up'];
+const PRECEDENCE: readonly LimitSource[] = ['play-street', 'speed-limit', 'motorway', 'speed-zone', 'built-up'];
 
 /** A one-way limit applies to traffic heading within this angle of its direction. */
 const DIRECTION_TOLERANCE = Math.PI / 2;
@@ -37,6 +38,8 @@ export function speedLimitAt(zones: readonly Zone[], defaults: DefaultSpeedLimit
         return { limit: defaults.playStreet, source: type };
       case 'built-up':
         return { limit: defaults.builtUp, source: type };
+      case 'motorway':
+        return { limit: defaults.motorway, source: type };
       default:
         return { limit: zone.limit ?? defaults.builtUp, source: type };
     }

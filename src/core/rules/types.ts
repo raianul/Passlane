@@ -62,4 +62,8 @@ export const RULE_IDS = {
   offRoad: 'road.off-road',
   bikeLane: 'lane.bike-lane',
   noOvertaking: 'sign.no-overtaking',
+  motorwayMerged: 'motorway.merged',
+  motorwayMergeFailed: 'motorway.merge-failed',
+  overtakeRight: 'overtaking.right',
+  keepRight: 'lane.keep-right',
 } as const;

@@ -49,6 +49,7 @@ import { distanceAlong, pointInPolygon, polylineLength, projectOnPolyline } from
 import { INITIAL_NO_OVERTAKING_STATE, checkNoOvertaking, type NoOvertakingParams, type NoOvertakingState } from '../rules/noOvertaking';
 import { DEFAULT_HAZARD_TIMING, createHazards, hazardActors, stepHazards, type HazardContext, type HazardParams, type HazardState } from '../events/hazards';
 import { INITIAL_BUS_STOP_STATE, checkBusStops, type BusStopParams, type BusStopState } from '../rules/busStop';
+import { INITIAL_MOTORWAY_STATE, auxiliaryLanes, checkMotorway, type MotorwayContext, type MotorwayState } from '../rules/motorway';
 import { poseAt } from '../world/vehiclePath';
 import { INITIAL_BIKE_LANE_STATE, bikeLaneAt, checkBikeLane, type BikeLaneParams, type BikeLaneState } from '../rules/bikeLane';
 import {
@@ -176,6 +177,7 @@ export interface DriveContext {
   hazards: HazardContext;
   hazardParams: HazardParams;
   busStopParams: BusStopParams;
+  motorway: MotorwayContext;
 }
 
 /** After leaving a junction, how long to wait for the car to settle in a lane before judging the turn, s. */
@@ -374,6 +376,31 @@ export function createDriveContext(
     noOvertakingParams: {
       minSpeed: noOvertakingEnabled ? speedFromDisplay(ruleParam(region, RULE_IDS.noOvertaking, 'minSpeed'), region.speedUnit) : 0,
     },
+    motorway: motorwayContext(world, region, graph),
+  };
+}
+
+function motorwayContext(world: World, region: RegionRules, graph: RoadGraph): MotorwayContext {
+  const rules = {
+    merge: isRuleEnabled(region, RULE_IDS.motorwayMergeFailed),
+    overtakeRight: isRuleEnabled(region, RULE_IDS.overtakeRight),
+    keepRight: isRuleEnabled(region, RULE_IDS.keepRight),
+  };
+  const kmh = (ruleId: string, name: string, enabled: boolean, fallback: number) =>
+    enabled ? speedFromDisplay(ruleParam(region, ruleId, name), region.speedUnit) : fallback;
+  return {
+    graph,
+    aux: auxiliaryLanes(graph),
+    zones: world.zones,
+    rules,
+    params: {
+      mergeGapSeconds: rules.merge ? ruleParam(region, RULE_IDS.motorwayMergeFailed, 'mergeGapSeconds') : 0,
+      queueSpeed: kmh(RULE_IDS.overtakeRight, 'queueSpeedKmh', rules.overtakeRight, 0),
+      queueMargin: kmh(RULE_IDS.overtakeRight, 'queueMarginKmh', rules.overtakeRight, 0),
+      minSpeed: kmh(RULE_IDS.overtakeRight, 'minSpeedKmh', rules.overtakeRight, 0),
+      keepRightSeconds: rules.keepRight ? ruleParam(region, RULE_IDS.keepRight, 'seconds') : Infinity,
+      keepRightClearAhead: rules.keepRight ? ruleParam(region, RULE_IDS.keepRight, 'clearAheadM') : 0,
+    },
   };
 }
 
@@ -444,6 +471,7 @@ export interface DriveState {
   cyclistPassing: CyclistPassingState;
   hazards: HazardState[];
   busStops: BusStopState;
+  motorway: MotorwayState;
   score: ScoreState;
   /** Set when the run is over; the drive no longer advances. */
   ended: RunEnd | null;
@@ -486,6 +514,7 @@ export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): Dri
     cyclistPassing: INITIAL_CYCLIST_PASSING_STATE,
     hazards: createHazards(ctx.world.hazards),
     busStops: INITIAL_BUS_STOP_STATE,
+    motorway: INITIAL_MOTORWAY_STATE,
     score: INITIAL_SCORE,
     ended: null,
   };
@@ -690,6 +719,18 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
   hits.push(...turnPedestrianResult.hits);
   const noOvertakingResult = checkNoOvertaking(state.noOvertaking, car, driving, ctx.world.zones, ctx.noOvertakingParams);
   hits.push(...noOvertakingResult.hits);
+  const motorwayResult = checkMotorway(
+    state.motorway,
+    { x: car.x, y: car.y, heading: car.heading, speed: car.speed, length: ctx.carParams.length },
+    junction ? null : (lane?.lane.id ?? null),
+    vehicles.flatMap((v, i) => {
+      if (v.phase !== 'driving') return [];
+      return [{ id: v.id, x: v.x, y: v.y, heading: v.heading, speed: v.speed, length: (ctx.vehiclePlans[i] as VehiclePlan).body.length, laneId: laneAt(ctx.world, v, v.heading)?.lane.id ?? null }];
+    }),
+    time,
+    ctx.motorway,
+  );
+  hits.push(...motorwayResult.hits);
 
   const navResult = stepNav(state.nav, { car, lane: lane?.lane ?? null, pass: turnResult.pass, time }, ctx.nav);
   hits.push(...navResult.hits);
@@ -735,6 +776,7 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
       cyclistPassing: cyclistPassingResult.state,
       hazards: hazardResult.states,
       busStops: busStopResult.state,
+      motorway: motorwayResult.state,
       score,
       ended,
     },

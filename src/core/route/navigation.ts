@@ -1,4 +1,4 @@
-import type { Vec2 } from '../geometry';
+import { projectOnPolyline, type Vec2 } from '../geometry';
 import type { DrivingSide } from '../region';
 import type { JunctionPass } from '../rules/junctionTurns';
 import { RULE_IDS, type RuleHit } from '../rules/types';
@@ -106,6 +106,10 @@ export function stepNav(nav: NavState, input: NavStepInput, plan: NavPlan): { na
 
 export type NavInstruction =
   | { kind: 'turn'; turn: 'left' | 'right'; distance: number; laneHint: 'left' | 'right' | null; rerouted: boolean }
+  /** Take the exit (leave the carriageway towards `side`) in `distance` m, where the exit lane leaves. */
+  | { kind: 'exit'; side: 'left' | 'right'; distance: number; rerouted: boolean }
+  /** Merge towards `side` from the acceleration lane, which ends in `distance` m. */
+  | { kind: 'merge'; side: 'left' | 'right'; distance: number; rerouted: boolean }
   | { kind: 'finish'; distance: number; rerouted: boolean }
   | { kind: 'arrived' }
   | { kind: 'none' };
@@ -119,8 +123,24 @@ export function navInstruction(nav: NavState, car: Vec2, plan: NavPlan, time: nu
 
   let distance = current.length - alongGroup(current, car);
   for (const m of maneuvers(nav.path, plan.drivingSide).slice(nav.position)) {
+    const from = nav.path[m.index] as LaneGroup;
+    if (m.seam === 'exit') return { kind: 'exit', side: plan.drivingSide, distance: Math.max(0, distance), rerouted };
+    if (m.seam === 'merge' && m.index > 0) {
+      // Only when the path arrives on the lane that ends (from an on-ramp), not when it runs on through,
+      // and only until the car has moved over.
+      const into = [...(nav.path[m.index - 1] as LaneGroup).leadsInto.values()];
+      const ending = from.lanes.filter((l) => !(m.lanes ?? []).includes(l));
+      const onEnding = ending.some((l) => {
+        const proj = projectOnPolyline(car, l.points);
+        return proj !== null && proj.distance <= l.width / 2;
+      });
+      const arrives = into.some((l) => ending.includes(l));
+      if (arrives && (m.index > nav.position || onEnding)) {
+        const side = plan.drivingSide === 'right' ? 'left' : 'right';
+        return { kind: 'merge', side, distance: Math.max(0, distance), rerouted };
+      }
+    }
     if (m.turn !== 'straight') {
-      const from = nav.path[m.index] as LaneGroup;
       const laneHint = m.lanes?.[0] ? laneSide(from, m.lanes[0], plan.drivingSide) : null;
       return { kind: 'turn', turn: m.turn, distance: Math.max(0, distance), laneHint, rerouted };
     }

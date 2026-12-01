@@ -156,7 +156,14 @@ Conventions (parser: `src/core/world/tiled.ts`):
   properties `roadId` (string) and `width` (float, m); optional `kind`:
   `car` (default), `cycle-lane` (Radfahrstreifen), `protective-strip`
   (Schutzstreifen) or `parking` (a strip along the kerb for parked cars). Bike lanes are roadway but not car lanes: routing, lane
-  matching and turn rules use car lanes only.
+  matching and turn rules use car lanes only. `motorway: true` marks a
+  motorway carriageway or ramp lane (verge instead of pavement; motorway
+  rules).
+- Lane groups connect at junctions, and also where lanes meet end to start
+  without one (a seam, `src/core/world/graph.ts`): an on-ramp feeding an
+  acceleration lane, a deceleration lane leading into an exit ramp. A lane
+  that leads nowhere at a seam is an acceleration lane (merge before its
+  end); the planner calls these moves `merge`, `exit` or `continue`.
 - A marking with `bikeEdge: true` is the edge of a bike lane; crossing it is
   not a lane change (the bike-lane rule judges driving in it).
 - A marking's Tiled object type is its marking type; optional `width` (m).
@@ -170,14 +177,15 @@ Conventions (parser: `src/core/world/tiled.ts`):
   (`stop`, `give-way`, `priority-road`, `speed-limit`, `speed-limit-end`,
   `speed-zone`, `speed-zone-end`, `town`, `town-end`, `play-street`,
   `play-street-end`, `one-way`, `no-entry`, `no-overtaking`,
-  `no-overtaking-end`), with `facingDeg`; `stopLine` for `stop`; `value` (the
-  number shown) for speed signs; optional `text` (a town name).
+  `no-overtaking-end`, `motorway`, `motorway-end`, `exit`), with `facingDeg`; `stopLine` for `stop`; `value` (the
+  number shown) for speed signs; optional `text` (a town name, a road
+  number, "Ausfahrt").
 - A zone is a polygon whose type is `built-up`, `speed-limit`, `speed-zone`,
-  `play-street` or `no-overtaking` (not a limit: where overtaking is
-  banned). `speed-limit` and `speed-zone` need `limit`; a `speed-limit` or
+  `play-street`, `motorway` (the region's motorway limit: none in Germany)
+  or `no-overtaking` (not a limit: where overtaking is banned). `speed-limit` and `speed-zone` need `limit`; a `speed-limit` or
   `no-overtaking` zone may set `directionDeg` to apply one way only. Outside all
   zones the region's rural limit applies; where zones overlap the most
-  specific wins (play street, signed limit, speed zone, built-up). Limits
+  specific wins (play street, signed limit, motorway, speed zone, built-up). Limits
   are in the map property `speedUnit`. Signs at zone edges are for the
   player; the rules read the zones.
 - A vehicle is a point on its first lane with optional `kind` (`car`, the
@@ -187,7 +195,8 @@ Conventions (parser: `src/core/world/tiled.ts`):
   names in driving order; consecutive lanes meet end to start or at one
   junction), `speed` (desired, in `speedUnit`; it never exceeds the limit)
   and `startSeconds` or `triggerDistance`. Vehicles obey lights, stop signs,
-  zebras and limits and never drive into anyone.
+  zebras and limits and never drive into anyone. A vehicle starting on a
+  motorway lane appears already at its speed.
 - A crossing is a two-point polyline from kerb to kerb; its Tiled object
   type is `zebra`, `signal` or `junction` (unmarked: people on the footway
   crossing a side road at its mouth; needs `junction`, the junction's
@@ -222,7 +231,14 @@ Conventions (parser: `src/core/world/tiled.ts`):
   walkOut })` someone who walks up to a crossing, `stroller()` someone
   walking along a pavement; a road's `bike` option
   adds a bike lane on the kerb side of each direction. Junctions include room
-  for rounded kerb corners, so turning cars stay inside them.
+  for rounded kerb corners, so turning cars stay inside them. Motorways: a
+  road with `motorway: true` and `median` (m) is a dual carriageway with
+  lanes counted out from the median; split it into sections at plain nodes
+  (seams) and give a section one more lane for an acceleration or
+  deceleration lane (drawn with a broad dashed line). A ramp is a one-way
+  `motorway` road whose end node is placed with `laneEnd()` (the start of an
+  acceleration lane, the end of a deceleration lane). `area(..., 'motorway')`
+  puts the Autobahn signs where the ramps cross its edge.
 - A road is one-way when all its lanes run the same way (wrong-way rule).
   A give-way or stop sign applies to the lane whose end it stands next to,
   facing its traffic (give-way rule).
@@ -233,6 +249,9 @@ Conventions (parser: `src/core/world/tiled.ts`):
   route's planned path stays where its level allows (the Westviertel's
   give-way-to-the-right junctions are for level 3 on). `?map=town` shows the
   town alone. Route tests check the signs the driver passes, not the whole map.
+  Lindenau's A 71 has half interchanges at grade (no bridges): on at I1 from
+  the Zubringer, off at I2 to the Rückweg; `?map=a71` drives it (not a level
+  route yet).
 - Level maps are `l<level>-r<route>` (e.g. `l1-r2`). Level 1: the player
   always arrives on the road with priority. From level 2 the player gives
   way at give-way and stop signs. No give-way-to-the-right junctions, no
@@ -293,6 +312,11 @@ indicator (late if switched on mid-crossing). Staying on a line longer than
 - **Roundabouts**
 - **Parking:** parallel and reverse
 - **Collision with a pedestrian or vehicle:** critical fault, run ends
+- **Motorway** (`src/core/rules/motorway.ts`): merging from the acceleration
+  lane gives way to traffic on the motorway (§18 Abs. 3); no overtaking on
+  the right outside built-up areas (§5 Abs. 1, with the §7 Abs. 2a queue and
+  §7a exceptions); keep right when the right lane is free (§2 Abs. 2). No
+  general limit (recommended 130 km/h, not scored)
 
 German specifics to respect: zebra crossings are never combined with traffic
 lights (use a `signal` crossing there), there is no turning right on red

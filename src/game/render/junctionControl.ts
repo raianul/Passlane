@@ -240,6 +240,39 @@ export function drawSigns(scene: Phaser.Scene, signs: readonly Sign[]): Phaser.G
         if (!active) strike(g, s);
         break;
       }
+      case 'motorway':
+      case 'motorway-end': {
+        // Zeichen 330.1 / 330.2: blue square, white motorway pictogram (two carriageways under a bridge);
+        // the end sign is struck through in red.
+        g.fillStyle(0xffffff);
+        g.fillRect(-s, -s, s * 2, s * 2);
+        g.fillStyle(0x1d5fbf);
+        g.fillRect(-s * 0.9, -s * 0.9, s * 1.8, s * 1.8);
+        g.fillStyle(0xffffff);
+        g.fillRect(-s * 0.7, -s * 0.45, s * 1.4, s * 0.16);
+        g.fillTriangle(-s * 0.55, s * 0.75, -s * 0.12, s * 0.75, -s * 0.2, -s * 0.25);
+        g.fillTriangle(s * 0.55, s * 0.75, s * 0.12, s * 0.75, s * 0.2, -s * 0.25);
+        g.fillStyle(0x1d5fbf);
+        g.fillTriangle(-s * 0.42, s * 0.75, -s * 0.22, s * 0.75, -s * 0.24, -s * 0.05);
+        g.fillTriangle(s * 0.42, s * 0.75, s * 0.22, s * 0.75, s * 0.24, -s * 0.05);
+        if (sign.type === 'motorway-end') {
+          g.lineStyle(s * 0.16, 0xc8102e);
+          g.lineBetween(-s * 0.9, s * 0.9, s * 0.9, -s * 0.9);
+        }
+        break;
+      }
+      case 'exit':
+        // Zeichen 333: blue panel, "Ausfahrt" and an arrow to the upper right.
+        g.fillStyle(0xffffff);
+        g.fillRect(-s * 1.4, -s * 0.75, s * 2.8, s * 1.5);
+        g.fillStyle(0x1d5fbf);
+        g.fillRect(-s * 1.3, -s * 0.65, s * 2.6, s * 1.3);
+        label(sign.text ?? '', -s * 0.25, 0, s * 0.42, '#ffffff');
+        g.lineStyle(s * 0.14, 0xffffff);
+        g.lineBetween(s * 0.75, s * 0.35, s * 1.1, -s * 0.2);
+        g.fillStyle(0xffffff);
+        g.fillTriangle(s * 0.95, -s * 0.35, s * 1.2, -s * 0.45, s * 1.18, -s * 0.12);
+        break;
     }
     return container;
   });

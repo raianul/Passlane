@@ -26,7 +26,7 @@ const LOG_H = 156;
 /** Fault log shows this many of the latest faults. */
 const LOG_LINES = 3;
 
-type NavIconKind = 'left' | 'right' | 'finish' | 'none';
+type NavIconKind = 'left' | 'right' | 'exit-left' | 'exit-right' | 'merge-left' | 'merge-right' | 'finish' | 'none';
 const SEVERITY_COLORS: Record<RuleEvent['severity'], number> = {
   reward: 0x2f7d4f,
   minor: 0xb7791f,
@@ -243,6 +243,16 @@ export class HudScene extends Phaser.Scene {
         sub = nav.rerouted ? t('nav.rerouted') : nav.laneHint ? t(`nav.lane.${nav.laneHint}`) : '';
         icon = nav.turn;
         break;
+      case 'exit':
+        main = t('nav.exit', { distance: navDistanceToDisplay(nav.distance) });
+        sub = nav.rerouted ? t('nav.rerouted') : t(`nav.lane.${nav.side}`);
+        icon = `exit-${nav.side}`;
+        break;
+      case 'merge':
+        main = t('nav.merge', { distance: navDistanceToDisplay(nav.distance) });
+        sub = nav.rerouted ? t('nav.rerouted') : t('nav.merge.hint');
+        icon = `merge-${nav.side}`;
+        break;
       case 'finish':
         main = t('nav.finish', { distance: navDistanceToDisplay(nav.distance) });
         sub = nav.rerouted ? t('nav.rerouted') : '';
@@ -280,6 +290,25 @@ export class HudScene extends Phaser.Scene {
       }
       g.lineStyle(1.5, 0xffffff);
       g.strokeRect(-11, -18, 28, 21);
+      return;
+    }
+    if (kind.startsWith('exit-') || kind.startsWith('merge-')) {
+      // Exit: a straight shaft with a branch leaving towards the side. Merge: a shaft from the side joining a straight one.
+      const dir = kind.endsWith('left') ? -1 : 1;
+      const exit = kind.startsWith('exit-');
+      g.fillStyle(0x8a8f98);
+      g.fillRect(exit ? -dir * 6 - 3 : dir * 4 - 3, -18, 6, 36);
+      g.fillStyle(0xffffff);
+      g.lineStyle(6, 0xffffff);
+      if (exit) {
+        g.lineBetween(-dir * 6, 18, -dir * 6, 2);
+        g.lineBetween(-dir * 6, 2, dir * 8, -10);
+        g.fillTriangle(dir * 16, -17, dir * 3, -15, dir * 12, -4);
+      } else {
+        g.lineBetween(-dir * 10, 18, -dir * 10, 6);
+        g.lineBetween(-dir * 10, 6, dir * 4, -6);
+        g.fillTriangle(dir * 4, -20, dir * -4, -6, dir * 12, -6);
+      }
       return;
     }
     // Turn arrow, drawn for a right turn and mirrored for a left one: a shaft
