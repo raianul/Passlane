@@ -14,9 +14,9 @@ describe('A 71 motorway route (?map=a71)', () => {
     expect(ctx.maxScore).toBe(5 * scoringConfig.get(TURN)!.points + scoringConfig.get(MERGE)!.points);
   });
 
-  it('passes the motorway signs: start and end of the motorway, the exit, the ramp limits', () => {
+  it('passes the motorway signs: start and end of the motorway, the lane end, the exit, the ramp limits', () => {
     const along = signsAlong(ctx, driver.plan);
-    for (const sign of ['motorway', 'motorway-end', 'exit', 'speed-limit', 'town-end'] as const) expect(along.has(sign), sign).toBe(true);
+    for (const sign of ['motorway', 'motorway-end', 'exit', 'lane-end', 'speed-limit', 'town-end'] as const) expect(along.has(sign), sign).toBe(true);
   });
 
   it('merges after the car coming up on the motorway, and exits from the deceleration lane', () => {

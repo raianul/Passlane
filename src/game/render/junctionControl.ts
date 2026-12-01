@@ -1,3 +1,4 @@
+import type { DrivingSide } from '../../core/region';
 import type Phaser from 'phaser';
 import type { Aspect } from '../../core/world/signals';
 import type { Sign, Signal } from '../../core/world/world';
@@ -69,7 +70,8 @@ function drawLight(g: Phaser.GameObjects.Graphics, aspect: Aspect): void {
  * Draws every sign as one container (shape and text) at its post, so the
  * scene can keep signs the same size on screen however far the camera zooms out.
  */
-export function drawSigns(scene: Phaser.Scene, signs: readonly Sign[]): Phaser.GameObjects.Container[] {
+/** Draws the signs. `drivingSide` sets which lane ends on a lane-end sign. */
+export function drawSigns(scene: Phaser.Scene, signs: readonly Sign[], drivingSide: DrivingSide): Phaser.GameObjects.Container[] {
   return signs.map((sign) => {
     const x = toPx(sign.position.x);
     const y = toPx(sign.position.y);
@@ -273,6 +275,24 @@ export function drawSigns(scene: Phaser.Scene, signs: readonly Sign[]): Phaser.G
         g.fillStyle(0xffffff);
         g.fillTriangle(s * 0.95, -s * 0.35, s * 1.2, -s * 0.45, s * 1.18, -s * 0.12);
         break;
+      case 'lane-end': {
+        // Zeichen 531: blue panel, two lanes going on and the one on the driving side narrowing into them;
+        // the distance below.
+        const out = drivingSide === 'right' ? 1 : -1;
+        g.fillStyle(0xffffff);
+        g.fillRect(-s * 1.0, -s * 1.3, s * 2.0, s * 2.6);
+        g.fillStyle(0x1d5fbf);
+        g.fillRect(-s * 0.9, -s * 1.2, s * 1.8, s * 2.4);
+        g.fillStyle(0xffffff);
+        // The two lanes that go on (the one away from the driving side, then the middle one)...
+        g.fillRect(-out * s * 0.55 - s * 0.12, -s * 1.0, s * 0.24, s * 1.45);
+        g.fillRect(-s * 0.12, -s * 1.0, s * 0.24, s * 1.45);
+        // ...and the ending lane: straight, then slanting in to end beside the middle one.
+        g.fillRect(out * s * 0.55 - s * 0.12, -s * 0.05, s * 0.24, s * 0.5);
+        g.fillTriangle(out * s * 0.67, -s * 0.05, out * s * 0.43, -s * 0.05, out * s * 0.18, -s * 0.6);
+        label(sign.text ?? '', 0, s * 0.82, s * 0.42, '#ffffff');
+        break;
+      }
     }
     return container;
   });

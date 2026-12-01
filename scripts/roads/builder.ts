@@ -286,7 +286,7 @@ export class MapBuilder {
   private readonly control = new Map<string, JunctionControl>();
   private readonly extraSigns: { road: string; dir: Dir; at: number; type: string; value?: number; text?: string }[] = [];
   private readonly areas: { id: string; type: AreaType; polygon: V[]; limit?: number; townName?: string }[] = [];
-  private readonly limits: { id: string; road: string; dir: Dir | 'both'; from: number; to: number; limit: number; endValue?: number }[] = [];
+  private readonly limits: { id: string; road: string; dir: Dir | 'both'; from: number; to: number; limit: number; endValue?: number | null; signAt?: number }[] = [];
   private readonly noOvertakings: { id: string; road: string; dir: Dir | 'both'; from: number; to: number }[] = [];
   private readonly zebras: { id: string; road: string; at: number }[] = [];
   private readonly junctionCrossings: { id: string; road: string; node: string }[] = [];
@@ -367,10 +367,24 @@ export class MapBuilder {
 
   /**
    * A signed limit (Zeichen 274) on a stretch of road, from `from` to `to` m along it,
-   * for one direction or both, with its signs. At the end: a sign with `endValue`, or an end-of-limit sign.
+   * for one direction or both, with its signs. At the end: a sign with `endValue`, an end-of-limit
+   * sign, or (`endValue: null`) none, for a limit that goes on along the next road.
+   * A stretch that starts where another on the same road ends with `endValue` equal to its limit
+   * gets no start sign of its own (that end sign already shows it). `signAt` posts the start sign
+   * further along than `from` (a limit that comes on from the road before, repeated after a junction).
+   * A speed funnel (100, 70, 50...) is a chain of these.
    */
-  limit(id: string, road: string, dir: Dir | 'both', from: number, to: number, limit: number, endValue?: number): this {
-    this.limits.push({ id, road, dir, from, to, limit, ...(endValue === undefined ? {} : { endValue }) });
+  limit(
+    id: string,
+    road: string,
+    dir: Dir | 'both',
+    from: number,
+    to: number,
+    limit: number,
+    opts: number | { endValue?: number | null; signAt?: number } = {},
+  ): this {
+    const { endValue, signAt } = typeof opts === 'number' ? { endValue: opts, signAt: undefined } : opts;
+    this.limits.push({ id, road, dir, from, to, limit, ...(endValue === undefined ? {} : { endValue }), ...(signAt === undefined ? {} : { signAt }) });
     return this;
   }
 
@@ -514,6 +528,11 @@ export class MapBuilder {
    * on-ramp, which must meet the start of an acceleration lane. Only for a
    * road end at a node that is no junction (a seam), where lanes aren't cut back.
    */
+  /** Length of a road along its centreline, m. */
+  roadLength(road: string): number {
+    return length(this.getRoad(road).center);
+  }
+
   laneEnd(road: string, dir: Dir, index: number, end: 'start' | 'end'): Pt {
     const r = this.getRoad(road);
     const pts = offset(r.center, this.laneOffset(r, dir, index));
@@ -925,9 +944,16 @@ export class MapBuilder {
         if (l.dir !== 'both') props.push(prop('directionDeg', 'float', compass(dir === 'fwd' ? chord : chord + Math.PI)));
         if (dir === dirs[0]) zones.push(poly(l.id, 'speed-limit', band, props, 'polygon'));
         const [startAt, endAt] = dir === 'fwd' ? [l.from, l.to] : [l.to, l.from];
-        const sp = this.post(r, dir, startAt);
+        const sp = this.post(r, dir, l.signAt ?? startAt);
         const ep = this.post(r, dir, endAt);
-        signs.push(point(`${l.id}-${dir}-start`, 'speed-limit', sp.p, [prop('facingDeg', 'float', sp.facingDeg), prop('value', 'int', l.limit)]));
+        const signedBefore = this.limits.some((o) => {
+          if (o === l || o.road !== l.road || o.endValue !== l.limit || (o.dir !== dir && o.dir !== 'both')) return false;
+          return (dir === 'fwd' ? o.to : o.from) === startAt;
+        });
+        if (!signedBefore) {
+          signs.push(point(`${l.id}-${dir}-start`, 'speed-limit', sp.p, [prop('facingDeg', 'float', sp.facingDeg), prop('value', 'int', l.limit)]));
+        }
+        if (l.endValue === null) continue;
         signs.push(
           point(`${l.id}-${dir}-end`, l.endValue === undefined ? 'speed-limit-end' : 'speed-limit', ep.p, [
             prop('facingDeg', 'float', ep.facingDeg),

@@ -177,7 +177,7 @@ Conventions (parser: `src/core/world/tiled.ts`):
   (`stop`, `give-way`, `priority-road`, `speed-limit`, `speed-limit-end`,
   `speed-zone`, `speed-zone-end`, `town`, `town-end`, `play-street`,
   `play-street-end`, `one-way`, `no-entry`, `no-overtaking`,
-  `no-overtaking-end`, `motorway`, `motorway-end`, `exit`), with `facingDeg`; `stopLine` for `stop`; `value` (the
+  `no-overtaking-end`, `motorway`, `motorway-end`, `exit`, `lane-end`), with `facingDeg`; `stopLine` for `stop`; `value` (the
   number shown) for speed signs; optional `text` (a town name, a road
   number, "Ausfahrt").
 - A zone is a polygon whose type is `built-up`, `speed-limit`, `speed-zone`,

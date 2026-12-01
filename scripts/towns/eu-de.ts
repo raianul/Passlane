@@ -1,5 +1,10 @@
 import { MapBuilder, bend } from '../roads/builder.ts';
 
+/** Length of the Zubringer, ZJ to I1, m. */
+const ZUBRINGER_LENGTH = 850;
+/** Radius of the on-ramp's bend, m. */
+const RAMP_BEND_RADIUS = 50;
+
 /**
  * Lindenau: the one town every EU-DE route is driven in ("one town, many
  * routes"). This file is the shared road layout: roads, junctions, zones and
@@ -180,12 +185,18 @@ export function lindenau(): MapBuilder {
   // --- Zubringer from the ring (AS) to the on-ramp at I1; the Rückweg from the exit (I2) back to it ---
   b.road('zubringer-n', { from: 'AS', to: 'ZJ' }).road('zubringer', { from: 'ZJ', to: 'I1' });
   const ramp = { lanes: { fwd: 1, rev: 0 }, motorway: true } as const;
-  // On-ramp: south from I1, round to the west, onto the start of the acceleration lane.
+  // On-ramp: south from I1, a tight bend to the west, then straight onto the start of the acceleration lane.
   const [jx, jy] = b.laneEnd('a71-2', 'fwd', 3, 'start');
-  b.node('RJ1', jx, jy).road('a71-auf', { from: 'I1', to: 'RJ1', via: [[1750, 990], ...bend([1750, 990], [1750, jy], [1750 - (jy - 990), jy], 12)], ...ramp });
+  // Where the bend ends, m along the ramp from I1 (y 960): the straight down, then a quarter circle.
+  const rampBendEnd = Math.ceil(jy - RAMP_BEND_RADIUS - 960 + (RAMP_BEND_RADIUS * Math.PI) / 2);
+  b.node('RJ1', jx, jy).road('a71-auf', { from: 'I1', to: 'RJ1', via: bend([1750, jy - RAMP_BEND_RADIUS], [1750, jy], [1750 - RAMP_BEND_RADIUS, jy], 10), ...ramp });
   // Exit ramp: on from the end of the deceleration lane, round to the west to I2.
   const [ex, ey] = b.laneEnd('a71-4', 'fwd', 3, 'end');
   b.node('RJ2', ex, ey).road('a71-ab', { from: 'RJ2', to: 'I2', via: [[ex, ey + 20], ...bend([ex, ey + 20], [ex, 2040], [ex - (2040 - ey - 20), 2040], 12)], ...ramp });
+  // Zeichen 531 before the acceleration lane ends (it ends with a71-2): 300 m ahead, on the ramp.
+  // TODO(rules): check which sign (if any) German motorways post before an acceleration lane ends.
+  const laneEndWarning = 300;
+  b.sign('a71-auf', 'fwd', b.roadLength('a71-auf') - (laneEndWarning - b.roadLength('a71-2')), 'lane-end', { text: `${laneEndWarning} m` });
   b.road('rueckweg', {
     from: 'I2',
     to: 'ZJ',
@@ -266,8 +277,15 @@ export function lindenau(): MapBuilder {
     .limit('l1100-70', 'l1100-s', 'both', 900, 1400, 70)
     // The motorway (Zeichen 330.1 where the on-ramp enters it, 330.2 where the exit ramp leaves it).
     .area('a71', 'motorway', [[830, 1000], [2500, 1000], [2500, 2500], [830, 2500]])
-    // The ramps' bends: 60. TODO(rules): a game setting for the ramp geometry, not a StVO default.
-    .limit('a71-auf-60', 'a71-auf', 'fwd', 50, 250, 60)
+    // Onto the on-ramp's tight bend: a speed funnel down the Zubringer (70, 50, 30), the 30 on round
+    // the corner at I1 (repeated at the ramp mouth) and down the ramp to the end of the bend, then 60
+    // to the acceleration lane. The exit ramp: 60.
+    // TODO(rules): game settings for the ramp geometry, not StVO defaults.
+    .limit('zubringer-70', 'zubringer', 'fwd', ZUBRINGER_LENGTH - 500, ZUBRINGER_LENGTH - 300, 70, 50)
+    .limit('zubringer-50', 'zubringer', 'fwd', ZUBRINGER_LENGTH - 300, ZUBRINGER_LENGTH - 150, 50, 30)
+    .limit('zubringer-30', 'zubringer', 'fwd', ZUBRINGER_LENGTH - 150, ZUBRINGER_LENGTH, 30, { endValue: null })
+    .limit('a71-auf-30', 'a71-auf', 'fwd', 0, rampBendEnd, 30, { endValue: 60, signAt: 20 })
+    .limit('a71-auf-60', 'a71-auf', 'fwd', rampBendEnd, 400, 60)
     .limit('a71-ab-60', 'a71-ab', 'fwd', 10, 200, 60);
 
   return b;

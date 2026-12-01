@@ -101,7 +101,7 @@ export class DriveScene extends Phaser.Scene {
     this.prevUpHeading = this.drive.camera.upHeading;
 
     drawWorld(this, world);
-    const signs = drawSigns(this, world.signs);
+    const signs = drawSigns(this, world.signs, activeRegion.drivingSide);
     this.signalViews = createSignalViews(this, world.signals);
     this.symbols = [...signs, ...this.signalViews.objects];
     this.pedestrianSprites = this.drive.pedestrians.map(() => this.add.image(0, 0, TEX_PEDESTRIAN).setVisible(false));

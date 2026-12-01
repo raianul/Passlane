@@ -120,7 +120,12 @@ export type SignType =
   | 'motorway'
   | 'motorway-end'
   /** Zeichen 333: exit from the motorway (Ausfahrt), where the exit ramp leaves. */
-  | 'exit';
+  | 'exit'
+  /**
+   * Zeichen 531 (Einengungstafel): the lane on the driving side ends ahead (an acceleration lane);
+   * `text` is the distance to its end.
+   */
+  | 'lane-end';
 export const SIGN_TYPES: readonly SignType[] = [
   'stop',
   'give-way',
@@ -144,6 +149,7 @@ export const SIGN_TYPES: readonly SignType[] = [
   'motorway',
   'motorway-end',
   'exit',
+  'lane-end',
 ];
 /** Sign types that show a speed number. */
 export const SIGNS_WITH_LIMIT: readonly SignType[] = ['speed-limit', 'speed-limit-end', 'speed-zone', 'speed-zone-end'];
