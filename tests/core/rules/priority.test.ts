@@ -48,6 +48,15 @@ describe('mustYield (right-hand traffic, priority to the right)', () => {
     expect(mustYield(move(N), move(W), 'signals', de)).toBeNull();
   });
 
+  it('turning either way yields to a cyclist going straight on beside you (from behind), not to a car', () => {
+    const bike = (turn: JunctionMove['turn']): JunctionMove => ({ entryHeading: N, turn, signed: false, bike: true });
+    expect(mustYield(move(N, 'right'), bike('straight'), 'priority-road', de)).toBe('bike');
+    expect(mustYield(move(N, 'left'), bike('straight'), 'signals', de)).toBe('bike');
+    expect(mustYield(move(N, 'straight'), bike('straight'), 'priority-road', de)).toBeNull();
+    expect(mustYield(move(N, 'right'), bike('right'), 'priority-road', de)).toBeNull();
+    expect(mustYield(move(N, 'right'), move(N, 'straight'), 'priority-road', de)).toBeNull();
+  });
+
   it('works from config for left-hand traffic: turning right crosses oncoming traffic', () => {
     const lht: PriorityRules = { drivingSide: 'left', fromSide: 'right' };
     expect(mustYield(move(N, 'right'), move(S, 'straight'), 'priority-road', lht)).toBe('oncoming');

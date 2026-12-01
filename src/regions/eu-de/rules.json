@@ -198,6 +198,25 @@
       "params": {
         "maxSeconds": 2
       }
+    },
+    "turn.cyclist-failed": {
+      "enabled": true,
+      "source": "StVO §9 Abs. 3 Satz 1: whoever turns must let cyclists pass who go straight on in the same direction, also when they ride on or beside the road. TODO(rules): gapSeconds is a game setting, and the severity (scoring.json: critical) a game choice; confirm with a driving instructor",
+      "params": {
+        "gapSeconds": 3
+      }
+    },
+    "collision.cyclist": {
+      "enabled": true,
+      "source": "StVO §1 Abs. 2: behave so that no one else is harmed or endangered"
+    },
+    "overtaking.cyclist-distance": {
+      "enabled": true,
+      "source": "StVO §5 Abs. 4 Satz 3: when overtaking cyclists with a motor vehicle, the side clearance must be at least 1.5 m inside built-up areas and 2 m outside (minTown, minRural, m). TODO(rules): the severity (scoring.json: serious) is a game choice; whether it applies to cyclists on a Radfahrstreifen (not judged)",
+      "params": {
+        "minTown": 1.5,
+        "minRural": 2
+      }
     }
   }
 }

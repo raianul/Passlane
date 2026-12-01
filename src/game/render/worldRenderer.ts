@@ -54,14 +54,14 @@ export function drawWorld(scene: Phaser.Scene, world: World): Phaser.GameObjects
   for (const j of world.junctions) g.fillPoints(toPxPoints(j.polygon), true);
 
   for (const m of world.markings) drawMarking(g, m);
-  // Bicycle pictograms along bike lanes, upright for their traffic.
+  // Bicycle pictograms along bike lanes, lying along the lane (wheels one behind the other).
   for (const lane of world.lanes) {
     if (lane.kind === 'car') continue;
     const total = polylineLength(lane.points);
     for (let d = 15; d < total - 5; d += BIKE_PICTOGRAM_EVERY_M) {
       const p = pointAtDistance(lane.points, d);
       const q = pointAtDistance(lane.points, d + 1);
-      const sub = scene.add.graphics({ x: toPx(p.x), y: toPx(p.y) }).setRotation(Math.atan2(q.y - p.y, q.x - p.x) + Math.PI / 2);
+      const sub = scene.add.graphics({ x: toPx(p.x), y: toPx(p.y) }).setRotation(Math.atan2(q.y - p.y, q.x - p.x));
       drawBicycle(sub, 0, 0, toPx(lane.width * 0.6), COLORS.marking);
     }
   }

@@ -72,7 +72,7 @@ const EXPECTED: Record<string, RouteExpectation> = {
   },
   'l3-r1': { rewards: [TURN, TURN, TURN, TURN], laneChanges: 0, signs: ['speed-zone', 'give-way'], unsignedJunctions: true },
   'l3-r2': { rewards: [TURN, TURN, TURN, TURN], laneChanges: 0, signs: ['priority-road', 'give-way'], pedestrianCrossings: 2, unsignedJunctions: true },
-  'l3-r3': { rewards: [TURN, TURN], laneChanges: 1, signs: ['give-way'], signals: true, pedestrianCrossings: 1 },
+  'l3-r3': { rewards: [RED, TURN, TURN], laneChanges: 1, signs: ['give-way'], signals: true, pedestrianCrossings: 1 },
 };
 
 /** Sign types standing beside the driver's path that the driver can see (not facing away). */

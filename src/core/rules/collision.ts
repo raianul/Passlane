@@ -54,7 +54,7 @@ export function polygonsOverlap(a: readonly Vec2[], b: readonly Vec2[]): boolean
 export function checkVehicleCollisions(
   state: CollisionState,
   body: readonly Vec2[],
-  others: readonly { id: string; body: readonly Vec2[] }[],
+  others: readonly { id: string; body: readonly Vec2[]; cyclist?: boolean }[],
 ): { state: CollisionState; hits: RuleHit[] } {
   const hits: RuleHit[] = [];
   let hit = state.hit;
@@ -62,7 +62,7 @@ export function checkVehicleCollisions(
     if (hit.has(o.id) || !polygonsOverlap(body, o.body)) continue;
     hit = new Set(hit).add(o.id);
     const c = o.body.reduce((acc, p) => ({ x: acc.x + p.x / o.body.length, y: acc.y + p.y / o.body.length }), { x: 0, y: 0 });
-    hits.push({ ruleId: RULE_IDS.collisionVehicle, position: c });
+    hits.push({ ruleId: o.cyclist ? RULE_IDS.collisionCyclist : RULE_IDS.collisionVehicle, position: c });
   }
   return { state: { hit }, hits };
 }

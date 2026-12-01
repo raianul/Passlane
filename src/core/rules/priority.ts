@@ -18,11 +18,14 @@ import type { JunctionPriority } from '../world/world';
  *   (left in right-hand traffic), let oncoming traffic go first, unless it is
  *   turning the same way (then both may turn, passing in front of each other).
  *   This applies at traffic lights too.
+ * - `bike` (StVO §9 Abs. 3 Satz 1): turning either way, let cyclists going
+ *   straight on in the same direction pass, also when they ride on or beside
+ *   the road (a bike lane): they come from behind on the same approach.
  *
  * Traffic lights decide between crossing directions; only `oncoming` is left there.
  */
 
-export type YieldReason = 'sign' | 'side' | 'oncoming';
+export type YieldReason = 'sign' | 'side' | 'oncoming' | 'bike';
 
 /** A road user's movement through one junction. */
 export interface JunctionMove {
@@ -32,6 +35,8 @@ export interface JunctionMove {
   turn: Turn | null;
   /** It comes from an approach with a give-way or stop sign. */
   signed: boolean;
+  /** A cyclist (turning traffic lets cyclists going straight on pass, even from behind). */
+  bike?: boolean;
 }
 
 export interface PriorityRules {
@@ -62,6 +67,8 @@ export function mustYield(me: JunctionMove, other: JunctionMove, priority: Junct
   if (equals && rules.fromSide !== null && (from === 'left' || from === 'right')) {
     return from === rules.fromSide ? 'side' : null;
   }
+  const turning = me.turn === 'left' || me.turn === 'right';
+  if (turning && other.bike === true && from === 'behind' && (other.turn ?? 'straight') === 'straight') return 'bike';
   if (from === 'ahead' && me.turn === away && other.turn !== away) return 'oncoming';
   return null;
 }

@@ -13,9 +13,10 @@ import { RULE_IDS, type RuleHit } from './types';
  * - on entering a junction: anyone the car must give way to by sign or by
  *   the priority side (give way to the right) who is in the junction, or
  *   due there within the gap, has been cut off;
- * - turning across oncoming traffic: once the car is clearly swinging
- *   across (turned `SWING` from its entry direction), oncoming traffic in
- *   the junction or due within the gap has been cut off.
+ * - turning: once the car is clearly swinging round (turned `SWING` from its
+ *   entry direction), oncoming traffic (when turning across it) and cyclists
+ *   going straight on beside the car, in the junction or due within the gap,
+ *   have been cut off.
  * One fault per junction pass and reason.
  *
  * TODO(rules): the gaps are game settings; confirm with a driving
@@ -28,6 +29,7 @@ export interface GiveWayParams {
   signGapSeconds: number;
   sideGapSeconds: number;
   oncomingGapSeconds: number;
+  bikeGapSeconds: number;
 }
 
 /** A lane that ends at a junction: the way traffic arrives there. */
@@ -97,6 +99,7 @@ const RULE_FOR: Record<YieldReason, string> = {
   sign: RULE_IDS.giveWayFailed,
   side: RULE_IDS.giveWayRightFailed,
   oncoming: RULE_IDS.turnOncomingFailed,
+  bike: RULE_IDS.turnCyclistFailed,
 };
 
 export function checkGiveWay(
@@ -111,7 +114,12 @@ export function checkGiveWay(
 ): { state: GiveWayState; hits: RuleHit[] } {
   const hits: RuleHit[] = [];
   const position = { x: car.x, y: car.y };
-  const gap: Record<YieldReason, number> = { sign: params.signGapSeconds, side: params.sideGapSeconds, oncoming: params.oncomingGapSeconds };
+  const gap: Record<YieldReason, number> = {
+    sign: params.signGapSeconds,
+    side: params.sideGapSeconds,
+    oncoming: params.oncomingGapSeconds,
+    bike: params.bikeGapSeconds,
+  };
   const cutOff = (move: JunctionMove, priority: JunctionPriority, others: readonly OtherAtJunction[], reasons: readonly YieldReason[]) => {
     for (const o of others) {
       if (o.secondsToJunction === null) continue;
@@ -134,12 +142,13 @@ export function checkGiveWay(
   }
 
   if (pass && !pass.swungAcross && car.speed > MIN_SPEED) {
-    const away = rules.drivingSide === 'right' ? -1 : 1;
-    const turned = angleDiff(pass.move.entryHeading, car.heading) * away;
-    if (turned > SWING) {
-      const move: JunctionMove = { ...pass.move, turn: rules.drivingSide === 'right' ? 'left' : 'right' };
+    // Turning: across oncoming traffic, and (either way) across cyclists going straight on beside the car.
+    const turned = angleDiff(pass.move.entryHeading, car.heading);
+    if (Math.abs(turned) > SWING) {
+      const move: JunctionMove = { ...pass.move, turn: turned < 0 ? 'left' : 'right' };
       pass = { ...pass, move, swungAcross: true };
-      if (cutOff(move, pass.priority, trafficAt(pass.junctionId), ['oncoming'])) hits.push({ ruleId: RULE_FOR.oncoming, position });
+      const reason = cutOff(move, pass.priority, trafficAt(pass.junctionId), ['oncoming', 'bike']);
+      if (reason) hits.push({ ruleId: RULE_FOR[reason], position });
     }
   }
 

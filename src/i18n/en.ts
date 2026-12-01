@@ -129,6 +129,12 @@ export const en = {
   'why.road.off-road': 'Vehicles must use the roadway. The pavement and the verge are not part of it (StVO §2 Abs. 1).',
   'fault.lane.bike-lane': 'Drove in the bike lane',
   'why.lane.bike-lane': 'Bike lanes are for cyclists. A lane with a solid line must not be used; one with a dashed line only when needed, and never endangering cyclists (StVO, Zeichen 237 and 340).',
+  'fault.turn.cyclist-failed': 'Turned across a cyclist going straight on',
+  'fault.collision.cyclist': 'Hit a cyclist',
+  'fault.overtaking.cyclist-distance': 'Overtook a cyclist too closely',
+  'why.turn.cyclist-failed': 'When turning, let cyclists going straight on pass first, also when they ride beside you in a bike lane. Check your mirror and over your shoulder (StVO §9 Abs. 3).',
+  'why.collision.cyclist': 'No one may be harmed or endangered (StVO §1 Abs. 2).',
+  'why.overtaking.cyclist-distance': 'Overtake cyclists with at least 1.5 m to the side in town and 2 m outside; if there is not enough room, stay behind (StVO §5 Abs. 4).',
 } as const;
 
 export type StringKey = keyof typeof en;

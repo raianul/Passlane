@@ -67,8 +67,11 @@ export type JunctionControl =
 export type PrioritySign = 'priority-junction' | 'priority-road' | 'none';
 
 export interface VehicleOptions {
+  /** A car (default) or a cyclist; a cyclist rides bike lanes where the path uses them. */
+  kind?: 'car' | 'bike';
   /** Lanes to drive, as [road, direction, lane index (1 = next to the centre line)]. */
-  path: readonly (readonly [string, Dir, number])[];
+  /** Lanes to drive, as [road, direction, lane index (1 = next to the centre line) or 'bike' for the bike lane]. */
+  path: readonly (readonly [string, Dir, number | 'bike'])[];
   /** Start distance along the first lane, m. */
   at: number;
   /** Desired speed, in the map's speed unit. */
@@ -382,7 +385,8 @@ export class MapBuilder {
   // --- Derived geometry ---
 
   /** Lane name: road, direction, index (1 = next to the centre line). */
-  static laneName(road: string, dir: Dir, index: number): string {
+  static laneName(road: string, dir: Dir, index: number | 'bike'): string {
+    if (index === 'bike') return `${road}-${dir}-bike`;
     return `${road}-${dir}-${index}`;
   }
 
@@ -810,10 +814,12 @@ export class MapBuilder {
     // Traffic.
     const vehicleObjs = this.vehicles.map(({ id, o }) => {
       const [road, dir, lane] = at0(o.path, 0);
-      const start = pointAt(this.lanePoints(road, dir, lane), o.at).p;
+      const pts = lane === 'bike' ? this.bikeLanePoints(this.getRoad(road), dir) : this.lanePoints(road, dir, lane);
+      const start = pointAt(pts, o.at).p;
       return point(id, '', start, [
         prop('lanes', 'string', o.path.map(([rd, d, i]) => MapBuilder.laneName(rd, d, i)).join(',')),
         prop('speed', 'float', o.speed),
+        ...(o.kind === 'bike' ? [prop('kind', 'string', 'bike')] : []),
         ...(o.startSeconds === undefined ? [] : [prop('startSeconds', 'float', o.startSeconds)]),
         ...(o.triggerDistance === undefined ? [] : [prop('triggerDistance', 'float', o.triggerDistance)]),
       ]);

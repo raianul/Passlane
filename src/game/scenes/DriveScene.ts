@@ -17,6 +17,7 @@ import {
   TEX_BRAKE_LIGHTS,
   TEX_INDICATOR_LEFT,
   TEX_INDICATOR_RIGHT,
+  TEX_CYCLIST,
   TEX_PEDESTRIAN,
   TEX_PLAYER_CAR,
   trafficTexture,
@@ -52,7 +53,13 @@ export class DriveScene extends Phaser.Scene {
   private brakeSprite!: Phaser.GameObjects.Image;
   private indicatorSprites!: Record<IndicatorSide, Phaser.GameObjects.Image>;
   /** Other traffic: body, brake lights and indicators per vehicle, and the state before the last step. */
-  private vehicleSprites: { body: Phaser.GameObjects.Image; brake: Phaser.GameObjects.Image; ind: Record<IndicatorSide, Phaser.GameObjects.Image> }[] = [];
+  private vehicleSprites: {
+    body: Phaser.GameObjects.Image;
+    /** A cyclist: no brake lights or indicators. */
+    bike: boolean;
+    brake: Phaser.GameObjects.Image;
+    ind: Record<IndicatorSide, Phaser.GameObjects.Image>;
+  }[] = [];
   private prevVehicles: VehicleState[] = [];
   private pedestrianSprites: Phaser.GameObjects.Image[] = [];
   private signalViews!: SignalViews;
@@ -87,7 +94,8 @@ export class DriveScene extends Phaser.Scene {
     this.pedestrianSprites = this.drive.pedestrians.map(() => this.add.image(0, 0, TEX_PEDESTRIAN).setVisible(false));
     this.prevVehicles = this.drive.vehicles;
     this.vehicleSprites = this.drive.vehicles.map((_, i) => ({
-      body: this.add.image(0, 0, trafficTexture(i)).setVisible(false),
+      body: this.add.image(0, 0, this.ctx.vehiclePlans[i]?.spec.kind === 'bike' ? TEX_CYCLIST : trafficTexture(i)).setVisible(false),
+      bike: this.ctx.vehiclePlans[i]?.spec.kind === 'bike',
       brake: this.add.image(0, 0, TEX_BRAKE_LIGHTS).setVisible(false),
       ind: {
         left: this.add.image(0, 0, TEX_INDICATOR_LEFT).setVisible(false),
@@ -219,9 +227,9 @@ export class DriveScene extends Phaser.Scene {
       const vy = toPx(lerp(prev.y, v.y, alpha));
       const h = lerpAngle(prev.heading, v.heading, alpha);
       sprites.body.setVisible(visible).setPosition(vx, vy).setRotation(h);
-      sprites.brake.setVisible(visible && v.braking).setPosition(vx, vy).setRotation(h);
+      sprites.brake.setVisible(visible && !sprites.bike && v.braking).setPosition(vx, vy).setRotation(h);
       for (const side of ['left', 'right'] as const) {
-        sprites.ind[side].setVisible(visible && blinkOn && v.indicator === side).setPosition(vx, vy).setRotation(h);
+        sprites.ind[side].setVisible(visible && !sprites.bike && blinkOn && v.indicator === side).setPosition(vx, vy).setRotation(h);
       }
     });
   }

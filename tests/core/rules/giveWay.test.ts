@@ -32,7 +32,7 @@ const main = lane('main', [{ x: 0, y: 51.75 }, { x: 43, y: 51.75 }]);
 // A give-way sign beside "side", facing its (northbound) traffic, i.e. facing south.
 const giveWay = sign('give-way', 54.5, 59, S);
 const de: PriorityRules = { drivingSide: 'right', fromSide: 'right' };
-const params = { signGapSeconds: 4, sideGapSeconds: 4, oncomingGapSeconds: 4 };
+const params = { signGapSeconds: 4, sideGapSeconds: 4, oncomingGapSeconds: 4, bikeGapSeconds: 3 };
 
 describe('junctionApproaches', () => {
   it('finds lanes ending at a junction, with their direction and whether a give-way or stop sign faces them', () => {

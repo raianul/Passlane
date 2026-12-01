@@ -180,7 +180,8 @@ Conventions (parser: `src/core/world/tiled.ts`):
   specific wins (play street, signed limit, speed zone, built-up). Limits
   are in the map property `speedUnit`. Signs at zone edges are for the
   player; the rules read the zones.
-- A vehicle is a point on its first lane with `lanes` (comma-separated lane
+- A vehicle is a point on its first lane with optional `kind` (`car`, the
+  default, or `bike`: a cyclist, who rides bike lanes named in its path) and `lanes` (comma-separated lane
   names in driving order; consecutive lanes meet end to start or at one
   junction), `speed` (desired, in `speedUnit`; it never exceeds the limit)
   and `startSeconds` or `triggerDistance`. Vehicles obey lights, stop signs,

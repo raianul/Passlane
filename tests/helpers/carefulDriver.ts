@@ -10,6 +10,7 @@ import { trafficAtJunction, type DriveContext, type DriveState, type DriveInput 
 import type { IndicatorSide } from '../../src/core/sim/indicator';
 import type { LaneGroup } from '../../src/core/world/graph';
 import { laneAt } from '../../src/core/world/queries';
+import { bikeLaneAt } from '../../src/core/rules/bikeLane';
 import { speedLimitAt } from '../../src/core/world/speedLimits';
 import type { Lane } from '../../src/core/world/world';
 
@@ -42,6 +43,8 @@ const GAP_SECONDS = 2.2;
 const GAP_STANDSTILL = 8;
 /** A vehicle counts as ahead on the path within this lateral distance of it, m. */
 const AHEAD_WIDTH = 2;
+/** Side clearance the driver wants to pass a cyclist with, m (the legal minimum is 1.5 in town, 2 outside). */
+const CYCLIST_CLEARANCE = 2.1;
 /** Waits at a give-way or stop sign until priority traffic is this much further away than the rule's gap, s. */
 const GIVE_WAY_MARGIN = 4;
 /** Approach speed towards a give-way line, m/s. */
@@ -259,15 +262,20 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
         if (d > -15) target = Math.min(target, brakeFrom(TURN_SPEED, d - 8));
       }
       // Keep a safe gap to traffic ahead on the path.
-      for (const v of state.vehicles) {
-        if (v.phase !== 'driving') continue;
+      // A cyclist it can't pass with the legal side clearance counts as ahead too: it stays behind
+      // (Radfahrstreifen cyclists are separated by their line).
+      state.vehicles.forEach((v, i) => {
+        if (v.phase !== 'driving') return;
+        const bike = ctx.vehiclePlans[i]?.spec.kind === 'bike';
+        if (bike && bikeLaneAt(ctx.world.lanes, v)?.kind === 'cycle-lane') return;
+        const width = bike ? ctx.carParams.width / 2 + 0.3 + CYCLIST_CLEARANCE : AHEAD_WIDTH;
         const vs = progress(plan, v, s);
         const lateral = dist(v, pointAlong(plan.path, plan.cum, vs));
         const gap = vs - s - ctx.carParams.length;
-        if (lateral > AHEAD_WIDTH || vs <= s || gap > 120) continue;
+        if (lateral > width || vs <= s || gap > 120) return;
         const wanted = GAP_STANDSTILL + GAP_SECONDS * v.speed;
         target = Math.min(target, gap < wanted ? v.speed * Math.max(0, gap / wanted) : v.speed + (gap - wanted) / 4);
-      }
+      });
       if (total - s < 3) target = 0;
 
       // Junctions: the nearest one not yet passed. Stop at stop signs and red lights; give way to anyone with priority.
@@ -287,8 +295,15 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
         const stopDone = kind !== 'stop' || hs.stood >= STOP_SECONDS;
         const aspect = hold.control.kind === 'signal' ? state.signalAspects.get(hold.control.signalId) : undefined;
         // Amber: stop if that is still comfortable, else go on.
-        const red = aspect !== undefined && (showsRed(aspect) || (aspect === 'amber' && holdPoint - s > (car.speed * car.speed) / (2 * PLAN_DECEL)));
-        const gap = { sign: ctx.giveWayParams.signGapSeconds, side: ctx.giveWayParams.sideGapSeconds, oncoming: ctx.giveWayParams.oncomingGapSeconds };
+        // Amber: stop if that is still comfortable (always, when standing or rolling slowly), else go on.
+        const canStop = car.speed < 2 || holdPoint - s > (car.speed * car.speed) / (2 * PLAN_DECEL);
+        const red = aspect !== undefined && (showsRed(aspect) || (aspect === 'amber' && canStop));
+        const gap = {
+          sign: ctx.giveWayParams.signGapSeconds,
+          side: ctx.giveWayParams.sideGapSeconds,
+          oncoming: ctx.giveWayParams.oncomingGapSeconds,
+          bike: ctx.giveWayParams.bikeGapSeconds,
+        };
         const clear = trafficAtJunction(ctx, state.vehicles, hold.junctionId).every((t) => {
           const reason = mustYield(hold.move, t.move, hold.priority, ctx.priorityRules);
           return reason === null || t.secondsToJunction === null || t.secondsToJunction > gap[reason] + GIVE_WAY_MARGIN;

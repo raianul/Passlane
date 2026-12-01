@@ -7,6 +7,7 @@ export const TEX_BRAKE_LIGHTS = 'car-brake-lights';
 export const TEX_INDICATOR_LEFT = 'car-indicator-left';
 export const TEX_INDICATOR_RIGHT = 'car-indicator-right';
 export const TEX_PEDESTRIAN = 'pedestrian';
+export const TEX_CYCLIST = 'cyclist';
 
 /** Body and roof colours for other traffic (the player's car is blue). */
 const TRAFFIC_COLORS: readonly (readonly [number, number])[] = [
@@ -40,6 +41,29 @@ function drawCarBody(g: Phaser.GameObjects.Graphics, w: number, h: number, body:
   g.fillStyle(0x8a2020);
   g.fillRect(1, h * 0.1, 3, h * 0.2);
   g.fillRect(1, h * 0.7, 3, h * 0.2);
+}
+
+/** A cyclist seen from above, riding towards +x: wheels and frame, rider's shoulders and head. Size in meters. */
+export function createCyclistTexture(scene: Phaser.Scene, length: number, width: number): void {
+  const w = Math.round(toPx(length));
+  const h = Math.max(8, Math.round(toPx(width)));
+  const g = scene.make.graphics({}, false);
+  // Wheels and frame along the middle.
+  g.fillStyle(0x222222);
+  g.fillRect(0, h / 2 - 1.5, w * 0.32, 3);
+  g.fillRect(w * 0.68, h / 2 - 1.5, w * 0.32, 3);
+  g.fillStyle(0x2e8b57);
+  g.fillRect(w * 0.25, h / 2 - 1, w * 0.5, 2);
+  // Handlebar.
+  g.fillStyle(0x222222);
+  g.fillRect(w * 0.72, h * 0.15, 2, h * 0.7);
+  // Rider: shoulders and head (yellow jacket, helmet).
+  g.fillStyle(0xf2c12e);
+  g.fillEllipse(w * 0.45, h / 2, w * 0.22, h * 0.95);
+  g.fillStyle(0x1d5fbf);
+  g.fillCircle(w * 0.5, h / 2, h * 0.22);
+  g.generateTexture(TEX_CYCLIST, w, h);
+  g.destroy();
 }
 
 /** A person seen from above, facing +x: shoulders, arms and head. `radius` is the body radius in meters. */

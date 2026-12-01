@@ -45,9 +45,16 @@ import {
   type OtherAtJunction,
 } from '../rules/giveWay';
 import type { PriorityRules } from '../rules/priority';
-import { distanceAlong, polylineLength, projectOnPolyline } from '../geometry';
+import { distanceAlong, pointInPolygon, polylineLength, projectOnPolyline } from '../geometry';
 import { INITIAL_NO_OVERTAKING_STATE, checkNoOvertaking, type NoOvertakingParams, type NoOvertakingState } from '../rules/noOvertaking';
-import { INITIAL_BIKE_LANE_STATE, checkBikeLane, type BikeLaneParams, type BikeLaneState } from '../rules/bikeLane';
+import { INITIAL_BIKE_LANE_STATE, bikeLaneAt, checkBikeLane, type BikeLaneParams, type BikeLaneState } from '../rules/bikeLane';
+import {
+  INITIAL_CYCLIST_PASSING_STATE,
+  checkCyclistPassing,
+  type Cyclist,
+  type CyclistPassingParams,
+  type CyclistPassingState,
+} from '../rules/cyclistPassing';
 import { INITIAL_OFF_ROAD_STATE, checkOffRoad, type OffRoadState } from '../rules/offRoad';
 import { INITIAL_TURN_PEDESTRIAN_STATE, checkTurnPedestrians, type TurnPedestrianState } from '../rules/turnPedestrians';
 import { INITIAL_WRONG_WAY_STATE, checkWrongWay, oneWayLanes, type WrongWayState } from '../rules/wrongWay';
@@ -162,6 +169,7 @@ export interface DriveContext {
   giveWayParams: GiveWayParams;
   noOvertakingParams: NoOvertakingParams;
   bikeLaneParams: BikeLaneParams;
+  cyclistPassingParams: CyclistPassingParams;
 }
 
 /** After leaving a junction, how long to wait for the car to settle in a lane before judging the turn, s. */
@@ -254,7 +262,17 @@ export function createDriveContext(
   const approaches = junctionApproaches(world.lanes, world.signs, world.junctions);
   // Traffic waits for pedestrians at zebras and at junction crossings alike.
   const waitCrossings = [...crossingFrames.values()].filter((f) => f.crossing.type === 'zebra' || f.crossing.type === 'junction');
-  const vehiclePlans = planVehicles(world.vehicles, world.lanes, world.junctions, world.signals, world.signs, markingsById, waitCrossings, approaches);
+  const vehiclePlans = planVehicles(
+    world.vehicles,
+    world.lanes,
+    world.junctions,
+    world.signals,
+    world.signs,
+    markingsById,
+    waitCrossings,
+    approaches,
+    trafficParams,
+  );
   const gapOf = (ruleId: string) => (isRuleEnabled(region, ruleId) ? ruleParam(region, ruleId, 'gapSeconds') : 0);
   const noOvertakingEnabled = isRuleEnabled(region, RULE_IDS.noOvertaking);
   return {
@@ -315,7 +333,14 @@ export function createDriveContext(
       signGapSeconds: gapOf(RULE_IDS.giveWayFailed),
       sideGapSeconds: gapOf(RULE_IDS.giveWayRightFailed),
       oncomingGapSeconds: gapOf(RULE_IDS.turnOncomingFailed),
+      bikeGapSeconds: gapOf(RULE_IDS.turnCyclistFailed),
     },
+    cyclistPassingParams: isRuleEnabled(region, RULE_IDS.cyclistPassingDistance)
+      ? {
+          minTown: ruleParam(region, RULE_IDS.cyclistPassingDistance, 'minTown'),
+          minRural: ruleParam(region, RULE_IDS.cyclistPassingDistance, 'minRural'),
+        }
+      : { minTown: 0, minRural: 0 },
     bikeLaneParams: { maxSeconds: isRuleEnabled(region, RULE_IDS.bikeLane) ? ruleParam(region, RULE_IDS.bikeLane, 'maxSeconds') : Infinity },
     noOvertakingParams: {
       minSpeed: noOvertakingEnabled ? speedFromDisplay(ruleParam(region, RULE_IDS.noOvertaking, 'minSpeed'), region.speedUnit) : 0,
@@ -329,7 +354,7 @@ export function trafficAtJunction(ctx: DriveContext, vehicles: readonly VehicleS
     if (v.phase !== 'driving') return [];
     return (ctx.vehiclePlans[i]?.junctions ?? [])
       .filter((j) => j.junctionId === junctionId)
-      .map((j) => ({ move: j.move, secondsToJunction: secondsToJunction(v, j, ctx.trafficParams.length) }));
+      .map((j) => ({ move: j.move, secondsToJunction: secondsToJunction(v, j, (ctx.vehiclePlans[i] as VehiclePlan).body.length) }));
   });
 }
 
@@ -387,6 +412,7 @@ export interface DriveState {
   turnPedestrians: TurnPedestrianState;
   offRoad: OffRoadState;
   bikeLane: BikeLaneState;
+  cyclistPassing: CyclistPassingState;
   score: ScoreState;
   /** Set when the run is over; the drive no longer advances. */
   ended: RunEnd | null;
@@ -426,6 +452,7 @@ export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): Dri
     turnPedestrians: INITIAL_TURN_PEDESTRIAN_STATE,
     offRoad: INITIAL_OFF_ROAD_STATE,
     bikeLane: INITIAL_BIKE_LANE_STATE,
+    cyclistPassing: INITIAL_CYCLIST_PASSING_STATE,
     score: INITIAL_SCORE,
     ended: null,
   };
@@ -534,9 +561,26 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
   const vehicleCollisionResult = checkVehicleCollisions(
     state.vehicleCollisions,
     bodyCorners(car, ctx.carParams),
-    driving.map((v) => ({ id: v.id, body: bodyCorners(v, ctx.carParams) })),
+    vehicles.flatMap((v, i) => {
+      const plan = ctx.vehiclePlans[i] as VehiclePlan;
+      return v.phase === 'driving' ? [{ id: v.id, body: bodyCorners(v, plan.body), cyclist: plan.spec.kind === 'bike' }] : [];
+    }),
   );
   hits.push(...vehicleCollisionResult.hits);
+  const cyclists: Cyclist[] = vehicles.flatMap((v, i) => {
+    const plan = ctx.vehiclePlans[i] as VehiclePlan;
+    if (v.phase !== 'driving' || plan.spec.kind !== 'bike') return [];
+    return [{ ...v, ...plan.body, onCycleLane: bikeLaneAt(ctx.world.lanes, v)?.kind === 'cycle-lane' }];
+  });
+  const cyclistPassingResult = checkCyclistPassing(
+    state.cyclistPassing,
+    car,
+    ctx.carParams,
+    cyclists,
+    (p) => ctx.world.zones.some((z) => z.type === 'built-up' && pointInPolygon(p, z.polygon)),
+    ctx.cyclistPassingParams,
+  );
+  hits.push(...cyclistPassingResult.hits);
   const followingResult = checkFollowing(state.following, car, driving, time, ctx.followingParams, ctx.followingEnabled);
   hits.push(...followingResult.hits);
 
@@ -630,6 +674,7 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
       turnPedestrians: turnPedestrianResult.state,
       offRoad: offRoadResult.state,
       bikeLane: bikeLaneResult.state,
+      cyclistPassing: cyclistPassingResult.state,
       score,
       ended,
     },

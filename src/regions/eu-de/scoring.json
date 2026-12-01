@@ -159,6 +159,21 @@
       "severity": "minor",
       "points": -10,
       "messageKey": "fault.lane.bike-lane"
+    },
+    "turn.cyclist-failed": {
+      "severity": "critical",
+      "points": 0,
+      "messageKey": "fault.turn.cyclist-failed"
+    },
+    "collision.cyclist": {
+      "severity": "critical",
+      "points": 0,
+      "messageKey": "fault.collision.cyclist"
+    },
+    "overtaking.cyclist-distance": {
+      "severity": "serious",
+      "points": -30,
+      "messageKey": "fault.overtaking.cyclist-distance"
     }
   }
 }

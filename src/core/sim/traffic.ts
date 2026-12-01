@@ -52,6 +52,8 @@ export interface TrafficParams {
   yieldLookAhead: number;
   length: number;
   width: number;
+  /** A cyclist: body size, m, and gentler acceleration and braking, m/s². */
+  bike: { length: number; width: number; accel: number; comfortDecel: number };
 }
 
 export const DEFAULT_TRAFFIC_PARAMS: Readonly<TrafficParams> = {
@@ -68,6 +70,7 @@ export const DEFAULT_TRAFFIC_PARAMS: Readonly<TrafficParams> = {
   yieldLookAhead: 40,
   length: 4.3,
   width: 1.8,
+  bike: { length: 1.8, width: 0.6, accel: 1, comfortDecel: 2 },
 };
 
 type Stop = { kind: 'signal'; signalId: string; s: number } | { kind: 'stop-sign'; s: number; junction: Vec2[] };
@@ -81,6 +84,8 @@ export interface VehiclePlan {
   zebras: { crossingId: string; s: number }[];
   /** The junctions on the path, in order. */
   junctions: VehicleJunction[];
+  /** Body size, m. */
+  body: { length: number; width: number };
 }
 
 /** A junction on a vehicle's path. */
@@ -130,6 +135,7 @@ export function planVehicles(
   markings: ReadonlyMap<string, Marking>,
   zebras: readonly CrossingFrame[],
   approaches: readonly Approach[],
+  params: TrafficParams = DEFAULT_TRAFFIC_PARAMS,
 ): VehiclePlan[] {
   return specs.map((spec) => {
     const path = buildVehiclePath(
@@ -165,10 +171,12 @@ export function planVehicles(
         entryHeading: approach?.heading ?? poseAt(path, span.s0).heading,
         turn: span.turn,
         signed: approach?.signed ?? false,
+        bike: spec.kind === 'bike',
       };
       return [{ junctionId: junction.id, priority: junction.priority, s0: span.s0, s1: span.s1, move }];
     });
-    return { spec, path, startS: start?.s ?? 0, stops: stops.sort((a, b) => a.s - b.s), zebras: zebraStops, junctions: vehicleJunctions };
+    const body = spec.kind === 'bike' ? { length: params.bike.length, width: params.bike.width } : { length: params.length, width: params.width };
+    return { spec, path, startS: start?.s ?? 0, stops: stops.sort((a, b) => a.s - b.s), zebras: zebraStops, junctions: vehicleJunctions, body };
   });
 }
 
@@ -258,7 +266,9 @@ export function stepTraffic(
       return due && near ? { ...v, phase: 'driving' } : v;
     }
 
-    const half = params.length / 2;
+    const half = plan.body.length / 2;
+    // A cyclist pulls away and brakes more gently than a car.
+    const p = plan.spec.kind === 'bike' ? { ...params, accel: params.bike.accel, comfortDecel: params.bike.comfortDecel } : params;
     const front = v.s + half;
     let gap = Infinity;
     let leadSpeed = 0;
@@ -287,7 +297,7 @@ export function stepTraffic(
       if (stop.kind === 'signal') {
         const aspect = world.aspects.get(stop.signalId) ?? 'red';
         const toLine = stop.s - front;
-        if (showsRed(aspect) || (aspect === 'amber' && toLine > (v.speed * v.speed) / (2 * params.comfortDecel))) obstacle(stop.s);
+        if (showsRed(aspect) || (aspect === 'amber' && toLine > (v.speed * v.speed) / (2 * p.comfortDecel))) obstacle(stop.s);
       } else if (!cleared.includes(k)) {
         // Stop sign: stand at the line, then go once the junction is clear.
         obstacle(stop.s);
@@ -316,7 +326,7 @@ export function stepTraffic(
         if (k === i || o.phase !== 'driving') return [];
         return (plans[k] as VehiclePlan).junctions
           .filter((j) => j.junctionId === nextJunction.junctionId)
-          .map((j) => ({ move: j.move, secondsToJunction: secondsToJunction(o, j, params.length) }));
+          .map((j) => ({ move: j.move, secondsToJunction: secondsToJunction(o, j, (plans[k] as VehiclePlan).body.length) }));
       });
       if (player.junction?.junctionId === nextJunction.junctionId) atJunction.push(player.junction);
       const yieldTo = atJunction.some(
@@ -330,14 +340,14 @@ export function stepTraffic(
 
     // Keep to the limit here and where the car would be after braking comfortably.
     const pose = { x: v.x, y: v.y };
-    const ahead = poseAt(plan.path, v.s + (v.speed * v.speed) / (2 * params.comfortDecel) + 2);
+    const ahead = poseAt(plan.path, v.s + (v.speed * v.speed) / (2 * p.comfortDecel) + 2);
     const desired = Math.min(
       plan.spec.speed,
       speedLimitAt(world.zones, world.speedLimits, pose, v.heading).limit,
       speedLimitAt(world.zones, world.speedLimits, ahead, ahead.heading).limit,
     );
 
-    const a = Math.max(-params.maxDecel, Math.min(params.accel, idm(v.speed, desired, gap, leadSpeed, params)));
+    const a = Math.max(-params.maxDecel, Math.min(p.accel, idm(v.speed, desired, gap, leadSpeed, p)));
     const speed = Math.max(0, v.speed + a * dt);
     const s = v.s + speed * dt;
     if (s >= plan.path.length) return { ...v, phase: 'done', speed: 0, braking: false, indicator: null };

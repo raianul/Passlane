@@ -211,8 +211,13 @@ export interface PedestrianSpec {
  * A vehicle that drives a fixed path of lanes (joined through junctions).
  * Vehicles are deterministic and obey the rules (CLAUDE.md: no chaotic traffic).
  */
+/** Other traffic: cars, and bicycles ridden by cyclists. */
+export type VehicleKind = 'car' | 'bike';
+export const VEHICLE_KINDS: readonly VehicleKind[] = ['car', 'bike'];
+
 export interface VehicleSpec {
   id: string;
+  kind: VehicleKind;
   /** Lanes in driving order; consecutive lanes meet at a junction or end to start. */
   laneIds: string[];
   /** Where it starts: a point on the first lane. */

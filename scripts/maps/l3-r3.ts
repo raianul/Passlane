@@ -14,6 +14,8 @@ export default function build(): Record<string, unknown> {
     .vehicle('oncoming-1', { path: [['haupt-m', 'rev', 1], ['haupt-w', 'rev', 1]], at: 60, speed: 45, startSeconds: 4 })
     .vehicle('oncoming-2', { path: [['haupt-m', 'rev', 2], ['haupt-w', 'rev', 2]], at: 40, speed: 40, startSeconds: 7 })
     .vehicle('ring-west', { path: [['ring-n4', 'rev', 1], ['ring-n3', 'rev', 1], ['ring-n2', 'rev', 1]], at: 20, speed: 45, triggerDistance: 250 })
+    // An oncoming cyclist on the bike lane: also let them through before turning left.
+    .vehicle('cyclist', { kind: 'bike', path: [['haupt-m', 'rev', 'bike'], ['haupt-w', 'rev', 'bike']], at: 120, speed: 18, startSeconds: 10 })
     .start('haupt-w', 'fwd', 2, 15)
     .finish('ring-n3', 'fwd', 1, 120)
     .build();

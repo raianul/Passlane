@@ -131,4 +131,10 @@ export const de: Record<StringKey, string> = {
   'why.road.off-road': 'Fahrzeuge müssen die Fahrbahn benutzen. Gehweg und Seitenstreifen gehören nicht dazu (StVO §2 Abs. 1).',
   'fault.lane.bike-lane': 'Auf dem Radfahrstreifen gefahren',
   'why.lane.bike-lane': 'Radfahrstreifen sind für den Radverkehr. Mit durchgezogener Linie gar nicht benutzen, Schutzstreifen (gestrichelt) nur bei Bedarf und ohne Radfahrende zu gefährden (StVO, Zeichen 237 und 340).',
+  'fault.turn.cyclist-failed': 'Beim Abbiegen Radfahrende nicht durchgelassen',
+  'fault.collision.cyclist': 'Radfahrende angefahren',
+  'fault.overtaking.cyclist-distance': 'Radfahrende zu dicht überholt',
+  'why.turn.cyclist-failed': 'Beim Abbiegen geradeaus fahrende Radfahrende durchfahren lassen, auch auf dem Radfahrstreifen neben Ihnen. Spiegel und Schulterblick (StVO §9 Abs. 3).',
+  'why.collision.cyclist': 'Niemand darf geschädigt oder gefährdet werden (StVO §1 Abs. 2).',
+  'why.overtaking.cyclist-distance': 'Radfahrende innerorts mit mindestens 1,5 m und außerorts mit mindestens 2 m Seitenabstand überholen; reicht der Platz nicht, dahinter bleiben (StVO §5 Abs. 4).',
 };

@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 12,
- "nextobjectid": 295,
+ "nextobjectid": 296,
  "properties": [
   {
    "name": "pixelsPerMeter",
@@ -7089,7 +7089,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 291,
+     "id": 292,
      "name": "start",
      "type": "",
      "point": true,
@@ -7108,7 +7108,7 @@
      ]
     },
     {
-     "id": 292,
+     "id": 293,
      "name": "wp1",
      "type": "",
      "point": true,
@@ -7120,7 +7120,7 @@
      "visible": true
     },
     {
-     "id": 293,
+     "id": 294,
      "name": "wp2",
      "type": "",
      "point": true,
@@ -7132,7 +7132,7 @@
      "visible": true
     },
     {
-     "id": 294,
+     "id": 295,
      "name": "finish",
      "type": "",
      "point": true,
@@ -10417,6 +10417,40 @@
        "name": "triggerDistance",
        "type": "float",
        "value": 260
+      }
+     ]
+    },
+    {
+     "id": 291,
+     "name": "cyclist",
+     "type": "",
+     "point": true,
+     "x": 1968,
+     "y": 817,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "lanes",
+       "type": "string",
+       "value": "ring-n2-fwd-bike,ring-n3-fwd-bike"
+      },
+      {
+       "name": "speed",
+       "type": "float",
+       "value": 18
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "bike"
+      },
+      {
+       "name": "triggerDistance",
+       "type": "float",
+       "value": 60
       }
      ]
     }

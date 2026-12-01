@@ -11,6 +11,8 @@ import {
   type Crossing,
   LANE_KINDS,
   type LaneKind,
+  VEHICLE_KINDS,
+  type VehicleKind,
   type CrossingType,
   type Junction,
   type JunctionPriority,
@@ -370,8 +372,11 @@ export function parseTiledMap(raw: unknown): World {
     if (trigger !== undefined && (typeof trigger !== 'number' || !(trigger > 0))) fail(`${where}: triggerDistance must be positive`);
     const startSeconds = prop(obj.properties, 'startSeconds') ?? 0;
     if (typeof startSeconds !== 'number' || startSeconds < 0) fail(`${where}: startSeconds must be a number >= 0`);
+    const kind = prop(obj.properties, 'kind') ?? 'car';
+    if (!VEHICLE_KINDS.includes(kind as VehicleKind)) fail(`${where}: kind must be one of ${VEHICLE_KINDS.join(', ')}`);
     return {
       id: obj.name || `vehicle-${obj.id}`,
+      kind: kind as VehicleKind,
       laneIds,
       start: { x: obj.x / ppm, y: obj.y / ppm },
       speed: speedFromDisplay(speedValue(obj.properties, where, 'speed'), speedUnit),
