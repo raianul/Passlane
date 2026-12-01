@@ -26,6 +26,8 @@ const ENGINE_OFF = 'car.warning-engine-off';
 const TUNNEL = 'lights.tunnel';
 const EMERGENCY_STOP = 'hazard.emergency-stop';
 const HAZARD_LIGHTS = 'hazard.warning-lights';
+const MERGE = 'motorway.merged';
+const BREAKDOWN = ['breakdown.hazard-lights', 'breakdown.stopped-at-side', 'breakdown.warning-triangle'];
 
 interface RouteExpectation {
   /** Rewards a careful drive earns, in order: they are also the route's maximum. */
@@ -77,6 +79,9 @@ const EXPECTED: Record<string, RouteExpectation> = {
   'l6-r1': { rewards: [PULLED_OVER, ENGINE_OFF], laneChanges: 0, signs: [], signals: true },
   'l6-r2': { rewards: [TUNNEL, TURN], laneChanges: 0, signs: ['tunnel', 'roundabout', 'give-way', 'town'] },
   'l6-r3': { rewards: [LOW_BEAM, EMERGENCY_STOP, HAZARD_LIGHTS], laneChanges: 0, signs: ['speed-limit'] },
+  'l7-r1': { rewards: [...BREAKDOWN], laneChanges: 0, signs: ['route-number'] },
+  'l7-r2': { rewards: [MERGE, ...BREAKDOWN], laneChanges: 1, signs: ['motorway', 'lane-end'] },
+  'l7-r3': { rewards: [LOW_BEAM, ...BREAKDOWN], laneChanges: 0, signs: [] },
   'l5-r3': { rewards: [TURN, ECO], laneChanges: 1, signs: ['speed-limit-end', 'town', 'environmental-zone'], signals: true, eco: true },
 };
 
@@ -84,7 +89,7 @@ describe('EU-DE levels', () => {
   const built = config.levels.filter((l) => l.routes.length > 0);
 
   it('levels 1 to 4 are built, each route on its own map', () => {
-    expect(built.map((l) => l.number)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(built.map((l) => l.number)).toEqual([1, 2, 3, 4, 5, 6, 7]);
     for (const l of built) {
       expect(l.routes.map((r) => r.map)).toEqual([1, 2, 3].map((k) => `l${l.number}-r${k}`));
       for (const r of l.routes) expect(mapText(r.map)).toBeDefined();
