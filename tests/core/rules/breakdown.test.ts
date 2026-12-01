@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { INITIAL_BREAKDOWN_STATE, checkBreakdown, engineDead, type BreakdownInput, type BreakdownState } from '../../../src/core/rules/breakdown';
 import { RULE_IDS } from '../../../src/core/rules/types';
+import { projectOnPolyline } from '../../../src/core/geometry';
 import { NO_INPUT } from '../../../src/core/sim/car';
 import { createDriveContext, createDriveState, stepDrive } from '../../../src/core/sim/drive';
 import { MapBuilder } from '../../../scripts/roads/builder.ts';
@@ -74,5 +75,17 @@ describe('a breakdown in a drive', () => {
     expect(state.ended).toBe('arrived');
     const t = state.breakdown.triangle!;
     expect(Math.hypot(t.x - state.car.x, t.y - state.car.y)).toBeGreaterThan(95);
+  });
+
+  it('L7-R2: on the A 71, onto the hard shoulder; the triangle goes about 200 m back', () => {
+    const { ctx, state, events } = careful('l7-r2');
+    expect(events).toEqual([RULE_IDS.motorwayMerged, RULE_IDS.breakdownHazardLights, RULE_IDS.breakdownStoppedAtSide, RULE_IDS.breakdownTriangle]);
+    expect(state.ended).toBe('arrived');
+    expect(ctx.world.lanes.some((l) => l.kind === 'shoulder' && l.motorway)).toBe(true);
+    // Standing on the hard shoulder itself, not half in the lane.
+    const onShoulder = ctx.world.lanes.some((l) => l.kind === 'shoulder' && projectOnPolyline(state.car, l.points)!.distance < l.width / 2);
+    expect(onShoulder).toBe(true);
+    const t = state.breakdown.triangle!;
+    expect(Math.hypot(t.x - state.car.x, t.y - state.car.y)).toBeGreaterThan(180);
   });
 });

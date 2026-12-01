@@ -155,7 +155,10 @@ Conventions (parser: `src/core/world/tiled.ts`):
 - Lane polylines are in **travel order**; the object name is the lane ID;
   properties `roadId` (string) and `width` (float, m); optional `kind`:
   `car` (default), `cycle-lane` (Radfahrstreifen), `protective-strip`
-  (Schutzstreifen) or `parking` (a strip along the kerb for parked cars). Bike lanes are roadway but not car lanes: routing, lane
+  (Schutzstreifen), `parking` (a strip along the kerb for parked cars) or
+  `shoulder` (a motorway's hard shoulder, builder road option `shoulder`;
+  its broad edge line is drawn only, so pulling onto it is no solid-line
+  fault). Bike lanes are roadway but not car lanes: routing, lane
   matching and turn rules use car lanes only. `motorway: true` marks a
   motorway carriageway or ramp lane (verge instead of pavement; motorway
   rules).
@@ -368,8 +371,9 @@ indicator (late if switched on mid-crossing). Staying on a line longer than
   the engine dies, hazard lights on at once (reward, or a fault after a few
   seconds), roll to the side before stopping (reward, or a fault for
   stopping in the lane), then the warning triangle out with T (reward; the
-  game sets it down about 100 m back; forgetting it is serious); that ends
-  the drive
+  game sets it down about 100 m back, 200 m on a motorway; forgetting it
+  is serious); that ends the drive. On a motorway only the hard shoulder
+  counts as the side of the road
 - **Emergency stop** (`src/core/rules/emergencyStop.ts`, level 6): stop
   before an obstacle that suddenly blocks the lane (reward; hitting it is
   critical), then hazard lights on within the time (reward, or a fault);

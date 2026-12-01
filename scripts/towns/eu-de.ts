@@ -182,7 +182,8 @@ export function lindenau(): MapBuilder {
   b.road('schulstr', { from: 'SC', to: 'AS', parking: true, via: [[820, 680], ...bend([820, 680], [900, 680], [900, 760], 10)] });
 
   // --- A 71 (motorway): two lanes each way, a median, an acceleration lane (MA-MB) and a deceleration lane (MC-MD) ---
-  const motorway = { motorway: true, median: 4, center: 'solid' } as const;
+  // With a hard shoulder (Seitenstreifen) on both carriageways, where a broken-down car stops.
+  const motorway = { motorway: true, median: 4, center: 'solid', shoulder: true } as const;
   b.road('a71-1', { from: 'AE', to: 'MA', lanes: { fwd: 2, rev: 2 }, ...motorway })
     .road('a71-2', { from: 'MA', to: 'MB', lanes: { fwd: 3, rev: 2 }, ...motorway })
     .road('a71-3', { from: 'MB', to: 'MC', lanes: { fwd: 2, rev: 2 }, via: [[1300, 1100], ...bend([1300, 1100], [900, 1100], [900, 1500], 24)], ...motorway })

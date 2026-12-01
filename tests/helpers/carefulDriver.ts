@@ -67,10 +67,10 @@ const PULL_OVER_STOP = 45;
 /** Pulled over to the kerb in the lane (no parking strip), this far off the lane's centre, m. */
 const KERB_PULL = 1.0;
 
-/** How far to the side to pull over from where the car is: into a parking strip beside it, or to the kerb. */
+/** How far to the side to pull over from where the car is: into a parking strip or hard shoulder beside it, or to the kerb. */
 function kerbOffset(ctx: DriveContext, car: Vec2): number {
   for (const lane of ctx.world.lanes) {
-    if (lane.kind !== 'parking') continue;
+    if (lane.kind !== 'parking' && lane.kind !== 'shoulder') continue;
     let best = Infinity;
     for (let i = 0; i + 1 < lane.points.length; i++) best = Math.min(best, projectOnSegment(car, lane.points[i] as Vec2, lane.points[i + 1] as Vec2).distance);
     if (best < 5) return best;
@@ -343,7 +343,7 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
       if (breakdown === 'stopped') return { car: { ...NO_INPUT, brake: 1 }, indicatorTap: null, triangleTap: true, cameraMode: 'car-up' };
       if (breakdown === 'failed') {
         if (state.hazardLightsSince === null) return { car: { ...NO_INPUT, steer: 0 }, indicatorTap: null, hazardTap: true, cameraMode: 'car-up' };
-        if (!pullOver) pullOver = { from: s, offset: KERB_PULL };
+        if (!pullOver) pullOver = { from: s, offset: kerbOffset(ctx, car) };
       }
       // After an emergency stop: stand, hazard lights on.
       if (state.emergencyStop.phases.includes('stopped')) {

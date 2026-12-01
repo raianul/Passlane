@@ -102,9 +102,10 @@ export function checkWarningLamp(
 const KERB_OFFSET = 0.6;
 
 /**
- * Whether a car stands at the side of the road: in a parking strip, or in the
+ * Whether a car stands at the side of the road: in a parking strip or on a hard shoulder, or in the
  * outermost lane of its direction, off its centre towards the driving side
- * (pulled over to the kerb). Never inside a junction.
+ * (pulled over to the kerb; not on a motorway, where only the hard shoulder
+ * counts). Never inside a junction.
  */
 export function atRoadSide(world: Pick<World, 'lanes' | 'junctions'>, graph: RoadGraph, drivingSide: DrivingSide, p: Vec2, inJunction: boolean): boolean {
   if (inJunction) return false;
@@ -112,9 +113,11 @@ export function atRoadSide(world: Pick<World, 'lanes' | 'junctions'>, graph: Roa
     const proj = projectOnPolyline(p, lane.points);
     return proj !== null && proj.distance <= lane.width / 2 ? proj : null;
   };
-  if (world.lanes.some((l) => l.kind === 'parking' && within(l))) return true;
+  if (world.lanes.some((l) => (l.kind === 'parking' || l.kind === 'shoulder') && within(l))) return true;
   for (const group of graph.groups) {
     const outer = group.lanes[group.lanes.length - 1] as Lane;
+    // On a motorway only the hard shoulder is the side of the road.
+    if (outer.motorway) continue;
     const proj = within(outer);
     if (!proj) continue;
     const a = outer.points[proj.segment] as Vec2;

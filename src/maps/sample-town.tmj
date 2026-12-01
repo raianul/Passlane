@@ -10,7 +10,7 @@
  "height": 105,
  "tilewidth": 16,
  "tileheight": 16,
- "nextlayerid": 14,
+ "nextlayerid": 16,
  "nextobjectid": 60,
  "properties": [
   {
@@ -1845,6 +1845,28 @@
   {
    "id": 13,
    "name": "warnings",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": []
+  },
+  {
+   "id": 14,
+   "name": "obstacles",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": []
+  },
+  {
+   "id": 15,
+   "name": "breakdowns",
    "type": "objectgroup",
    "draworder": "topdown",
    "opacity": 1,

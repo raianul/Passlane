@@ -13,6 +13,21 @@ const COLORS = {
   marking: 0xf2f2f2,
 };
 
+/** Broad edge line between a motorway's carriageway and its hard shoulder, m. Visual only. */
+const SHOULDER_EDGE_M = 0.3;
+
+function nearPolyline(p: Vec2, points: readonly Vec2[], within: number): boolean {
+  for (let i = 0; i + 1 < points.length; i++) {
+    const a = points[i] as Vec2;
+    const b = points[i + 1] as Vec2;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+    if (Math.hypot(a.x + dx * t - p.x, a.y + dy * t - p.y) <= within) return true;
+  }
+  return false;
+}
+
 /** Planted middle of a roundabout island, and the paved kerb strip round it, m. Visual only. */
 const ISLAND_GREEN = 0x5f8f4e;
 const ISLAND_KERB_M = 1;
@@ -114,6 +129,18 @@ export function drawWorld(scene: Phaser.Scene, world: World): Phaser.GameObjects
   }
 
   for (const m of world.markings) drawMarking(g, m);
+  // Hard shoulders: a broad solid edge line between them and the carriageway (drawn only: pulling onto
+  // the shoulder in a breakdown is allowed, so no rule reads it as a solid line).
+  g.lineStyle(toPx(SHOULDER_EDGE_M), COLORS.marking);
+  for (const lane of world.lanes) {
+    if (lane.kind !== 'shoulder') continue;
+    const mid = pointAtDistance(lane.points, polylineLength(lane.points) / 2);
+    const side = [-1, 1].find((d) => {
+      const probe = offsetPolyline([mid, pointAtDistance(lane.points, polylineLength(lane.points) / 2 + 1)], d * (lane.width / 2 + 1))[0] as Vec2;
+      return world.lanes.some((l) => l.kind === 'car' && polylineLength(l.points) > 0 && nearPolyline(probe, l.points, l.width / 2));
+    });
+    if (side !== undefined) g.strokePoints(toPxPoints(offsetPolyline(lane.points, side * (lane.width / 2))), false);
+  }
   // Bicycle pictograms along bike lanes, lying along the lane (wheels one behind the other).
   for (const lane of world.lanes) {
     if (lane.kind !== 'cycle-lane' && lane.kind !== 'protective-strip') continue;

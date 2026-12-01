@@ -10,8 +10,8 @@
  "height": 600,
  "tilewidth": 16,
  "tileheight": 16,
- "nextlayerid": 14,
- "nextobjectid": 413,
+ "nextlayerid": 16,
+ "nextobjectid": 423,
  "properties": [
   {
    "name": "pixelsPerMeter",
@@ -4226,6 +4226,54 @@
     },
     {
      "id": 122,
+     "name": "a71-1-fwd-shoulder",
+     "type": "",
+     "x": 9560,
+     "y": 4355,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -3160,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-1"
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "shoulder"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 2.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 5
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 123,
      "name": "a71-1-rev-1",
      "type": "",
      "x": 6400,
@@ -4268,7 +4316,7 @@
      ]
     },
     {
-     "id": 123,
+     "id": 124,
      "name": "a71-1-rev-2",
      "type": "",
      "x": 6400,
@@ -4311,7 +4359,55 @@
      ]
     },
     {
-     "id": 128,
+     "id": 125,
+     "name": "a71-1-rev-shoulder",
+     "type": "",
+     "x": 6400,
+     "y": 4445,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 3160,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-1"
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "shoulder"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 2.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 5
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 130,
      "name": "a71-2-fwd-1",
      "type": "",
      "x": 6400,
@@ -4354,7 +4450,7 @@
      ]
     },
     {
-     "id": 129,
+     "id": 131,
      "name": "a71-2-fwd-2",
      "type": "",
      "x": 6400,
@@ -4397,7 +4493,7 @@
      ]
     },
     {
-     "id": 130,
+     "id": 132,
      "name": "a71-2-fwd-3",
      "type": "",
      "x": 6400,
@@ -4440,7 +4536,55 @@
      ]
     },
     {
-     "id": 131,
+     "id": 133,
+     "name": "a71-2-fwd-shoulder",
+     "type": "",
+     "x": 6400,
+     "y": 4339,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -1000,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-2"
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "shoulder"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 2.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 6
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 134,
      "name": "a71-2-rev-1",
      "type": "",
      "x": 5400,
@@ -4483,7 +4627,7 @@
      ]
     },
     {
-     "id": 132,
+     "id": 135,
      "name": "a71-2-rev-2",
      "type": "",
      "x": 5400,
@@ -4526,7 +4670,55 @@
      ]
     },
     {
-     "id": 138,
+     "id": 136,
+     "name": "a71-2-rev-shoulder",
+     "type": "",
+     "x": 5400,
+     "y": 4445,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 1000,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-2"
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "shoulder"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 2.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 5
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 142,
      "name": "a71-3-fwd-1",
      "type": "",
      "x": 5400,
@@ -4669,7 +4861,7 @@
      ]
     },
     {
-     "id": 139,
+     "id": 143,
      "name": "a71-3-fwd-2",
      "type": "",
      "x": 5400,
@@ -4812,7 +5004,155 @@
      ]
     },
     {
-     "id": 140,
+     "id": 144,
+     "name": "a71-3-fwd-shoulder",
+     "type": "",
+     "x": 5400,
+     "y": 4355,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -200.48,
+       "y": 0
+      },
+      {
+       "x": -332.53,
+       "y": 2.81
+      },
+      {
+       "x": -459.65,
+       "y": 11.28
+      },
+      {
+       "x": -581.39,
+       "y": 25.44
+      },
+      {
+       "x": -697.74,
+       "y": 45.3
+      },
+      {
+       "x": -808.7,
+       "y": 70.91
+      },
+      {
+       "x": -914.26,
+       "y": 102.29
+      },
+      {
+       "x": -1014.39,
+       "y": 139.48
+      },
+      {
+       "x": -1109.05,
+       "y": 182.51
+      },
+      {
+       "x": -1198.18,
+       "y": 231.39
+      },
+      {
+       "x": -1281.74,
+       "y": 286.14
+      },
+      {
+       "x": -1359.65,
+       "y": 346.73
+      },
+      {
+       "x": -1431.85,
+       "y": 413.15
+      },
+      {
+       "x": -1498.27,
+       "y": 485.35
+      },
+      {
+       "x": -1558.86,
+       "y": 563.26
+      },
+      {
+       "x": -1613.61,
+       "y": 646.82
+      },
+      {
+       "x": -1662.49,
+       "y": 735.95
+      },
+      {
+       "x": -1705.52,
+       "y": 830.61
+      },
+      {
+       "x": -1742.71,
+       "y": 930.74
+      },
+      {
+       "x": -1774.09,
+       "y": 1036.3
+      },
+      {
+       "x": -1799.7,
+       "y": 1147.26
+      },
+      {
+       "x": -1819.56,
+       "y": 1263.61
+      },
+      {
+       "x": -1833.72,
+       "y": 1385.35
+      },
+      {
+       "x": -1842.19,
+       "y": 1512.47
+      },
+      {
+       "x": -1845,
+       "y": 1644.52
+      },
+      {
+       "x": -1845,
+       "y": 2245
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-3"
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "shoulder"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 2.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 5
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 145,
      "name": "a71-3-rev-1",
      "type": "",
      "x": 3616,
@@ -4955,7 +5295,7 @@
      ]
     },
     {
-     "id": 141,
+     "id": 146,
      "name": "a71-3-rev-2",
      "type": "",
      "x": 3632,
@@ -5098,7 +5438,155 @@
      ]
     },
     {
-     "id": 146,
+     "id": 147,
+     "name": "a71-3-rev-shoulder",
+     "type": "",
+     "x": 3645,
+     "y": 6600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -599.52
+      },
+      {
+       "x": 2.75,
+       "y": -728.58
+      },
+      {
+       "x": 10.94,
+       "y": -851.46
+      },
+      {
+       "x": 24.56,
+       "y": -968.61
+      },
+      {
+       "x": 43.58,
+       "y": -1080.04
+      },
+      {
+       "x": 67.98,
+       "y": -1185.74
+      },
+      {
+       "x": 97.71,
+       "y": -1285.74
+      },
+      {
+       "x": 132.74,
+       "y": -1380.06
+      },
+      {
+       "x": 173.05,
+       "y": -1468.73
+      },
+      {
+       "x": 218.61,
+       "y": -1551.82
+      },
+      {
+       "x": 269.42,
+       "y": -1629.37
+      },
+      {
+       "x": 325.49,
+       "y": -1701.46
+      },
+      {
+       "x": 386.85,
+       "y": -1768.15
+      },
+      {
+       "x": 453.54,
+       "y": -1829.51
+      },
+      {
+       "x": 525.63,
+       "y": -1885.58
+      },
+      {
+       "x": 603.18,
+       "y": -1936.39
+      },
+      {
+       "x": 686.27,
+       "y": -1981.95
+      },
+      {
+       "x": 774.94,
+       "y": -2022.26
+      },
+      {
+       "x": 869.26,
+       "y": -2057.29
+      },
+      {
+       "x": 969.26,
+       "y": -2087.02
+      },
+      {
+       "x": 1074.96,
+       "y": -2111.42
+      },
+      {
+       "x": 1186.39,
+       "y": -2130.44
+      },
+      {
+       "x": 1303.54,
+       "y": -2144.06
+      },
+      {
+       "x": 1426.42,
+       "y": -2152.25
+      },
+      {
+       "x": 1555.48,
+       "y": -2155
+      },
+      {
+       "x": 1755,
+       "y": -2155
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-3"
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "shoulder"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 2.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 5
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 152,
      "name": "a71-4-fwd-1",
      "type": "",
      "x": 3584,
@@ -5141,7 +5629,7 @@
      ]
     },
     {
-     "id": 147,
+     "id": 153,
      "name": "a71-4-fwd-2",
      "type": "",
      "x": 3568,
@@ -5184,7 +5672,7 @@
      ]
     },
     {
-     "id": 148,
+     "id": 154,
      "name": "a71-4-fwd-3",
      "type": "",
      "x": 3552,
@@ -5227,7 +5715,55 @@
      ]
     },
     {
-     "id": 149,
+     "id": 155,
+     "name": "a71-4-fwd-shoulder",
+     "type": "",
+     "x": 3539,
+     "y": 6600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 1000
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-4"
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "shoulder"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 2.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 6
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 156,
      "name": "a71-4-rev-1",
      "type": "",
      "x": 3616,
@@ -5270,7 +5806,7 @@
      ]
     },
     {
-     "id": 150,
+     "id": 157,
      "name": "a71-4-rev-2",
      "type": "",
      "x": 3632,
@@ -5313,7 +5849,55 @@
      ]
     },
     {
-     "id": 156,
+     "id": 158,
+     "name": "a71-4-rev-shoulder",
+     "type": "",
+     "x": 3645,
+     "y": 7600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -1000
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-4"
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "shoulder"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 2.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 5
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 164,
      "name": "a71-5-fwd-1",
      "type": "",
      "x": 3584,
@@ -5356,7 +5940,7 @@
      ]
     },
     {
-     "id": 157,
+     "id": 165,
      "name": "a71-5-fwd-2",
      "type": "",
      "x": 3568,
@@ -5399,7 +5983,55 @@
      ]
     },
     {
-     "id": 158,
+     "id": 166,
+     "name": "a71-5-fwd-shoulder",
+     "type": "",
+     "x": 3555,
+     "y": 7600,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 1960
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-5"
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "shoulder"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 2.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 5
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 167,
      "name": "a71-5-rev-1",
      "type": "",
      "x": 3616,
@@ -5442,7 +6074,7 @@
      ]
     },
     {
-     "id": 159,
+     "id": 168,
      "name": "a71-5-rev-2",
      "type": "",
      "x": 3632,
@@ -5485,7 +6117,55 @@
      ]
     },
     {
-     "id": 164,
+     "id": 169,
+     "name": "a71-5-rev-shoulder",
+     "type": "",
+     "x": 3645,
+     "y": 9560,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -1960
+      }
+     ],
+     "properties": [
+      {
+       "name": "roadId",
+       "type": "string",
+       "value": "a71-5"
+      },
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "shoulder"
+      },
+      {
+       "name": "width",
+       "type": "float",
+       "value": 2.5
+      },
+      {
+       "name": "index",
+       "type": "int",
+       "value": 5
+      },
+      {
+       "name": "motorway",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 174,
      "name": "ZJ-ring-1-fwd-1",
      "type": "",
      "x": 3534.22,
@@ -5587,7 +6267,7 @@
      ]
     },
     {
-     "id": 165,
+     "id": 175,
      "name": "ZJ-ring-2-fwd-1",
      "type": "",
      "x": 3665.73,
@@ -5645,7 +6325,7 @@
      ]
     },
     {
-     "id": 166,
+     "id": 176,
      "name": "ZJ-ring-3-fwd-1",
      "type": "",
      "x": 3570.85,
@@ -5703,7 +6383,7 @@
      ]
     },
     {
-     "id": 167,
+     "id": 177,
      "name": "zubringer-n-fwd-1",
      "type": "",
      "x": 3592,
@@ -5741,7 +6421,7 @@
      ]
     },
     {
-     "id": 168,
+     "id": 178,
      "name": "zubringer-n-rev-1",
      "type": "",
      "x": 3608,
@@ -5779,7 +6459,7 @@
      ]
     },
     {
-     "id": 170,
+     "id": 180,
      "name": "zubringer-fwd-1",
      "type": "",
      "x": 3698.03,
@@ -5817,7 +6497,7 @@
      ]
     },
     {
-     "id": 171,
+     "id": 181,
      "name": "zubringer-rev-1",
      "type": "",
      "x": 6978,
@@ -5855,7 +6535,7 @@
      ]
     },
     {
-     "id": 173,
+     "id": 183,
      "name": "a71-auf-fwd-1",
      "type": "",
      "x": 6999.83,
@@ -5938,7 +6618,7 @@
      ]
     },
     {
-     "id": 174,
+     "id": 184,
      "name": "a71-ab-fwd-1",
      "type": "",
      "x": 3552,
@@ -6033,7 +6713,7 @@
      ]
     },
     {
-     "id": 175,
+     "id": 185,
      "name": "rueckweg-fwd-1",
      "type": "",
      "x": 3048,
@@ -6207,7 +6887,7 @@
      ]
     },
     {
-     "id": 176,
+     "id": 186,
      "name": "rueckweg-rev-1",
      "type": "",
      "x": 3501.97,
@@ -6381,7 +7061,7 @@
      ]
     },
     {
-     "id": 178,
+     "id": 188,
      "name": "wv-w1-fwd-1",
      "type": "",
      "x": 830,
@@ -6419,7 +7099,7 @@
      ]
     },
     {
-     "id": 179,
+     "id": 189,
      "name": "wv-w1-rev-1",
      "type": "",
      "x": 1290,
@@ -6457,7 +7137,7 @@
      ]
     },
     {
-     "id": 181,
+     "id": 191,
      "name": "wv-12-fwd-1",
      "type": "",
      "x": 1350,
@@ -6495,7 +7175,7 @@
      ]
     },
     {
-     "id": 182,
+     "id": 192,
      "name": "wv-12-rev-1",
      "type": "",
      "x": 1810,
@@ -6533,7 +7213,7 @@
      ]
     },
     {
-     "id": 184,
+     "id": 194,
      "name": "wv-w2-fwd-1",
      "type": "",
      "x": 830,
@@ -6571,7 +7251,7 @@
      ]
     },
     {
-     "id": 185,
+     "id": 195,
      "name": "wv-w2-rev-1",
      "type": "",
      "x": 1290,
@@ -6609,7 +7289,7 @@
      ]
     },
     {
-     "id": 187,
+     "id": 197,
      "name": "wv-34-fwd-1",
      "type": "",
      "x": 1350,
@@ -6647,7 +7327,7 @@
      ]
     },
     {
-     "id": 188,
+     "id": 198,
      "name": "wv-34-rev-1",
      "type": "",
      "x": 1810,
@@ -6685,7 +7365,7 @@
      ]
     },
     {
-     "id": 190,
+     "id": 200,
      "name": "wv-n1-fwd-1",
      "type": "",
      "x": 1312,
@@ -6723,7 +7403,7 @@
      ]
     },
     {
-     "id": 191,
+     "id": 201,
      "name": "wv-n1-rev-1",
      "type": "",
      "x": 1328,
@@ -6761,7 +7441,7 @@
      ]
     },
     {
-     "id": 193,
+     "id": 203,
      "name": "wv-13-fwd-1",
      "type": "",
      "x": 1312,
@@ -6799,7 +7479,7 @@
      ]
     },
     {
-     "id": 194,
+     "id": 204,
      "name": "wv-13-rev-1",
      "type": "",
      "x": 1328,
@@ -6837,7 +7517,7 @@
      ]
     },
     {
-     "id": 196,
+     "id": 206,
      "name": "wv-n2-fwd-1",
      "type": "",
      "x": 1832,
@@ -6875,7 +7555,7 @@
      ]
     },
     {
-     "id": 197,
+     "id": 207,
      "name": "wv-n2-rev-1",
      "type": "",
      "x": 1848,
@@ -6913,7 +7593,7 @@
      ]
     },
     {
-     "id": 199,
+     "id": 209,
      "name": "wv-24-fwd-1",
      "type": "",
      "x": 1832,
@@ -6951,7 +7631,7 @@
      ]
     },
     {
-     "id": 200,
+     "id": 210,
      "name": "wv-24-rev-1",
      "type": "",
      "x": 1848,
@@ -6989,7 +7669,7 @@
      ]
     },
     {
-     "id": 202,
+     "id": 212,
      "name": "wv-stub-fwd-1",
      "type": "",
      "x": 1832,
@@ -7027,7 +7707,7 @@
      ]
     },
     {
-     "id": 203,
+     "id": 213,
      "name": "wv-stub-rev-1",
      "type": "",
      "x": 1848,
@@ -8698,7 +9378,7 @@
      ]
     },
     {
-     "id": 124,
+     "id": 126,
      "name": "a71-1-fwd-median-edge",
      "type": "solid",
      "x": 9560,
@@ -8726,7 +9406,7 @@
      ]
     },
     {
-     "id": 125,
+     "id": 127,
      "name": "a71-1-rev-median-edge",
      "type": "solid",
      "x": 9560,
@@ -8754,7 +9434,7 @@
      ]
     },
     {
-     "id": 126,
+     "id": 128,
      "name": "a71-1-fwd-divider-1-dashed",
      "type": "dashed",
      "x": 9560,
@@ -8775,7 +9455,7 @@
      ]
     },
     {
-     "id": 127,
+     "id": 129,
      "name": "a71-1-rev-divider-1-dashed",
      "type": "dashed",
      "x": 9560,
@@ -8796,7 +9476,7 @@
      ]
     },
     {
-     "id": 133,
+     "id": 137,
      "name": "a71-2-fwd-median-edge",
      "type": "solid",
      "x": 6400,
@@ -8824,7 +9504,7 @@
      ]
     },
     {
-     "id": 134,
+     "id": 138,
      "name": "a71-2-rev-median-edge",
      "type": "solid",
      "x": 6400,
@@ -8852,7 +9532,7 @@
      ]
     },
     {
-     "id": 135,
+     "id": 139,
      "name": "a71-2-fwd-divider-1-dashed",
      "type": "dashed",
      "x": 6400,
@@ -8873,7 +9553,7 @@
      ]
     },
     {
-     "id": 136,
+     "id": 140,
      "name": "a71-2-fwd-divider-2-dashed",
      "type": "dashed",
      "x": 6400,
@@ -8901,7 +9581,7 @@
      ]
     },
     {
-     "id": 137,
+     "id": 141,
      "name": "a71-2-rev-divider-1-dashed",
      "type": "dashed",
      "x": 6400,
@@ -8922,7 +9602,7 @@
      ]
     },
     {
-     "id": 142,
+     "id": 148,
      "name": "a71-3-fwd-median-edge",
      "type": "solid",
      "x": 5400,
@@ -9050,7 +9730,7 @@
      ]
     },
     {
-     "id": 143,
+     "id": 149,
      "name": "a71-3-rev-median-edge",
      "type": "solid",
      "x": 5400,
@@ -9178,7 +9858,7 @@
      ]
     },
     {
-     "id": 144,
+     "id": 150,
      "name": "a71-3-fwd-divider-1-dashed",
      "type": "dashed",
      "x": 5400,
@@ -9299,7 +9979,7 @@
      ]
     },
     {
-     "id": 145,
+     "id": 151,
      "name": "a71-3-rev-divider-1-dashed",
      "type": "dashed",
      "x": 5400,
@@ -9420,7 +10100,7 @@
      ]
     },
     {
-     "id": 151,
+     "id": 159,
      "name": "a71-4-fwd-median-edge",
      "type": "solid",
      "x": 3592,
@@ -9448,7 +10128,7 @@
      ]
     },
     {
-     "id": 152,
+     "id": 160,
      "name": "a71-4-rev-median-edge",
      "type": "solid",
      "x": 3608,
@@ -9476,7 +10156,7 @@
      ]
     },
     {
-     "id": 153,
+     "id": 161,
      "name": "a71-4-fwd-divider-1-dashed",
      "type": "dashed",
      "x": 3576,
@@ -9497,7 +10177,7 @@
      ]
     },
     {
-     "id": 154,
+     "id": 162,
      "name": "a71-4-fwd-divider-2-dashed",
      "type": "dashed",
      "x": 3560,
@@ -9525,7 +10205,7 @@
      ]
     },
     {
-     "id": 155,
+     "id": 163,
      "name": "a71-4-rev-divider-1-dashed",
      "type": "dashed",
      "x": 3624,
@@ -9546,7 +10226,7 @@
      ]
     },
     {
-     "id": 160,
+     "id": 170,
      "name": "a71-5-fwd-median-edge",
      "type": "solid",
      "x": 3592,
@@ -9574,7 +10254,7 @@
      ]
     },
     {
-     "id": 161,
+     "id": 171,
      "name": "a71-5-rev-median-edge",
      "type": "solid",
      "x": 3608,
@@ -9602,7 +10282,7 @@
      ]
     },
     {
-     "id": 162,
+     "id": 172,
      "name": "a71-5-fwd-divider-1-dashed",
      "type": "dashed",
      "x": 3576,
@@ -9623,7 +10303,7 @@
      ]
     },
     {
-     "id": 163,
+     "id": 173,
      "name": "a71-5-rev-divider-1-dashed",
      "type": "dashed",
      "x": 3624,
@@ -9644,7 +10324,7 @@
      ]
     },
     {
-     "id": 169,
+     "id": 179,
      "name": "zubringer-n-center-1",
      "type": "dashed",
      "x": 3600,
@@ -9665,7 +10345,7 @@
      ]
     },
     {
-     "id": 172,
+     "id": 182,
      "name": "zubringer-center-1",
      "type": "dashed",
      "x": 3698.03,
@@ -9686,7 +10366,7 @@
      ]
     },
     {
-     "id": 177,
+     "id": 187,
      "name": "rueckweg-center-1",
      "type": "dashed",
      "x": 3040,
@@ -9843,7 +10523,7 @@
      ]
     },
     {
-     "id": 180,
+     "id": 190,
      "name": "wv-w1-center-1",
      "type": "dashed",
      "x": 830,
@@ -9864,7 +10544,7 @@
      ]
     },
     {
-     "id": 183,
+     "id": 193,
      "name": "wv-12-center-1",
      "type": "dashed",
      "x": 1350,
@@ -9885,7 +10565,7 @@
      ]
     },
     {
-     "id": 186,
+     "id": 196,
      "name": "wv-w2-center-1",
      "type": "dashed",
      "x": 830,
@@ -9906,7 +10586,7 @@
      ]
     },
     {
-     "id": 189,
+     "id": 199,
      "name": "wv-34-center-1",
      "type": "dashed",
      "x": 1350,
@@ -9927,7 +10607,7 @@
      ]
     },
     {
-     "id": 192,
+     "id": 202,
      "name": "wv-n1-center-1",
      "type": "dashed",
      "x": 1320,
@@ -9948,7 +10628,7 @@
      ]
     },
     {
-     "id": 195,
+     "id": 205,
      "name": "wv-13-center-1",
      "type": "dashed",
      "x": 1320,
@@ -9969,7 +10649,7 @@
      ]
     },
     {
-     "id": 198,
+     "id": 208,
      "name": "wv-n2-center-1",
      "type": "dashed",
      "x": 1840,
@@ -9990,7 +10670,7 @@
      ]
     },
     {
-     "id": 201,
+     "id": 211,
      "name": "wv-24-center-1",
      "type": "dashed",
      "x": 1840,
@@ -10011,7 +10691,7 @@
      ]
     },
     {
-     "id": 204,
+     "id": 214,
      "name": "wv-stub-center-1",
      "type": "dashed",
      "x": 1840,
@@ -10032,7 +10712,7 @@
      ]
     },
     {
-     "id": 245,
+     "id": 255,
      "name": "stop-schulstr-AS",
      "type": "stop-line",
      "x": 3600,
@@ -10053,7 +10733,7 @@
      ]
     },
     {
-     "id": 251,
+     "id": 261,
      "name": "stop-l1100-s-BS",
      "type": "stop-line",
      "x": 2400,
@@ -10074,7 +10754,7 @@
      ]
     },
     {
-     "id": 253,
+     "id": 263,
      "name": "stop-bahnhof-s2-BS",
      "type": "stop-line",
      "x": 2400,
@@ -10095,7 +10775,7 @@
      ]
     },
     {
-     "id": 256,
+     "id": 266,
      "name": "stop-haupt-w-X",
      "type": "stop-line",
      "x": 2353.2,
@@ -10116,7 +10796,7 @@
      ]
     },
     {
-     "id": 258,
+     "id": 268,
      "name": "stop-haupt-m-X",
      "type": "stop-line",
      "x": 2446.8,
@@ -10137,7 +10817,7 @@
      ]
     },
     {
-     "id": 260,
+     "id": 270,
      "name": "stop-bahnhof-m-X",
      "type": "stop-line",
      "x": 2400,
@@ -10158,7 +10838,7 @@
      ]
     },
     {
-     "id": 262,
+     "id": 272,
      "name": "stop-bahnhof-s1-X",
      "type": "stop-line",
      "x": 2416,
@@ -10191,7 +10871,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 205,
+     "id": 215,
      "name": "RW",
      "type": "",
      "x": 770,
@@ -10243,7 +10923,7 @@
      ]
     },
     {
-     "id": 210,
+     "id": 220,
      "name": "WV2",
      "type": "",
      "x": 784,
@@ -10287,7 +10967,7 @@
      ]
     },
     {
-     "id": 214,
+     "id": 224,
      "name": "WV1",
      "type": "",
      "x": 784,
@@ -10331,7 +11011,7 @@
      ]
     },
     {
-     "id": 218,
+     "id": 228,
      "name": "NW1",
      "type": "",
      "x": 1290,
@@ -10375,7 +11055,7 @@
      ]
     },
     {
-     "id": 222,
+     "id": 232,
      "name": "NW2",
      "type": "",
      "x": 1810,
@@ -10419,7 +11099,7 @@
      ]
     },
     {
-     "id": 226,
+     "id": 236,
      "name": "BN",
      "type": "",
      "x": 2370,
@@ -10463,7 +11143,7 @@
      ]
     },
     {
-     "id": 230,
+     "id": 240,
      "name": "KN",
      "type": "",
      "x": 3018,
@@ -10507,7 +11187,7 @@
      ]
     },
     {
-     "id": 234,
+     "id": 244,
      "name": "SN",
      "type": "",
      "x": 3738,
@@ -10551,7 +11231,7 @@
      ]
     },
     {
-     "id": 237,
+     "id": 247,
      "name": "RE",
      "type": "",
      "x": 4370,
@@ -10603,7 +11283,7 @@
      ]
     },
     {
-     "id": 242,
+     "id": 252,
      "name": "AS",
      "type": "",
      "x": 3561.2,
@@ -10655,7 +11335,7 @@
      ]
     },
     {
-     "id": 248,
+     "id": 258,
      "name": "BS",
      "type": "",
      "x": 2361.2,
@@ -10707,7 +11387,7 @@
      ]
     },
     {
-     "id": 255,
+     "id": 265,
      "name": "X",
      "type": "",
      "x": 2361.2,
@@ -10764,7 +11444,7 @@
      ]
     },
     {
-     "id": 264,
+     "id": 274,
      "name": "H3",
      "type": "",
      "x": 3721.2,
@@ -10808,7 +11488,7 @@
      ]
     },
     {
-     "id": 268,
+     "id": 278,
      "name": "M0",
      "type": "",
      "x": 2384,
@@ -10852,7 +11532,7 @@
      ]
     },
     {
-     "id": 272,
+     "id": 282,
      "name": "M1",
      "type": "",
      "x": 3018,
@@ -10896,7 +11576,7 @@
      ]
     },
     {
-     "id": 273,
+     "id": 283,
      "name": "N1",
      "type": "",
      "x": 3721.2,
@@ -10940,7 +11620,7 @@
      ]
     },
     {
-     "id": 276,
+     "id": 286,
      "name": "SC",
      "type": "",
      "x": 2375.2,
@@ -10984,7 +11664,7 @@
      ]
     },
     {
-     "id": 280,
+     "id": 290,
      "name": "G1",
      "type": "",
      "x": 1290,
@@ -11036,7 +11716,7 @@
      ]
     },
     {
-     "id": 281,
+     "id": 291,
      "name": "G2",
      "type": "",
      "x": 1810,
@@ -11080,7 +11760,7 @@
      ]
     },
     {
-     "id": 282,
+     "id": 292,
      "name": "G3",
      "type": "",
      "x": 1290,
@@ -11124,7 +11804,7 @@
      ]
     },
     {
-     "id": 283,
+     "id": 293,
      "name": "G4",
      "type": "",
      "x": 1810,
@@ -11168,7 +11848,7 @@
      ]
     },
     {
-     "id": 284,
+     "id": 294,
      "name": "I1",
      "type": "",
      "x": 6978,
@@ -11204,7 +11884,7 @@
      ]
     },
     {
-     "id": 285,
+     "id": 295,
      "name": "I2",
      "type": "",
      "x": 3024,
@@ -11240,7 +11920,7 @@
      ]
     },
     {
-     "id": 286,
+     "id": 296,
      "name": "ZJN",
      "type": "",
      "x": 3565.54,
@@ -11289,7 +11969,7 @@
      ]
     },
     {
-     "id": 289,
+     "id": 299,
      "name": "ZJE",
      "type": "",
      "x": 3654.97,
@@ -11338,7 +12018,7 @@
      ]
     },
     {
-     "id": 292,
+     "id": 302,
      "name": "ZJW",
      "type": "",
      "x": 3501.97,
@@ -11399,7 +12079,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 413,
+     "id": 423,
      "name": "ZJ",
      "type": "",
      "point": true,
@@ -11430,7 +12110,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 411,
+     "id": 421,
      "name": "start",
      "type": "",
      "point": true,
@@ -11449,7 +12129,7 @@
      ]
     },
     {
-     "id": 412,
+     "id": 422,
      "name": "finish",
      "type": "",
      "point": true,
@@ -11484,7 +12164,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 396,
+     "id": 406,
      "name": "walk-haupt-1",
      "type": "",
      "x": 1040,
@@ -11512,7 +12192,7 @@
      ]
     },
     {
-     "id": 397,
+     "id": 407,
      "name": "walk-haupt-2",
      "type": "",
      "x": 3600,
@@ -11540,7 +12220,7 @@
      ]
     },
     {
-     "id": 398,
+     "id": 408,
      "name": "walk-bahnhof-1",
      "type": "",
      "x": 2421,
@@ -11568,7 +12248,7 @@
      ]
     },
     {
-     "id": 399,
+     "id": 409,
      "name": "walk-bahnhof-2",
      "type": "",
      "x": 2370.2,
@@ -11596,7 +12276,7 @@
      ]
     },
     {
-     "id": 400,
+     "id": 410,
      "name": "walk-ring-1",
      "type": "",
      "x": 2480,
@@ -11624,7 +12304,7 @@
      ]
     },
     {
-     "id": 401,
+     "id": 411,
      "name": "walk-ring-2",
      "type": "",
      "x": 2320,
@@ -11652,7 +12332,7 @@
      ]
     },
     {
-     "id": 402,
+     "id": 412,
      "name": "walk-markt",
      "type": "",
      "x": 3000,
@@ -11680,7 +12360,7 @@
      ]
     },
     {
-     "id": 403,
+     "id": 413,
      "name": "walk-linden",
      "type": "",
      "x": 3789.8,
@@ -11708,7 +12388,7 @@
      ]
     },
     {
-     "id": 404,
+     "id": 414,
      "name": "walk-schule",
      "type": "",
      "x": 2480,
@@ -11736,7 +12416,7 @@
      ]
     },
     {
-     "id": 405,
+     "id": 415,
      "name": "walk-ring-s",
      "type": "",
      "x": 3440,
@@ -11776,7 +12456,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 257,
+     "id": 267,
      "name": "sig-haupt-w-X",
      "type": "",
      "point": true,
@@ -11810,7 +12490,7 @@
      ]
     },
     {
-     "id": 259,
+     "id": 269,
      "name": "sig-haupt-m-X",
      "type": "",
      "point": true,
@@ -11844,7 +12524,7 @@
      ]
     },
     {
-     "id": 261,
+     "id": 271,
      "name": "sig-bahnhof-m-X",
      "type": "",
      "point": true,
@@ -11878,7 +12558,7 @@
      ]
     },
     {
-     "id": 263,
+     "id": 273,
      "name": "sig-bahnhof-s1-X",
      "type": "",
      "point": true,
@@ -11924,7 +12604,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 206,
+     "id": 216,
      "name": "give-way-ring-w2-RW",
      "type": "give-way",
      "point": true,
@@ -11943,7 +12623,7 @@
      ]
     },
     {
-     "id": 207,
+     "id": 217,
      "name": "give-way-ring-sw-RW",
      "type": "give-way",
      "point": true,
@@ -11962,7 +12642,7 @@
      ]
     },
     {
-     "id": 208,
+     "id": 218,
      "name": "priority-road-haupt-w-RW",
      "type": "priority-road",
      "point": true,
@@ -11981,7 +12661,7 @@
      ]
     },
     {
-     "id": 209,
+     "id": 219,
      "name": "priority-road-l1100-w-RW",
      "type": "priority-road",
      "point": true,
@@ -12000,7 +12680,7 @@
      ]
     },
     {
-     "id": 211,
+     "id": 221,
      "name": "priority-road-ring-w2-WV2",
      "type": "priority-road",
      "point": true,
@@ -12019,7 +12699,7 @@
      ]
     },
     {
-     "id": 212,
+     "id": 222,
      "name": "priority-road-ring-w1-WV2",
      "type": "priority-road",
      "point": true,
@@ -12038,7 +12718,7 @@
      ]
     },
     {
-     "id": 213,
+     "id": 223,
      "name": "give-way-wv-w2-WV2",
      "type": "give-way",
      "point": true,
@@ -12057,7 +12737,7 @@
      ]
     },
     {
-     "id": 215,
+     "id": 225,
      "name": "priority-road-ring-w1-WV1",
      "type": "priority-road",
      "point": true,
@@ -12076,7 +12756,7 @@
      ]
     },
     {
-     "id": 216,
+     "id": 226,
      "name": "priority-road-ring-nw-WV1",
      "type": "priority-road",
      "point": true,
@@ -12095,7 +12775,7 @@
      ]
     },
     {
-     "id": 217,
+     "id": 227,
      "name": "give-way-wv-w1-WV1",
      "type": "give-way",
      "point": true,
@@ -12114,7 +12794,7 @@
      ]
     },
     {
-     "id": 219,
+     "id": 229,
      "name": "priority-road-ring-nw-NW1",
      "type": "priority-road",
      "point": true,
@@ -12133,7 +12813,7 @@
      ]
     },
     {
-     "id": 220,
+     "id": 230,
      "name": "priority-road-ring-n1-NW1",
      "type": "priority-road",
      "point": true,
@@ -12152,7 +12832,7 @@
      ]
     },
     {
-     "id": 221,
+     "id": 231,
      "name": "give-way-wv-n1-NW1",
      "type": "give-way",
      "point": true,
@@ -12171,7 +12851,7 @@
      ]
     },
     {
-     "id": 223,
+     "id": 233,
      "name": "priority-road-ring-n1-NW2",
      "type": "priority-road",
      "point": true,
@@ -12190,7 +12870,7 @@
      ]
     },
     {
-     "id": 224,
+     "id": 234,
      "name": "priority-road-ring-n2-NW2",
      "type": "priority-road",
      "point": true,
@@ -12209,7 +12889,7 @@
      ]
     },
     {
-     "id": 225,
+     "id": 235,
      "name": "give-way-wv-n2-NW2",
      "type": "give-way",
      "point": true,
@@ -12228,7 +12908,7 @@
      ]
     },
     {
-     "id": 227,
+     "id": 237,
      "name": "priority-road-ring-n2-BN",
      "type": "priority-road",
      "point": true,
@@ -12247,7 +12927,7 @@
      ]
     },
     {
-     "id": 228,
+     "id": 238,
      "name": "priority-road-ring-n3-BN",
      "type": "priority-road",
      "point": true,
@@ -12266,7 +12946,7 @@
      ]
     },
     {
-     "id": 229,
+     "id": 239,
      "name": "give-way-bahnhof-n-BN",
      "type": "give-way",
      "point": true,
@@ -12285,7 +12965,7 @@
      ]
     },
     {
-     "id": 231,
+     "id": 241,
      "name": "priority-road-ring-n3-KN",
      "type": "priority-road",
      "point": true,
@@ -12304,7 +12984,7 @@
      ]
     },
     {
-     "id": 232,
+     "id": 242,
      "name": "priority-road-ring-n4-KN",
      "type": "priority-road",
      "point": true,
@@ -12323,7 +13003,7 @@
      ]
     },
     {
-     "id": 233,
+     "id": 243,
      "name": "give-way-kirchgasse-KN",
      "type": "give-way",
      "point": true,
@@ -12342,7 +13022,7 @@
      ]
     },
     {
-     "id": 235,
+     "id": 245,
      "name": "priority-road-ring-n4-SN",
      "type": "priority-road",
      "point": true,
@@ -12361,7 +13041,7 @@
      ]
     },
     {
-     "id": 236,
+     "id": 246,
      "name": "priority-road-ring-ne-SN",
      "type": "priority-road",
      "point": true,
@@ -12380,7 +13060,7 @@
      ]
     },
     {
-     "id": 238,
+     "id": 248,
      "name": "give-way-ring-ne-RE",
      "type": "give-way",
      "point": true,
@@ -12399,7 +13079,7 @@
      ]
     },
     {
-     "id": 239,
+     "id": 249,
      "name": "give-way-ring-se-RE",
      "type": "give-way",
      "point": true,
@@ -12418,7 +13098,7 @@
      ]
     },
     {
-     "id": 240,
+     "id": 250,
      "name": "priority-road-haupt-e-RE",
      "type": "priority-road",
      "point": true,
@@ -12437,7 +13117,7 @@
      ]
     },
     {
-     "id": 241,
+     "id": 251,
      "name": "priority-road-b27-RE",
      "type": "priority-road",
      "point": true,
@@ -12456,7 +13136,7 @@
      ]
     },
     {
-     "id": 243,
+     "id": 253,
      "name": "priority-road-ring-se-AS",
      "type": "priority-road",
      "point": true,
@@ -12475,7 +13155,7 @@
      ]
     },
     {
-     "id": 244,
+     "id": 254,
      "name": "priority-road-ring-s1-AS",
      "type": "priority-road",
      "point": true,
@@ -12494,7 +13174,7 @@
      ]
     },
     {
-     "id": 246,
+     "id": 256,
      "name": "stop-schulstr-AS",
      "type": "stop",
      "point": true,
@@ -12518,7 +13198,7 @@
      ]
     },
     {
-     "id": 247,
+     "id": 257,
      "name": "priority-road-zubringer-n-AS",
      "type": "priority-road",
      "point": true,
@@ -12537,7 +13217,7 @@
      ]
     },
     {
-     "id": 249,
+     "id": 259,
      "name": "priority-road-ring-s1-BS",
      "type": "priority-road",
      "point": true,
@@ -12556,7 +13236,7 @@
      ]
     },
     {
-     "id": 250,
+     "id": 260,
      "name": "priority-road-ring-sw-BS",
      "type": "priority-road",
      "point": true,
@@ -12575,7 +13255,7 @@
      ]
     },
     {
-     "id": 252,
+     "id": 262,
      "name": "stop-l1100-s-BS",
      "type": "stop",
      "point": true,
@@ -12599,7 +13279,7 @@
      ]
     },
     {
-     "id": 254,
+     "id": 264,
      "name": "stop-bahnhof-s2-BS",
      "type": "stop",
      "point": true,
@@ -12623,7 +13303,7 @@
      ]
     },
     {
-     "id": 265,
+     "id": 275,
      "name": "priority-road-haupt-m-H3",
      "type": "priority-road",
      "point": true,
@@ -12642,7 +13322,7 @@
      ]
     },
     {
-     "id": 266,
+     "id": 276,
      "name": "priority-road-haupt-e-H3",
      "type": "priority-road",
      "point": true,
@@ -12661,7 +13341,7 @@
      ]
     },
     {
-     "id": 267,
+     "id": 277,
      "name": "give-way-lindenweg-H3",
      "type": "give-way",
      "point": true,
@@ -12680,7 +13360,7 @@
      ]
     },
     {
-     "id": 269,
+     "id": 279,
      "name": "priority-junction-bahnhof-n-M0",
      "type": "priority-junction",
      "point": true,
@@ -12699,7 +13379,7 @@
      ]
     },
     {
-     "id": 270,
+     "id": 280,
      "name": "priority-junction-bahnhof-m-M0",
      "type": "priority-junction",
      "point": true,
@@ -12718,7 +13398,7 @@
      ]
     },
     {
-     "id": 271,
+     "id": 281,
      "name": "give-way-markt-w-M0",
      "type": "give-way",
      "point": true,
@@ -12737,7 +13417,7 @@
      ]
     },
     {
-     "id": 274,
+     "id": 284,
      "name": "give-way-schlossgasse-N1",
      "type": "give-way",
      "point": true,
@@ -12756,7 +13436,7 @@
      ]
     },
     {
-     "id": 275,
+     "id": 285,
      "name": "priority-junction-lindenweg-N1",
      "type": "priority-junction",
      "point": true,
@@ -12775,7 +13455,7 @@
      ]
     },
     {
-     "id": 277,
+     "id": 287,
      "name": "priority-junction-bahnhof-s1-SC",
      "type": "priority-junction",
      "point": true,
@@ -12794,7 +13474,7 @@
      ]
     },
     {
-     "id": 278,
+     "id": 288,
      "name": "priority-junction-bahnhof-s2-SC",
      "type": "priority-junction",
      "point": true,
@@ -12813,7 +13493,7 @@
      ]
     },
     {
-     "id": 279,
+     "id": 289,
      "name": "give-way-schulstr-SC",
      "type": "give-way",
      "point": true,
@@ -12832,7 +13512,7 @@
      ]
     },
     {
-     "id": 287,
+     "id": 297,
      "name": "give-way-zubringer-n-ZJN",
      "type": "give-way",
      "point": true,
@@ -12851,7 +13531,7 @@
      ]
     },
     {
-     "id": 288,
+     "id": 298,
      "name": "roundabout-zubringer-n-ZJN",
      "type": "roundabout",
      "point": true,
@@ -12870,7 +13550,7 @@
      ]
     },
     {
-     "id": 290,
+     "id": 300,
      "name": "give-way-zubringer-ZJE",
      "type": "give-way",
      "point": true,
@@ -12889,7 +13569,7 @@
      ]
     },
     {
-     "id": 291,
+     "id": 301,
      "name": "roundabout-zubringer-ZJE",
      "type": "roundabout",
      "point": true,
@@ -12908,7 +13588,7 @@
      ]
     },
     {
-     "id": 293,
+     "id": 303,
      "name": "give-way-rueckweg-ZJW",
      "type": "give-way",
      "point": true,
@@ -12927,7 +13607,7 @@
      ]
     },
     {
-     "id": 294,
+     "id": 304,
      "name": "roundabout-rueckweg-ZJW",
      "type": "roundabout",
      "point": true,
@@ -12946,7 +13626,7 @@
      ]
     },
     {
-     "id": 295,
+     "id": 305,
      "name": "bike-path-haupt-w-fwd",
      "type": "bike-path",
      "point": true,
@@ -12965,7 +13645,7 @@
      ]
     },
     {
-     "id": 296,
+     "id": 306,
      "name": "bike-path-haupt-w-rev",
      "type": "bike-path",
      "point": true,
@@ -12984,7 +13664,7 @@
      ]
     },
     {
-     "id": 297,
+     "id": 307,
      "name": "bike-path-haupt-m-fwd",
      "type": "bike-path",
      "point": true,
@@ -13003,7 +13683,7 @@
      ]
     },
     {
-     "id": 298,
+     "id": 308,
      "name": "bike-path-haupt-m-rev",
      "type": "bike-path",
      "point": true,
@@ -13022,7 +13702,7 @@
      ]
     },
     {
-     "id": 299,
+     "id": 309,
      "name": "bike-path-haupt-e-fwd",
      "type": "bike-path",
      "point": true,
@@ -13041,7 +13721,7 @@
      ]
     },
     {
-     "id": 300,
+     "id": 310,
      "name": "bike-path-haupt-e-rev",
      "type": "bike-path",
      "point": true,
@@ -13060,7 +13740,7 @@
      ]
     },
     {
-     "id": 301,
+     "id": 311,
      "name": "sign-a71-auf-fwd-209",
      "type": "lane-end",
      "point": true,
@@ -13084,7 +13764,7 @@
      ]
     },
     {
-     "id": 302,
+     "id": 312,
      "name": "sign-ring-w2-rev-60",
      "type": "priority-road-end",
      "point": true,
@@ -13103,7 +13783,7 @@
      ]
     },
     {
-     "id": 303,
+     "id": 313,
      "name": "sign-ring-sw-fwd-600",
      "type": "priority-road-end",
      "point": true,
@@ -13122,7 +13802,7 @@
      ]
     },
     {
-     "id": 304,
+     "id": 314,
      "name": "sign-ring-ne-fwd-380",
      "type": "priority-road-end",
      "point": true,
@@ -13141,7 +13821,7 @@
      ]
     },
     {
-     "id": 305,
+     "id": 315,
      "name": "sign-ring-se-rev-60",
      "type": "priority-road-end",
      "point": true,
@@ -13160,7 +13840,7 @@
      ]
     },
     {
-     "id": 306,
+     "id": 316,
      "name": "sign-a71-ab-fwd-4",
      "type": "exit",
      "point": true,
@@ -13184,7 +13864,7 @@
      ]
     },
     {
-     "id": 307,
+     "id": 317,
      "name": "sign-b27-fwd-120",
      "type": "route-number",
      "point": true,
@@ -13208,7 +13888,7 @@
      ]
     },
     {
-     "id": 308,
+     "id": 318,
      "name": "sign-b27-rev-1250",
      "type": "route-number",
      "point": true,
@@ -13232,7 +13912,7 @@
      ]
     },
     {
-     "id": 309,
+     "id": 319,
      "name": "one-way-kirchgasse",
      "type": "one-way",
      "point": true,
@@ -13251,7 +13931,7 @@
      ]
     },
     {
-     "id": 310,
+     "id": 320,
      "name": "no-entry-kirchgasse",
      "type": "no-entry",
      "point": true,
@@ -13270,7 +13950,7 @@
      ]
     },
     {
-     "id": 311,
+     "id": 321,
      "name": "one-way-schlossgasse",
      "type": "one-way",
      "point": true,
@@ -13289,7 +13969,7 @@
      ]
     },
     {
-     "id": 312,
+     "id": 322,
      "name": "no-entry-schlossgasse",
      "type": "no-entry",
      "point": true,
@@ -13308,7 +13988,7 @@
      ]
     },
     {
-     "id": 313,
+     "id": 323,
      "name": "one-way-markt-e",
      "type": "one-way",
      "point": true,
@@ -13327,7 +14007,7 @@
      ]
     },
     {
-     "id": 314,
+     "id": 324,
      "name": "no-entry-markt-e",
      "type": "no-entry",
      "point": true,
@@ -13346,7 +14026,7 @@
      ]
     },
     {
-     "id": 315,
+     "id": 325,
      "name": "one-way-markt-w",
      "type": "one-way",
      "point": true,
@@ -13365,7 +14045,7 @@
      ]
     },
     {
-     "id": 316,
+     "id": 326,
      "name": "no-entry-markt-w",
      "type": "no-entry",
      "point": true,
@@ -13384,7 +14064,7 @@
      ]
     },
     {
-     "id": 317,
+     "id": 327,
      "name": "one-way-a71-auf",
      "type": "one-way",
      "point": true,
@@ -13403,7 +14083,7 @@
      ]
     },
     {
-     "id": 318,
+     "id": 328,
      "name": "no-entry-a71-ab",
      "type": "no-entry",
      "point": true,
@@ -13422,7 +14102,7 @@
      ]
     },
     {
-     "id": 320,
+     "id": 330,
      "name": "tunnel-rueckweg-tunnel-fwd",
      "type": "tunnel",
      "point": true,
@@ -13441,7 +14121,7 @@
      ]
     },
     {
-     "id": 321,
+     "id": 331,
      "name": "tunnel-rueckweg-tunnel-rev",
      "type": "tunnel",
      "point": true,
@@ -13460,7 +14140,7 @@
      ]
     },
     {
-     "id": 323,
+     "id": 333,
      "name": "town-b27-fwd-50",
      "type": "town-end",
      "point": true,
@@ -13484,7 +14164,7 @@
      ]
     },
     {
-     "id": 324,
+     "id": 334,
      "name": "town-b27-rev-50",
      "type": "town",
      "point": true,
@@ -13508,7 +14188,7 @@
      ]
     },
     {
-     "id": 325,
+     "id": 335,
      "name": "town-l1100-w-fwd-140",
      "type": "town",
      "point": true,
@@ -13532,7 +14212,7 @@
      ]
     },
     {
-     "id": 326,
+     "id": 336,
      "name": "town-l1100-w-rev-140",
      "type": "town-end",
      "point": true,
@@ -13556,7 +14236,7 @@
      ]
     },
     {
-     "id": 327,
+     "id": 337,
      "name": "town-l1100-s-fwd-1550",
      "type": "town",
      "point": true,
@@ -13580,7 +14260,7 @@
      ]
     },
     {
-     "id": 328,
+     "id": 338,
      "name": "town-l1100-s-rev-1550",
      "type": "town-end",
      "point": true,
@@ -13604,7 +14284,7 @@
      ]
     },
     {
-     "id": 329,
+     "id": 339,
      "name": "town-zubringer-n-fwd-55",
      "type": "town-end",
      "point": true,
@@ -13628,7 +14308,7 @@
      ]
     },
     {
-     "id": 330,
+     "id": 340,
      "name": "town-zubringer-n-rev-55",
      "type": "town",
      "point": true,
@@ -13652,7 +14332,7 @@
      ]
     },
     {
-     "id": 332,
+     "id": 342,
      "name": "westviertel-30-wv-w1-fwd-28",
      "type": "speed-zone",
      "point": true,
@@ -13676,7 +14356,7 @@
      ]
     },
     {
-     "id": 333,
+     "id": 343,
      "name": "westviertel-30-wv-w1-rev-28",
      "type": "speed-zone-end",
      "point": true,
@@ -13700,7 +14380,7 @@
      ]
     },
     {
-     "id": 334,
+     "id": 344,
      "name": "westviertel-30-wv-w2-fwd-28",
      "type": "speed-zone",
      "point": true,
@@ -13724,7 +14404,7 @@
      ]
     },
     {
-     "id": 335,
+     "id": 345,
      "name": "westviertel-30-wv-w2-rev-28",
      "type": "speed-zone-end",
      "point": true,
@@ -13748,7 +14428,7 @@
      ]
     },
     {
-     "id": 336,
+     "id": 346,
      "name": "westviertel-30-wv-n1-fwd-28",
      "type": "speed-zone",
      "point": true,
@@ -13772,7 +14452,7 @@
      ]
     },
     {
-     "id": 337,
+     "id": 347,
      "name": "westviertel-30-wv-n1-rev-28",
      "type": "speed-zone-end",
      "point": true,
@@ -13796,7 +14476,7 @@
      ]
     },
     {
-     "id": 338,
+     "id": 348,
      "name": "westviertel-30-wv-n2-fwd-28",
      "type": "speed-zone",
      "point": true,
@@ -13820,7 +14500,7 @@
      ]
     },
     {
-     "id": 339,
+     "id": 349,
      "name": "westviertel-30-wv-n2-rev-28",
      "type": "speed-zone-end",
      "point": true,
@@ -13844,7 +14524,7 @@
      ]
     },
     {
-     "id": 341,
+     "id": 351,
      "name": "schulviertel-30-schulstr-fwd-15",
      "type": "speed-zone",
      "point": true,
@@ -13868,7 +14548,7 @@
      ]
     },
     {
-     "id": 342,
+     "id": 352,
      "name": "schulviertel-30-schulstr-rev-15",
      "type": "speed-zone-end",
      "point": true,
@@ -13892,7 +14572,7 @@
      ]
     },
     {
-     "id": 343,
+     "id": 353,
      "name": "schulviertel-30-schulstr-fwd-428",
      "type": "speed-zone-end",
      "point": true,
@@ -13916,7 +14596,7 @@
      ]
     },
     {
-     "id": 344,
+     "id": 354,
      "name": "schulviertel-30-schulstr-rev-428",
      "type": "speed-zone",
      "point": true,
@@ -13940,7 +14620,7 @@
      ]
     },
     {
-     "id": 346,
+     "id": 356,
      "name": "am-anger-schulstr-fwd-365",
      "type": "play-street",
      "point": true,
@@ -13959,7 +14639,7 @@
      ]
     },
     {
-     "id": 347,
+     "id": 357,
      "name": "am-anger-schulstr-rev-365",
      "type": "play-street-end",
      "point": true,
@@ -13978,7 +14658,7 @@
      ]
     },
     {
-     "id": 348,
+     "id": 358,
      "name": "am-anger-schulstr-fwd-420",
      "type": "play-street-end",
      "point": true,
@@ -13997,7 +14677,7 @@
      ]
     },
     {
-     "id": 349,
+     "id": 359,
      "name": "am-anger-schulstr-rev-420",
      "type": "play-street",
      "point": true,
@@ -14016,7 +14696,7 @@
      ]
     },
     {
-     "id": 351,
+     "id": 361,
      "name": "umweltzone-bahnhof-n-fwd-40",
      "type": "environmental-zone",
      "point": true,
@@ -14035,7 +14715,7 @@
      ]
     },
     {
-     "id": 352,
+     "id": 362,
      "name": "umweltzone-bahnhof-n-rev-40",
      "type": "environmental-zone-end",
      "point": true,
@@ -14054,7 +14734,7 @@
      ]
     },
     {
-     "id": 353,
+     "id": 363,
      "name": "umweltzone-bahnhof-m-fwd-90",
      "type": "environmental-zone-end",
      "point": true,
@@ -14073,7 +14753,7 @@
      ]
     },
     {
-     "id": 354,
+     "id": 364,
      "name": "umweltzone-bahnhof-m-rev-90",
      "type": "environmental-zone",
      "point": true,
@@ -14092,7 +14772,7 @@
      ]
     },
     {
-     "id": 355,
+     "id": 365,
      "name": "umweltzone-kirchgasse-fwd-140",
      "type": "environmental-zone-end",
      "point": true,
@@ -14111,7 +14791,7 @@
      ]
     },
     {
-     "id": 356,
+     "id": 366,
      "name": "umweltzone-schlossgasse-fwd-40",
      "type": "environmental-zone",
      "point": true,
@@ -14130,7 +14810,7 @@
      ]
     },
     {
-     "id": 357,
+     "id": 367,
      "name": "umweltzone-lindenweg-fwd-50",
      "type": "environmental-zone",
      "point": true,
@@ -14149,7 +14829,7 @@
      ]
     },
     {
-     "id": 358,
+     "id": 368,
      "name": "umweltzone-lindenweg-rev-50",
      "type": "environmental-zone-end",
      "point": true,
@@ -14168,7 +14848,7 @@
      ]
     },
     {
-     "id": 360,
+     "id": 370,
      "name": "a71-a71-auf-fwd-40",
      "type": "motorway",
      "point": true,
@@ -14187,7 +14867,7 @@
      ]
     },
     {
-     "id": 361,
+     "id": 371,
      "name": "a71-a71-ab-fwd-151",
      "type": "motorway-end",
      "point": true,
@@ -14206,7 +14886,7 @@
      ]
     },
     {
-     "id": 363,
+     "id": 373,
      "name": "b27-70-fwd-start",
      "type": "speed-limit",
      "point": true,
@@ -14230,7 +14910,7 @@
      ]
     },
     {
-     "id": 364,
+     "id": 374,
      "name": "b27-70-fwd-end",
      "type": "speed-limit-end",
      "point": true,
@@ -14254,7 +14934,7 @@
      ]
     },
     {
-     "id": 365,
+     "id": 375,
      "name": "b27-70-rev-start",
      "type": "speed-limit",
      "point": true,
@@ -14278,7 +14958,7 @@
      ]
     },
     {
-     "id": 366,
+     "id": 376,
      "name": "b27-70-rev-end",
      "type": "speed-limit-end",
      "point": true,
@@ -14302,7 +14982,7 @@
      ]
     },
     {
-     "id": 368,
+     "id": 378,
      "name": "l1100-70-fwd-start",
      "type": "speed-limit",
      "point": true,
@@ -14326,7 +15006,7 @@
      ]
     },
     {
-     "id": 369,
+     "id": 379,
      "name": "l1100-70-fwd-end",
      "type": "speed-limit-end",
      "point": true,
@@ -14350,7 +15030,7 @@
      ]
     },
     {
-     "id": 370,
+     "id": 380,
      "name": "l1100-70-rev-start",
      "type": "speed-limit",
      "point": true,
@@ -14374,7 +15054,7 @@
      ]
     },
     {
-     "id": 371,
+     "id": 381,
      "name": "l1100-70-rev-end",
      "type": "speed-limit-end",
      "point": true,
@@ -14398,7 +15078,7 @@
      ]
     },
     {
-     "id": 373,
+     "id": 383,
      "name": "zubringer-70-fwd-start",
      "type": "speed-limit",
      "point": true,
@@ -14422,7 +15102,7 @@
      ]
     },
     {
-     "id": 374,
+     "id": 384,
      "name": "zubringer-70-fwd-end",
      "type": "speed-limit",
      "point": true,
@@ -14446,7 +15126,7 @@
      ]
     },
     {
-     "id": 376,
+     "id": 386,
      "name": "zubringer-50-fwd-end",
      "type": "speed-limit",
      "point": true,
@@ -14470,7 +15150,7 @@
      ]
     },
     {
-     "id": 379,
+     "id": 389,
      "name": "a71-auf-30-fwd-start",
      "type": "speed-limit",
      "point": true,
@@ -14494,7 +15174,7 @@
      ]
     },
     {
-     "id": 380,
+     "id": 390,
      "name": "a71-auf-30-fwd-end",
      "type": "speed-limit",
      "point": true,
@@ -14518,7 +15198,7 @@
      ]
     },
     {
-     "id": 382,
+     "id": 392,
      "name": "a71-auf-60-fwd-end",
      "type": "speed-limit-end",
      "point": true,
@@ -14542,7 +15222,7 @@
      ]
     },
     {
-     "id": 384,
+     "id": 394,
      "name": "a71-ab-60-fwd-start",
      "type": "speed-limit",
      "point": true,
@@ -14566,7 +15246,7 @@
      ]
     },
     {
-     "id": 385,
+     "id": 395,
      "name": "a71-ab-60-fwd-end",
      "type": "speed-limit-end",
      "point": true,
@@ -14590,7 +15270,7 @@
      ]
     },
     {
-     "id": 387,
+     "id": 397,
      "name": "b27-no-overtaking-fwd-start",
      "type": "no-overtaking",
      "point": true,
@@ -14609,7 +15289,7 @@
      ]
     },
     {
-     "id": 388,
+     "id": 398,
      "name": "b27-no-overtaking-fwd-end",
      "type": "no-overtaking-end",
      "point": true,
@@ -14628,7 +15308,7 @@
      ]
     },
     {
-     "id": 389,
+     "id": 399,
      "name": "b27-no-overtaking-rev-start",
      "type": "no-overtaking",
      "point": true,
@@ -14647,7 +15327,7 @@
      ]
     },
     {
-     "id": 390,
+     "id": 400,
      "name": "b27-no-overtaking-rev-end",
      "type": "no-overtaking-end",
      "point": true,
@@ -14666,7 +15346,7 @@
      ]
     },
     {
-     "id": 392,
+     "id": 402,
      "name": "l1100-no-overtaking-fwd-start",
      "type": "no-overtaking",
      "point": true,
@@ -14685,7 +15365,7 @@
      ]
     },
     {
-     "id": 393,
+     "id": 403,
      "name": "l1100-no-overtaking-fwd-end",
      "type": "no-overtaking-end",
      "point": true,
@@ -14704,7 +15384,7 @@
      ]
     },
     {
-     "id": 394,
+     "id": 404,
      "name": "l1100-no-overtaking-rev-start",
      "type": "no-overtaking",
      "point": true,
@@ -14723,7 +15403,7 @@
      ]
     },
     {
-     "id": 395,
+     "id": 405,
      "name": "l1100-no-overtaking-rev-end",
      "type": "no-overtaking-end",
      "point": true,
@@ -14754,7 +15434,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 319,
+     "id": 329,
      "name": "rueckweg-tunnel",
      "type": "tunnel",
      "x": 2608.58,
@@ -14839,7 +15519,7 @@
      ]
     },
     {
-     "id": 322,
+     "id": 332,
      "name": "town",
      "type": "built-up",
      "x": 600,
@@ -14868,7 +15548,7 @@
      ]
     },
     {
-     "id": 331,
+     "id": 341,
      "name": "westviertel-30",
      "type": "speed-zone",
      "x": 912,
@@ -14904,7 +15584,7 @@
      ]
     },
     {
-     "id": 340,
+     "id": 350,
      "name": "schulviertel-30",
      "type": "speed-zone",
      "x": 2460,
@@ -14940,7 +15620,7 @@
      ]
     },
     {
-     "id": 345,
+     "id": 355,
      "name": "am-anger",
      "type": "play-street",
      "x": 3520,
@@ -14969,7 +15649,7 @@
      ]
     },
     {
-     "id": 350,
+     "id": 360,
      "name": "umweltzone",
      "type": "environmental-zone",
      "x": 2300,
@@ -14998,7 +15678,7 @@
      ]
     },
     {
-     "id": 359,
+     "id": 369,
      "name": "a71",
      "type": "motorway",
      "x": 3320,
@@ -15027,7 +15707,7 @@
      ]
     },
     {
-     "id": 362,
+     "id": 372,
      "name": "b27-70",
      "type": "speed-limit",
      "x": 5593.57,
@@ -15191,7 +15871,7 @@
      ]
     },
     {
-     "id": 367,
+     "id": 377,
      "name": "l1100-70",
      "type": "speed-limit",
      "x": 1883.15,
@@ -15315,7 +15995,7 @@
      ]
     },
     {
-     "id": 372,
+     "id": 382,
      "name": "zubringer-70",
      "type": "speed-limit",
      "x": 5000,
@@ -15356,7 +16036,7 @@
      ]
     },
     {
-     "id": 375,
+     "id": 385,
      "name": "zubringer-50",
      "type": "speed-limit",
      "x": 5800,
@@ -15397,7 +16077,7 @@
      ]
     },
     {
-     "id": 377,
+     "id": 387,
      "name": "zubringer-30",
      "type": "speed-limit",
      "x": 6400,
@@ -15438,7 +16118,7 @@
      ]
     },
     {
-     "id": 378,
+     "id": 388,
      "name": "a71-auf-30",
      "type": "speed-limit",
      "x": 7010,
@@ -15551,7 +16231,7 @@
      ]
     },
     {
-     "id": 381,
+     "id": 391,
      "name": "a71-auf-60",
      "type": "speed-limit",
      "x": 6808.78,
@@ -15608,7 +16288,7 @@
      ]
     },
     {
-     "id": 383,
+     "id": 393,
      "name": "a71-ab-60",
      "type": "speed-limit",
      "x": 3562,
@@ -15745,7 +16425,7 @@
      ]
     },
     {
-     "id": 386,
+     "id": 396,
      "name": "b27-no-overtaking",
      "type": "no-overtaking",
      "x": 4720,
@@ -15870,7 +16550,7 @@
      ]
     },
     {
-     "id": 391,
+     "id": 401,
      "name": "l1100-no-overtaking",
      "type": "no-overtaking",
      "x": 2581.39,
@@ -16047,7 +16727,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 406,
+     "id": 416,
      "name": "p1",
      "type": "",
      "point": true,
@@ -16076,7 +16756,7 @@
      ]
     },
     {
-     "id": 407,
+     "id": 417,
      "name": "p2",
      "type": "",
      "point": true,
@@ -16105,7 +16785,7 @@
      ]
     },
     {
-     "id": 408,
+     "id": 418,
      "name": "p3",
      "type": "",
      "point": true,
@@ -16134,7 +16814,7 @@
      ]
     },
     {
-     "id": 409,
+     "id": 419,
      "name": "p4",
      "type": "",
      "point": true,
@@ -16175,7 +16855,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 410,
+     "id": 420,
      "name": "ball",
      "type": "ball",
      "x": 2948,
@@ -16216,6 +16896,28 @@
   {
    "id": 13,
    "name": "warnings",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": []
+  },
+  {
+   "id": 14,
+   "name": "obstacles",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": []
+  },
+  {
+   "id": 15,
+   "name": "breakdowns",
    "type": "objectgroup",
    "draworder": "topdown",
    "opacity": 1,

@@ -47,6 +47,8 @@ export interface RoadOptions {
   parking?: boolean;
   /** Width of this road's lanes, m (default: the map's lane width). */
   laneWidth?: number;
+  /** A hard shoulder (Seitenstreifen) outside the outermost lane of each direction (motorways). */
+  shoulder?: boolean;
   /**
    * Part of a motorway (Autobahn): a carriageway pair or a ramp. Its lanes
    * are motorway lanes (verge instead of pavement, motorway rules).
@@ -74,6 +76,8 @@ export type AreaType = 'built-up' | 'speed-zone' | 'play-street' | 'motorway' | 
 const BIKE_WIDTH: Record<BikeLaneKind, number> = { 'cycle-lane': 1.85, 'protective-strip': 1.5 };
 /** Width of a parking strip along the kerb, m. Game geometry, not a rule. */
 const PARKING_WIDTH = 2.2;
+/** Width of a motorway's hard shoulder, m. TODO(rules): RAA gives about 2.5 to 3 m; game geometry. */
+const SHOULDER_WIDTH = 2.5;
 
 export type JunctionControl =
   | { type: 'signals'; greenSeconds: number; groups: Readonly<Record<string, string>> }
@@ -279,6 +283,7 @@ interface Road {
   gaps: [number, number][];
   bike: BikeLaneKind | null;
   parking: boolean;
+  shoulder: boolean;
   motorway: boolean;
   median: number;
   laneWidth: number;
@@ -371,6 +376,7 @@ export class MapBuilder {
       gaps: [],
       bike: o.bike ?? null,
       parking: o.parking ?? false,
+      shoulder: o.shoulder ?? false,
       motorway: o.motorway ?? false,
       median: o.median ?? 0,
       laneWidth: o.laneWidth ?? this.opts.laneWidth,
@@ -674,7 +680,7 @@ export class MapBuilder {
   /** Offsets (right of fwd) of the road edges: [left, right]. */
   private edges(r: Road): [number, number] {
     const w = r.laneWidth;
-    const bw = (r.bike ? BIKE_WIDTH[r.bike] : 0) + (r.parking ? PARKING_WIDTH : 0);
+    const bw = (r.bike ? BIKE_WIDTH[r.bike] : 0) + (r.parking ? PARKING_WIDTH : 0) + (r.shoulder ? SHOULDER_WIDTH : 0);
     if (this.oneWay(r)) {
       // The bike lane is on the driving-side kerb.
       return [(-r.fwd * w) / 2 - (this.side < 0 ? bw : 0), (r.fwd * w) / 2 + (this.side > 0 ? bw : 0)];
@@ -703,6 +709,13 @@ export class MapBuilder {
     const edge = this.carEdge(r, dir);
     const out = Math.sign(edge) * ((r.bike ? BIKE_WIDTH[r.bike] : 0) + PARKING_WIDTH / 2);
     const pts = offset(this.trimmed(r), edge + out);
+    return dir === 'fwd' ? pts : pts.reverse();
+  }
+
+  /** Points of the hard shoulder for `dir`, in travel order: outside the outermost lane. */
+  private shoulderPoints(r: Road, dir: Dir): V[] {
+    const edge = this.carEdge(r, dir);
+    const pts = offset(this.trimmed(r), edge + (Math.sign(edge) * SHOULDER_WIDTH) / 2);
     return dir === 'fwd' ? pts : pts.reverse();
   }
 
@@ -882,6 +895,17 @@ export class MapBuilder {
               prop('kind', 'string', r.bike),
               prop('width', 'float', BIKE_WIDTH[r.bike]),
               prop('index', 'int', n + 1),
+            ]),
+          );
+        }
+        if (r.shoulder && n > 0) {
+          lanes.push(
+            poly(`${r.id}-${dir}-shoulder`, '', this.shoulderPoints(r, dir), [
+              prop('roadId', 'string', r.id),
+              prop('kind', 'string', 'shoulder'),
+              prop('width', 'float', SHOULDER_WIDTH),
+              prop('index', 'int', n + 3),
+              ...(r.motorway ? [prop('motorway', 'bool', true)] : []),
             ]),
           );
         }

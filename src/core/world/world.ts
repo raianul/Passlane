@@ -11,10 +11,11 @@ import type { Vec2 } from '../geometry';
  * `cycle-lane` is a Radfahrstreifen (Zeichen 237, solid line, cars must not
  * use it), `protective-strip` a Schutzstreifen (Zeichen 340 dashed line,
  * cars may cross it only when needed). A `parking` lane is a strip along
- * the kerb where cars park.
+ * the kerb where cars park. A `shoulder` is a motorway's hard shoulder
+ * (Seitenstreifen): not for driving, but where a broken-down car stops.
  */
-export type LaneKind = 'car' | 'cycle-lane' | 'protective-strip' | 'parking';
-export const LANE_KINDS: readonly LaneKind[] = ['car', 'cycle-lane', 'protective-strip', 'parking'];
+export type LaneKind = 'car' | 'cycle-lane' | 'protective-strip' | 'parking' | 'shoulder';
+export const LANE_KINDS: readonly LaneKind[] = ['car', 'cycle-lane', 'protective-strip', 'parking', 'shoulder'];
 
 /** A lane for cyclists (cars may not use it; the bike-lane rule judges it). */
 export const isBikeLane = (lane: Lane): boolean => lane.kind === 'cycle-lane' || lane.kind === 'protective-strip';

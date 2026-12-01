@@ -398,9 +398,10 @@
     },
     "breakdown.warning-triangle": {
       "enabled": true,
-      "source": "StVO §15: a vehicle left standing where it can't be recognised in time as a standing obstacle must switch the hazard lights on at once; then at least one clearly warning sign (the warning triangle) goes up, well visible and far enough back, on fast roads about 100 m. The game sets the triangle down distanceM back along the road; TODO(rules): about 100 m 'bei schnellem Verkehr', and more is usual on motorways (not in §15)",
+      "source": "StVO §15: a vehicle left standing where it can't be recognised in time as a standing obstacle must switch the hazard lights on at once; then at least one clearly warning sign (the warning triangle) goes up, well visible and far enough back, on fast roads about 100 m. The game sets the triangle down distanceM back along the road; TODO(rules): about 100 m 'bei schnellem Verkehr', and more is usual on motorways (not in §15). On motorways the game uses motorwayDistanceM (200 m, the usual teaching); TODO(rules): not a number in §15, confirm",
       "params": {
-        "distanceM": 100
+        "distanceM": 100,
+        "motorwayDistanceM": 200
       }
     },
     "breakdown.warning-triangle-missing": {

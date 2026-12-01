@@ -45,6 +45,7 @@ import {
   type OtherAtJunction,
 } from '../rules/giveWay';
 import type { PriorityRules } from '../rules/priority';
+import { angleDiff } from '../math';
 import { pointAtDistance, distanceAlong, pointInPolygon, polylineLength, projectOnPolyline } from '../geometry';
 import { INITIAL_NO_OVERTAKING_STATE, checkNoOvertaking, type NoOvertakingParams, type NoOvertakingState } from '../rules/noOvertaking';
 import { DEFAULT_HAZARD_TIMING, createHazards, hazardActors, stepHazards, type HazardContext, type HazardParams, type HazardState } from '../events/hazards';
@@ -209,8 +210,9 @@ export interface DriveContext {
   emergencyStopRules: EmergencyStopRules;
   breakdownParams: BreakdownParams;
   breakdownRules: BreakdownRules;
-  /** How far back along the road the warning triangle is set down, m. */
+  /** How far back along the road the warning triangle is set down, m, and on a motorway. */
   triangleDistance: number;
+  motorwayTriangleDistance: number;
 }
 
 const FOG_SPEEDING_IDS = { minor: RULE_IDS.fogSpeedMinor, serious: RULE_IDS.fogSpeedSerious };
@@ -264,6 +266,7 @@ export function createDriveContext(
     triangleSeconds: breakdownRules.triangleMissing ? ruleParam(region, RULE_IDS.breakdownTriangleMissing, 'withinSeconds') : Infinity,
   };
   const triangleDistance = breakdownRules.triangle ? ruleParam(region, RULE_IDS.breakdownTriangle, 'distanceM') : 100;
+  const motorwayTriangleDistance = breakdownRules.triangle ? ruleParam(region, RULE_IDS.breakdownTriangle, 'motorwayDistanceM') : 200;
   const emergencyStopRules: EmergencyStopRules = {
     stopped: isRuleEnabled(region, RULE_IDS.emergencyStopped),
     collision: isRuleEnabled(region, RULE_IDS.obstacleCollision),
@@ -504,8 +507,26 @@ export function createDriveContext(
     breakdownParams,
     breakdownRules,
     triangleDistance,
+    motorwayTriangleDistance,
     tunnelRules: { reward: isRuleEnabled(region, RULE_IDS.tunnelLowBeam), missing: isRuleEnabled(region, RULE_IDS.tunnelLowBeamMissing) },
   };
+}
+
+/**
+ * Where the warning triangle goes for a car stopped here: back along the nearest lane its way (a car
+ * lane, or the hard shoulder it stands on), further on a motorway.
+ */
+function breakdownTriangleSpot(ctx: DriveContext, car: CarState): Vec2 | null {
+  let best: { lane: Lane; d: number } | null = null;
+  for (const lane of ctx.world.lanes) {
+    if (lane.kind !== 'car' && lane.kind !== 'shoulder') continue;
+    const proj = projectOnPolyline(car, lane.points);
+    if (!proj || Math.abs(angleDiff(proj.heading, car.heading)) > Math.PI / 2) continue;
+    if (!best || proj.distance < best.d) best = { lane, d: proj.distance };
+  }
+  if (!best) return null;
+  const distance = best.lane.motorway ? ctx.motorwayTriangleDistance : ctx.triangleDistance;
+  return triangleSpot(best.lane, car, distance, ctx.region.drivingSide);
 }
 
 /** Where the warning triangle goes: `distance` m back along the car's lane, near its kerb edge. */
@@ -950,7 +971,7 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
             atSide: stopped && atRoadSide(ctx.world, ctx.graph, ctx.region.drivingSide, car, junction !== null),
             hazardLightsOn: hazardLightsSince !== null,
             triangleTap: input.triangleTap ?? false,
-            triangleSpot: input.triangleTap && lane ? triangleSpot(lane.lane, car, ctx.triangleDistance, ctx.region.drivingSide) : null,
+            triangleSpot: input.triangleTap ? breakdownTriangleSpot(ctx, car) : null,
           },
           ctx.breakdownParams,
           ctx.breakdownRules,
