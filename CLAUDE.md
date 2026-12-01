@@ -332,7 +332,6 @@ indicator (late if switched on mid-crossing). Staying on a line longer than
   not be used (§9a Abs. 1); leaving is judged as a turn (indicator in good
   time, clean-turn reward); passing an arm is straight on. Navigation says
   which exit to take (counting arms you can leave by)
-- **Parking:** parallel and reverse
 - **Collision with a pedestrian or vehicle:** critical fault, run ends
 - **Motorway** (`src/core/rules/motorway.ts`): merging from the acceleration
   lane gives way to traffic on the motorway (§18 Abs. 3); no overtaking on
@@ -382,8 +381,11 @@ build on each other. Each level has **3 routes** of increasing difficulty.
 | 5 | Environmental protection (Umweltschutz) | eco-driving: smooth acceleration, coasting to red lights, no idling, environmental zone signs; fuel meter in HUD |
 | 6 | Technology (Technik) | warning lights while driving (pull over safely), headlights in tunnel or at dusk, emergency braking |
 | 7 | Rules for operating vehicles (Vorschriften über den Betrieb der Fahrzeuge) | pre-drive check, breakdown procedure (hazard lights, warning triangle) |
-| 8 | Driver fitness (Eignung und Befähigung von Kraftfahrern) | fatigue breaks, ignoring a ringing phone, night driving, not driving after drinking |
 | → | Exam practice | random route mixing rules from all levels |
+
+Not planned (a top-down game can't teach them well): parking (parallel and
+reverse) and the theory test's driver-fitness topic (Eignung und Befähigung:
+fatigue, phone, alcohol). Don't add them back without asking.
 
 The specific rules behind each level still follow "Do not invent traffic
 rules": anything unverified gets a `TODO(rules):` instead.
@@ -392,7 +394,9 @@ Supporting systems:
 
 - **Hazard events** (level 4): scripted, deterministic events placed on a
   route. They are lessons, not chaos; normal AI traffic still obeys the rules.
-- **Decision moments** (levels 6 to 8): the sim pauses and the player picks
+- **Decision moments** (levels 6 and 7, only for what can't be driven):
+  prefer things the player does with the car (hazard lights on the Up
+  arrow, pulling over, stopping the engine). Otherwise the sim pauses and the player picks
   one of 2 or 3 options (for example "Your phone rings: answer / ignore /
   pull over"). Each option maps to a `RuleEvent`. Options and outcomes come
   from region config.
@@ -414,7 +418,7 @@ the maximum; the percentage is capped at 100 %.
 **Stars:** 1 star at 70 %, 2 at 85 %, 3 at 95 %. Replays keep the best result.
 
 **Unlocking:** passing a route unlocks the next route; passing all 3 routes
-unlocks the next level; passing all 8 levels unlocks exam practice.
+unlocks the next level; passing all 7 levels unlocks exam practice.
 
 **Exam practice** is stricter: no critical fault, **no** serious fault, and at
 least **80 %**.
@@ -452,7 +456,7 @@ After V1:
 
 - Hazard event system and level 4
 - Eco meter and level 5
-- Decision moments and levels 6 to 8
+- Levels 6 and 7 (with decision moments where needed)
 - Exam practice
 - Roundabouts, multi-lane roads and highway routes, added to the levels where
   they fit

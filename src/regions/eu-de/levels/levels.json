@@ -1,5 +1,5 @@
 {
-  "_comment": "Levels 6-8 have no routes yet (shown as coming soon).",
+  "_comment": "Levels 6-7 have no routes yet (shown as coming soon). Driver fitness (theory-test topic 8) is not planned.",
   "routesPerLevel": 3,
   "levels": [
     {
@@ -107,12 +107,6 @@
       "id": "L7",
       "number": 7,
       "topicKey": "level.7.topic",
-      "routes": []
-    },
-    {
-      "id": "L8",
-      "number": 8,
-      "topicKey": "level.8.topic",
       "routes": []
     }
   ]

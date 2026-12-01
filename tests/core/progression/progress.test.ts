@@ -35,7 +35,7 @@ const passAll = (p: Progress, ids: string[]) => ids.reduce((acc, id) => recordRu
 describe('levels.json', () => {
   it('eu-de parses, and every route map exists', () => {
     const config = parseLevelsConfig(euDeLevels);
-    expect(config.levels).toHaveLength(8);
+    expect(config.levels).toHaveLength(7);
     for (const route of config.levels.flatMap((l) => l.routes)) {
       expect(MAP_NAMES.has(route.map), route.map).toBe(true);
     }

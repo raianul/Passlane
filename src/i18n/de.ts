@@ -87,7 +87,6 @@ export const de: Record<StringKey, string> = {
   'level.5.topic': 'Umweltschutz',
   'level.6.topic': 'Technik',
   'level.7.topic': 'Vorschriften über den Betrieb der Fahrzeuge',
-  'level.8.topic': 'Eignung und Befähigung von Kraftfahrern',
   'fault.speed.over-minor': 'Geschwindigkeit überschritten',
   'fault.speed.over-serious': 'Geschwindigkeit deutlich überschritten',
   'why.speed.over-minor': 'Halte dich an das Tempolimit: innerorts 50 km/h, außerorts 100 km/h und was Zeichen oder Zonen anzeigen (StVO §3 Abs. 3, Zeichen 274).',

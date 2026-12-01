@@ -85,7 +85,6 @@ export const en = {
   'level.5.topic': 'Environmental protection',
   'level.6.topic': 'Technology',
   'level.7.topic': 'Operating vehicles',
-  'level.8.topic': 'Driver fitness',
   'fault.speed.over-minor': 'Drove over the speed limit',
   'fault.speed.over-serious': 'Drove well over the speed limit',
   'why.speed.over-minor': 'Keep to the limit: 50 km/h in town, 100 km/h outside, and what signs or zones show (StVO §3 Abs. 3, Zeichen 274).',
