@@ -18,12 +18,16 @@ import {
   TEX_BRAKE_LIGHTS,
   TEX_INDICATOR_LEFT,
   TEX_INDICATOR_RIGHT,
+  TEX_BUS,
+  TEX_BUS_HAZARD,
+  TEX_CHILD,
   TEX_CYCLIST,
   TEX_PEDESTRIAN,
   TEX_PLAYER_CAR,
   trafficTexture,
 } from '../render/textures';
 import type { VehicleState } from '../../core/sim/traffic';
+import { hazardActors } from '../../core/events/hazards';
 import { createSignalViews, drawSigns, type SignalViews } from '../render/junctionControl';
 import { drawWorld } from '../render/worldRenderer';
 
@@ -54,13 +58,17 @@ export class DriveScene extends Phaser.Scene {
   /** Other traffic: body, brake lights and indicators per vehicle, and the state before the last step. */
   private vehicleSprites: {
     body: Phaser.GameObjects.Image;
-    /** A cyclist: no brake lights or indicators. */
+    /** A cyclist or a bus: no car brake-light or indicator overlays. */
     bike: boolean;
+    /** A bus's hazard lights, when they are on. */
+    hazard: Phaser.GameObjects.Image | null;
     brake: Phaser.GameObjects.Image;
     ind: Record<IndicatorSide, Phaser.GameObjects.Image>;
   }[] = [];
   private prevVehicles: VehicleState[] = [];
   private pedestrianSprites: Phaser.GameObjects.Image[] = [];
+  private hazardGfx!: Phaser.GameObjects.Graphics;
+  private childSprites = new Map<string, Phaser.GameObjects.Image>();
   private signalViews!: SignalViews;
   /** Signs and lights: kept the same size on screen when the camera zooms out, so they stay readable. */
   private symbols: (Phaser.GameObjects.Container | Phaser.GameObjects.Graphics)[] = [];
@@ -98,15 +106,23 @@ export class DriveScene extends Phaser.Scene {
     this.symbols = [...signs, ...this.signalViews.objects];
     this.pedestrianSprites = this.drive.pedestrians.map(() => this.add.image(0, 0, TEX_PEDESTRIAN).setVisible(false));
     this.prevVehicles = this.drive.vehicles;
-    this.vehicleSprites = this.drive.vehicles.map((_, i) => ({
-      body: this.add.image(0, 0, this.ctx.vehiclePlans[i]?.spec.kind === 'bike' ? TEX_CYCLIST : trafficTexture(i)).setVisible(false),
-      bike: this.ctx.vehiclePlans[i]?.spec.kind === 'bike',
-      brake: this.add.image(0, 0, TEX_BRAKE_LIGHTS).setVisible(false),
-      ind: {
-        left: this.add.image(0, 0, TEX_INDICATOR_LEFT).setVisible(false),
-        right: this.add.image(0, 0, TEX_INDICATOR_RIGHT).setVisible(false),
-      },
-    }));
+    this.vehicleSprites = this.drive.vehicles.map((_, i) => {
+      const spec = this.ctx.vehiclePlans[i]?.spec;
+      const kind = spec?.kind ?? 'car';
+      return {
+        body: this.add.image(0, 0, kind === 'bike' ? TEX_CYCLIST : kind === 'bus' ? TEX_BUS : trafficTexture(i)).setVisible(false),
+        bike: kind !== 'car',
+        hazard: kind === 'bus' && spec?.hazardLights ? this.add.image(0, 0, TEX_BUS_HAZARD).setVisible(false) : null,
+        brake: this.add.image(0, 0, TEX_BRAKE_LIGHTS).setVisible(false),
+        ind: {
+          left: this.add.image(0, 0, TEX_INDICATOR_LEFT).setVisible(false),
+          right: this.add.image(0, 0, TEX_INDICATOR_RIGHT).setVisible(false),
+        },
+      };
+    });
+    // Hazards: balls and opening doors are drawn each frame; children are sprites.
+    this.hazardGfx = this.add.graphics();
+    this.childSprites = new Map(this.ctx.world.hazards.filter((h) => h.type !== 'door').map((h) => [h.id, this.add.image(0, 0, TEX_CHILD).setVisible(false)]));
     this.carSprite = this.add.image(0, 0, TEX_PLAYER_CAR);
     this.brakeSprite = this.add.image(0, 0, TEX_BRAKE_LIGHTS).setVisible(false);
     this.indicatorSprites = {
@@ -214,6 +230,8 @@ export class DriveScene extends Phaser.Scene {
       this.pedestrianSprites[i]?.setVisible(visible).setPosition(toPx(ped.position.x), toPx(ped.position.y)).setRotation(ped.heading);
     });
 
+    this.renderHazards();
+
     const up = lerpAngle(this.prevUpHeading, this.drive.camera.upHeading, alpha);
     const cam = this.cameras.main;
     cam.setRotation(cameraRotationFor(up));
@@ -243,7 +261,30 @@ export class DriveScene extends Phaser.Scene {
       for (const side of ['left', 'right'] as const) {
         sprites.ind[side].setVisible(visible && !sprites.bike && blinkOn && v.indicator === side).setPosition(vx, vy).setRotation(h);
       }
+      sprites.hazard?.setVisible(visible && blinkOn).setPosition(vx, vy).setRotation(h);
     });
+  }
+
+  /** Balls, opening doors and children of the scripted hazards. */
+  private renderHazards(): void {
+    const actors = hazardActors(this.drive.hazards, this.ctx.hazards, this.drive.time);
+    const g = this.hazardGfx.clear();
+    for (const d of actors.doors) {
+      g.fillStyle(0x2b2f36);
+      g.fillPoints(d.polygon.map((p) => ({ x: toPx(p.x), y: toPx(p.y) }) as Phaser.Math.Vector2), true);
+    }
+    for (const b of actors.balls) {
+      g.fillStyle(0xffffff);
+      g.fillCircle(toPx(b.x), toPx(b.y), toPx(0.35));
+      g.fillStyle(0xd9534f);
+      g.fillCircle(toPx(b.x), toPx(b.y), toPx(0.22));
+    }
+    const scale = symbolScaleFor(this.viewZoom);
+    for (const [id, sprite] of this.childSprites) {
+      const c = actors.children.find((ch) => ch.id === id);
+      sprite.setVisible(c !== undefined);
+      if (c) sprite.setPosition(toPx(c.position.x), toPx(c.position.y)).setRotation(c.heading).setScale(scale);
+    }
   }
 
   private indicatorLit(): IndicatorSide | null {

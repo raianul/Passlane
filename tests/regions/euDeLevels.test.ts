@@ -39,6 +39,8 @@ const STOP = 'sign.stop-correct';
 /** A bonus outside the route's maximum (it depends on the light when the car arrives). */
 const RED = 'signal.stopped-at-red';
 const BONUSES = [RED];
+const HAZARD = 'hazard.reacted';
+const BUS = 'bus.passed-carefully';
 
 interface RouteExpectation {
   /** Rewards a careful drive earns, in order: they are also the route's maximum. */
@@ -51,6 +53,9 @@ interface RouteExpectation {
   pedestrianCrossings?: number;
   /** Junctions without priority signs (give way to the right). */
   unsignedJunctions?: boolean;
+  /** Scripted hazards and buses at their stop (level 4). */
+  hazards?: number;
+  buses?: number;
 }
 
 // Difficulty grows within each level: more turns, lane changes, traffic and signs.
@@ -73,6 +78,9 @@ const EXPECTED: Record<string, RouteExpectation> = {
   'l3-r1': { rewards: [TURN, TURN, TURN, TURN], laneChanges: 0, signs: ['speed-zone', 'give-way'], unsignedJunctions: true },
   'l3-r2': { rewards: [TURN, TURN, TURN, TURN], laneChanges: 0, signs: ['priority-road', 'give-way'], pedestrianCrossings: 2, unsignedJunctions: true },
   'l3-r3': { rewards: [RED, TURN, TURN], laneChanges: 1, signs: ['give-way'], signals: true, pedestrianCrossings: 1 },
+  'l4-r1': { rewards: [TURN, HAZARD, STOP, TURN], laneChanges: 0, signs: ['speed-zone', 'play-street', 'stop'], hazards: 1 },
+  'l4-r2': { rewards: [HAZARD, BUS, HAZARD], laneChanges: 0, signs: [], signals: true, hazards: 2, buses: 1 },
+  'l4-r3': { rewards: [TURN, HAZARD, TURN], laneChanges: 1, signs: ['town'], hazards: 1 },
 };
 
 /** Sign types standing beside the driver's path that the driver can see (not facing away). */
@@ -98,8 +106,8 @@ function signsAlong(ctx: ReturnType<typeof careful>['ctx'], plan: ReturnType<typ
 describe('EU-DE levels', () => {
   const built = config.levels.filter((l) => l.routes.length > 0);
 
-  it('levels 1 to 3 are built, each route on its own map', () => {
-    expect(built.map((l) => l.number)).toEqual([1, 2, 3]);
+  it('levels 1 to 4 are built, each route on its own map', () => {
+    expect(built.map((l) => l.number)).toEqual([1, 2, 3, 4]);
     for (const l of built) {
       expect(l.routes.map((r) => r.map)).toEqual([1, 2, 3].map((k) => `l${l.number}-r${k}`));
       for (const r of l.routes) expect(mapText(r.map)).toBeDefined();
@@ -124,6 +132,8 @@ describe('EU-DE levels', () => {
           expect(ctx.world.crossings.filter((c) => c.type === 'junction')).toHaveLength(want.pedestrianCrossings ?? 0);
           const unsigned = driver.plan.holds.some((h) => h.priority === 'give-way-right');
           expect(unsigned).toBe(want.unsignedJunctions ?? false);
+          expect(ctx.world.hazards).toHaveLength(want.hazards ?? 0);
+          expect(ctx.world.vehicles.filter((v) => v.kind === 'bus' && v.hazardLights)).toHaveLength(want.buses ?? 0);
         });
 
         if (level.number === 1) {

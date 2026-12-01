@@ -8,6 +8,9 @@ export const TEX_INDICATOR_LEFT = 'car-indicator-left';
 export const TEX_INDICATOR_RIGHT = 'car-indicator-right';
 export const TEX_PEDESTRIAN = 'pedestrian';
 export const TEX_CYCLIST = 'cyclist';
+export const TEX_BUS = 'bus';
+export const TEX_BUS_HAZARD = 'bus-hazard-lights';
+export const TEX_CHILD = 'child';
 
 /** Body and roof colours for other traffic (the player's car is blue). */
 const TRAFFIC_COLORS: readonly (readonly [number, number])[] = [
@@ -41,6 +44,42 @@ function drawCarBody(g: Phaser.GameObjects.Graphics, w: number, h: number, body:
   g.fillStyle(0x8a2020);
   g.fillRect(1, h * 0.1, 3, h * 0.2);
   g.fillRect(1, h * 0.7, 3, h * 0.2);
+}
+
+/** A bus seen from above, pointing to +x, and an overlay with its four hazard lights lit. Size in meters. */
+export function createBusTextures(scene: Phaser.Scene, length: number, width: number): void {
+  const w = Math.round(toPx(length));
+  const h = Math.round(toPx(width));
+  const g = scene.make.graphics({}, false);
+  g.fillStyle(0xf2c12e);
+  g.fillRoundedRect(0, 0, w, h, 6);
+  g.fillStyle(0xdba912);
+  g.fillRect(w * 0.06, h * 0.12, w * 0.88, h * 0.76);
+  // Roof hatches and the windscreen at the front (+x).
+  g.fillStyle(0x3a3f4a);
+  g.fillRect(w * 0.9, h * 0.1, w * 0.07, h * 0.8);
+  g.fillStyle(0xc9a10f);
+  for (const x of [0.25, 0.5, 0.72]) g.fillRect(w * x, h * 0.3, w * 0.08, h * 0.4);
+  g.generateTexture(TEX_BUS, w, h);
+  g.clear();
+  const lamp = Math.max(6, h * 0.2);
+  g.fillStyle(0xffb020);
+  for (const [x, y] of [[0, 0], [w - lamp, 0], [0, h - lamp], [w - lamp, h - lamp]] as const) g.fillRect(x, y, lamp, lamp);
+  g.generateTexture(TEX_BUS_HAZARD, w, h);
+  g.destroy();
+}
+
+/** A child seen from above, facing +x: a smaller figure in a bright jacket. `radius` in meters. */
+export function createChildTexture(scene: Phaser.Scene, radius: number): void {
+  const size = Math.round(toPx(radius * 2));
+  const c = size / 2;
+  const g = scene.make.graphics({}, false);
+  g.fillStyle(0x2f9e44);
+  g.fillEllipse(c, c, size * 0.5, size * 0.85);
+  g.fillStyle(0xe8b04b);
+  g.fillCircle(c + size * 0.04, c, size * 0.2);
+  g.generateTexture(TEX_CHILD, size, size);
+  g.destroy();
 }
 
 /** A cyclist seen from above, riding towards +x: wheels and frame, rider's shoulders and head. Size in meters. */

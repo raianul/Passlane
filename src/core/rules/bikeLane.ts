@@ -1,5 +1,5 @@
 import { projectOnPolyline, type Vec2 } from '../geometry';
-import { isCarLane, type Lane } from '../world/world';
+import { isBikeLane, type Lane } from '../world/world';
 import { RULE_IDS, type RuleHit } from './types';
 
 /**
@@ -28,7 +28,7 @@ export const INITIAL_BIKE_LANE_STATE: BikeLaneState = { since: null, reported: f
 /** The bike lane a point lies in, or null. */
 export function bikeLaneAt(lanes: readonly Lane[], p: Vec2): Lane | null {
   for (const lane of lanes) {
-    if (isCarLane(lane)) continue;
+    if (!isBikeLane(lane)) continue;
     const proj = projectOnPolyline(p, lane.points);
     if (!proj || proj.distance > lane.width / 2) continue;
     const beforeStart = proj.segment === 0 && proj.t <= 0;

@@ -56,7 +56,7 @@ export function drawWorld(scene: Phaser.Scene, world: World): Phaser.GameObjects
   for (const m of world.markings) drawMarking(g, m);
   // Bicycle pictograms along bike lanes, lying along the lane (wheels one behind the other).
   for (const lane of world.lanes) {
-    if (lane.kind === 'car') continue;
+    if (lane.kind !== 'cycle-lane' && lane.kind !== 'protective-strip') continue;
     const total = polylineLength(lane.points);
     for (let d = 15; d < total - 5; d += BIKE_PICTOGRAM_EVERY_M) {
       const p = pointAtDistance(lane.points, d);

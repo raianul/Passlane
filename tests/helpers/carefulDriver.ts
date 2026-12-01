@@ -9,6 +9,8 @@ import type { JunctionPriority } from '../../src/core/world/world';
 import { trafficAtJunction, type DriveContext, type DriveState, type DriveInput } from '../../src/core/sim/drive';
 import type { IndicatorSide } from '../../src/core/sim/indicator';
 import type { PedestrianState } from '../../src/core/sim/pedestrian';
+import { dangerPoint, hazardActors } from '../../src/core/events/hazards';
+import type { HazardSpec } from '../../src/core/world/world';
 import type { LaneGroup } from '../../src/core/world/graph';
 import { laneAt } from '../../src/core/world/queries';
 import { bikeLaneAt } from '../../src/core/rules/bikeLane';
@@ -334,6 +336,33 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
         if (stopDone && clear && !red && !pedestrians && holdPoint - s < 6) hs.go = true;
         else if (!stopDone || !clear || red || pedestrians) target = Math.min(target, brakeFrom(0, holdPoint - s));
       }
+
+      // Level 4 hazards: once one has started, be down to well under the safe speed at its danger
+      // point; a child standing in the way is waited for.
+      const actors = hazardActors(state.hazards, ctx.hazards, state.time);
+      state.hazards.forEach((h, i) => {
+        if (h.phase !== 'active') return;
+        const p = dangerPoint(ctx.hazards.specs[i] as HazardSpec, ctx.hazards);
+        const ps = progress(plan, p, s);
+        if (dist(p, pointAlong(plan.path, plan.cum, ps)) > 8) return;
+        const d = ps - s;
+        if (d > -2 && d < 80) target = Math.min(target, brakeFrom(ctx.hazardParams.safeSpeed * 0.6, d - ctx.carParams.length / 2 - 4));
+      });
+      for (const c of actors.children) {
+        const cs = progress(plan, c.position, s);
+        const lateral = dist(c.position, pointAlong(plan.path, plan.cum, cs));
+        if (lateral < ctx.carParams.width / 2 + 0.8 && cs > s) target = Math.min(target, brakeFrom(0, cs - s - ctx.carParams.length / 2 - 3));
+      }
+      // A bus at its stop with hazard lights: walking pace from before drawing level until past it.
+      state.vehicles.forEach((v, i) => {
+        const plan_ = ctx.vehiclePlans[i];
+        if (!plan_ || plan_.spec.kind !== 'bus' || !plan_.spec.parked || !plan_.spec.hazardLights) return;
+        const vs = progress(plan, v, s);
+        if (dist(v, pointAlong(plan.path, plan.cum, vs)) > 9) return;
+        const reach = (plan_.body.length + ctx.carParams.length) / 2 + 3;
+        const walk = ctx.busStopParams.maxSpeed * 0.5;
+        if (vs - s < reach + 40 && vs - s > -reach) target = Math.min(target, brakeFrom(walk, vs - s - reach));
+      });
 
       // Someone on (or about to step onto) a junction crossing ahead: stop before it, also mid-turn.
       for (const c of plan.crossings) {

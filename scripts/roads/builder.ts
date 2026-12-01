@@ -43,6 +43,8 @@ export interface RoadOptions {
    * (`protective-strip`, dashed line).
    */
   bike?: BikeLaneKind;
+  /** A parking strip along the kerb of each direction (outside the bike lane, if any). */
+  parking?: boolean;
 }
 
 export type BikeLaneKind = 'cycle-lane' | 'protective-strip';
@@ -52,6 +54,8 @@ export type BikeLaneKind = 'cycle-lane' | 'protective-strip';
  * Radfahrstreifen about 1.85 m, Schutzstreifen about 1.5 m); game geometry, not a rule.
  */
 const BIKE_WIDTH: Record<BikeLaneKind, number> = { 'cycle-lane': 1.85, 'protective-strip': 1.5 };
+/** Width of a parking strip along the kerb, m. Game geometry, not a rule. */
+const PARKING_WIDTH = 2.2;
 
 export type JunctionControl =
   | { type: 'signals'; greenSeconds: number; groups: Readonly<Record<string, string>> }
@@ -67,11 +71,14 @@ export type JunctionControl =
 export type PrioritySign = 'priority-junction' | 'priority-road' | 'none';
 
 export interface VehicleOptions {
-  /** A car (default) or a cyclist; a cyclist rides bike lanes where the path uses them. */
-  kind?: 'car' | 'bike';
+  /** A car (default), a cyclist (rides bike lanes where the path uses them) or a bus. */
+  kind?: 'car' | 'bike' | 'bus';
+  /** Stands where it is all drive long (parked, or a bus at its stop). */
+  parked?: boolean;
+  hazardLights?: boolean;
   /** Lanes to drive, as [road, direction, lane index (1 = next to the centre line)]. */
   /** Lanes to drive, as [road, direction, lane index (1 = next to the centre line) or 'bike' for the bike lane]. */
-  path: readonly (readonly [string, Dir, number | 'bike'])[];
+  path: readonly (readonly [string, Dir, number | 'bike' | 'parking'])[];
   /** Start distance along the first lane, m. */
   at: number;
   /** Desired speed, in the map's speed unit. */
@@ -242,6 +249,7 @@ interface Road {
   /** Zebra gaps in the centre markings, as distances along `center`. */
   gaps: [number, number][];
   bike: BikeLaneKind | null;
+  parking: boolean;
 }
 
 interface TiledProp {
@@ -272,6 +280,10 @@ export class MapBuilder {
   }[] = [];
   private readonly strollers: { id: string; road: string; side: 'left' | 'right'; from: number; to: number; triggerDistance: number }[] = [];
   private readonly vehicles: { id: string; o: VehicleOptions }[] = [];
+  private readonly hazards: (
+    | { id: string; type: 'ball' | 'runner'; road: string; dir: Dir; at: number; triggerDistance: number; ballRoll: number }
+    | { id: string; type: 'door'; parkedId: string; triggerDistance: number }
+  )[] = [];
   private routePoints: { name: string; road: string; dir: Dir; lane: number; at: number }[] = [];
   private readonly avoided: string[] = [];
 
@@ -306,6 +318,7 @@ export class MapBuilder {
       cutEnd: 0,
       gaps: [],
       bike: o.bike ?? null,
+      parking: o.parking ?? false,
     });
     return this;
   }
@@ -387,6 +400,35 @@ export class MapBuilder {
     return this;
   }
 
+  /** A car (or bus) standing in the parking strip of `dir`, `at` m along it, all drive long. */
+  parked(id: string, road: string, dir: Dir, at: number, o: { kind?: 'car' | 'bus'; hazardLights?: boolean } = {}): this {
+    if (!this.getRoad(road).parking) throw new Error(`parked "${id}": road "${road}" has no parking strip`);
+    return this.vehicle(id, { path: [[road, dir, 'parking']], at, speed: 0, parked: true, kind: o.kind ?? 'car', ...(o.hazardLights ? { hazardLights: true } : {}) });
+  }
+
+  /**
+   * A ball rolls into the road and a child runs after it, from the pavement
+   * on the kerb side of `dir`, `at` m along the road; the child stops 1 m into
+   * the lane. It starts when the player is within `triggerDistance`.
+   */
+  ball(id: string, road: string, dir: Dir, at: number, triggerDistance: number, ballRoll = 10): this {
+    this.hazards.push({ id, type: 'ball', road, dir, at, triggerDistance, ballRoll });
+    return this;
+  }
+
+  /** A child runs into the road from the kerb side of `dir` (e.g. from behind a bus at its stop), stopping 1 m into the lane. */
+  runner(id: string, road: string, dir: Dir, at: number, triggerDistance: number): this {
+    this.hazards.push({ id, type: 'runner', road, dir, at, triggerDistance, ballRoll: 0 });
+    return this;
+  }
+
+  /** The road-side door of the parked car `parkedId` opens when the player is within `triggerDistance`. */
+  door(id: string, parkedId: string, triggerDistance: number): this {
+    if (!this.vehicles.some((v) => v.id === parkedId && v.o.parked)) throw new Error(`door "${id}": "${parkedId}" is not parked`);
+    this.hazards.push({ id, type: 'door', parkedId, triggerDistance });
+    return this;
+  }
+
   vehicle(id: string, o: VehicleOptions): this {
     this.vehicles.push({ id, o });
     return this;
@@ -419,8 +461,8 @@ export class MapBuilder {
   // --- Derived geometry ---
 
   /** Lane name: road, direction, index (1 = next to the centre line). */
-  static laneName(road: string, dir: Dir, index: number | 'bike'): string {
-    if (index === 'bike') return `${road}-${dir}-bike`;
+  static laneName(road: string, dir: Dir, index: number | 'bike' | 'parking'): string {
+    if (index === 'bike' || index === 'parking') return `${road}-${dir}-${index}`;
     return `${road}-${dir}-${index}`;
   }
 
@@ -447,7 +489,7 @@ export class MapBuilder {
   /** Offsets (right of fwd) of the road edges: [left, right]. */
   private edges(r: Road): [number, number] {
     const w = this.opts.laneWidth;
-    const bw = r.bike ? BIKE_WIDTH[r.bike] : 0;
+    const bw = (r.bike ? BIKE_WIDTH[r.bike] : 0) + (r.parking ? PARKING_WIDTH : 0);
     if (this.oneWay(r)) {
       // The bike lane is on the driving-side kerb.
       return [(-r.fwd * w) / 2 - (this.side < 0 ? bw : 0), (r.fwd * w) / 2 + (this.side > 0 ? bw : 0)];
@@ -469,6 +511,22 @@ export class MapBuilder {
     const edge = this.carEdge(r, dir);
     const pts = offset(this.trimmed(r), edge + (Math.sign(edge) * BIKE_WIDTH[r.bike as BikeLaneKind]) / 2);
     return dir === 'fwd' ? pts : pts.reverse();
+  }
+
+  /** Points of the parking strip for `dir`, in travel order: outside the bike lane, if any. */
+  private parkingPoints(r: Road, dir: Dir): V[] {
+    const edge = this.carEdge(r, dir);
+    const out = Math.sign(edge) * ((r.bike ? BIKE_WIDTH[r.bike] : 0) + PARKING_WIDTH / 2);
+    const pts = offset(this.trimmed(r), edge + out);
+    return dir === 'fwd' ? pts : pts.reverse();
+  }
+
+  /** Points of a lane by index, or the bike lane, or the parking strip. */
+  private anyLanePoints(road: string, dir: Dir, lane: number | 'bike' | 'parking'): V[] {
+    const r = this.getRoad(road);
+    if (lane === 'bike') return this.bikeLanePoints(r, dir);
+    if (lane === 'parking') return this.parkingPoints(r, dir);
+    return this.lanePoints(road, dir, lane);
   }
 
   /** Offset of the driving-side kerb for traffic going `dir`. */
@@ -618,6 +676,16 @@ export class MapBuilder {
               prop('kind', 'string', r.bike),
               prop('width', 'float', BIKE_WIDTH[r.bike]),
               prop('index', 'int', n + 1),
+            ]),
+          );
+        }
+        if (r.parking && n > 0) {
+          lanes.push(
+            poly(`${r.id}-${dir}-parking`, '', this.parkingPoints(r, dir), [
+              prop('roadId', 'string', r.id),
+              prop('kind', 'string', 'parking'),
+              prop('width', 'float', PARKING_WIDTH),
+              prop('index', 'int', n + 2),
             ]),
           );
         }
@@ -883,14 +951,43 @@ export class MapBuilder {
     // Traffic.
     const vehicleObjs = this.vehicles.map(({ id, o }) => {
       const [road, dir, lane] = at0(o.path, 0);
-      const pts = lane === 'bike' ? this.bikeLanePoints(this.getRoad(road), dir) : this.lanePoints(road, dir, lane);
-      const start = pointAt(pts, o.at).p;
+      const start = pointAt(this.anyLanePoints(road, dir, lane), o.at).p;
       return point(id, '', start, [
         prop('lanes', 'string', o.path.map(([rd, d, i]) => MapBuilder.laneName(rd, d, i)).join(',')),
         prop('speed', 'float', o.speed),
-        ...(o.kind === 'bike' ? [prop('kind', 'string', 'bike')] : []),
+        ...(o.kind && o.kind !== 'car' ? [prop('kind', 'string', o.kind)] : []),
+        ...(o.parked ? [prop('parked', 'bool', true)] : []),
+        ...(o.hazardLights ? [prop('hazardLights', 'bool', true)] : []),
         ...(o.startSeconds === undefined ? [] : [prop('startSeconds', 'float', o.startSeconds)]),
         ...(o.triggerDistance === undefined ? [] : [prop('triggerDistance', 'float', o.triggerDistance)]),
+      ]);
+    });
+
+    // Hazards.
+    const hazardObjs = this.hazards.map((h) => {
+      if (h.type === 'door') {
+        const v = this.vehicles.find((x) => x.id === h.parkedId) as { id: string; o: VehicleOptions };
+        const [road, dir] = at0(v.o.path, 0);
+        const p = pointAt(this.anyLanePoints(road, dir, 'parking'), v.o.at).p;
+        // The road side of a car parked at the kerb: its left in right-hand traffic.
+        const side = this.side > 0 ? 'left' : 'right';
+        return point(h.id, 'door', p, [
+          prop('triggerDistance', 'float', h.triggerDistance),
+          prop('vehicle', 'string', h.parkedId),
+          prop('side', 'string', side),
+        ]);
+      }
+      const r = this.getRoad(h.road);
+      const { p, heading } = pointAt(r.center, h.at);
+      const across = (o: number) => P(p.x - Math.sin(heading) * o, p.y + Math.cos(heading) * o);
+      const kerb = this.kerb(r, h.dir);
+      const out = Math.sign(kerb);
+      const laneEdge = this.carEdge(r, h.dir);
+      // From the pavement, across any parking strip and bike lane, to 1 m inside the car lane.
+      const path = [across(kerb + out * (FOOTWAY_WIDTH / 2)), across(laneEdge), across(laneEdge - out * 1)];
+      return poly(h.id, h.type, path, [
+        prop('triggerDistance', 'float', h.triggerDistance),
+        ...(h.type === 'ball' ? [prop('ballRoll', 'float', h.ballRoll)] : []),
       ]);
     });
 
@@ -942,6 +1039,7 @@ export class MapBuilder {
         layer(8, 'signs', signs),
         layer(9, 'zones', zones),
         layer(10, 'vehicles', vehicleObjs),
+        layer(11, 'hazards', hazardObjs),
       ],
     };
   }

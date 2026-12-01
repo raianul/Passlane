@@ -10,10 +10,14 @@ import type { Vec2 } from '../geometry';
  * What a lane is for. Bike lanes are part of the roadway but not for cars:
  * `cycle-lane` is a Radfahrstreifen (Zeichen 237, solid line, cars must not
  * use it), `protective-strip` a Schutzstreifen (Zeichen 340 dashed line,
- * cars may cross it only when needed).
+ * cars may cross it only when needed). A `parking` lane is a strip along
+ * the kerb where cars park.
  */
-export type LaneKind = 'car' | 'cycle-lane' | 'protective-strip';
-export const LANE_KINDS: readonly LaneKind[] = ['car', 'cycle-lane', 'protective-strip'];
+export type LaneKind = 'car' | 'cycle-lane' | 'protective-strip' | 'parking';
+export const LANE_KINDS: readonly LaneKind[] = ['car', 'cycle-lane', 'protective-strip', 'parking'];
+
+/** A lane for cyclists (cars may not use it; the bike-lane rule judges it). */
+export const isBikeLane = (lane: Lane): boolean => lane.kind === 'cycle-lane' || lane.kind === 'protective-strip';
 
 export const isCarLane = (lane: Lane): boolean => lane.kind === 'car';
 
@@ -226,12 +230,16 @@ export interface PedestrianSpec {
  * Vehicles are deterministic and obey the rules (CLAUDE.md: no chaotic traffic).
  */
 /** Other traffic: cars, and bicycles ridden by cyclists. */
-export type VehicleKind = 'car' | 'bike';
-export const VEHICLE_KINDS: readonly VehicleKind[] = ['car', 'bike'];
+export type VehicleKind = 'car' | 'bike' | 'bus';
+export const VEHICLE_KINDS: readonly VehicleKind[] = ['car', 'bike', 'bus'];
 
 export interface VehicleSpec {
   id: string;
   kind: VehicleKind;
+  /** It stands where it is for the whole drive (parked, or a bus at its stop). */
+  parked: boolean;
+  /** Hazard warning lights on (a bus at a stop: pass at walking pace, StVO §20 Abs. 4). */
+  hazardLights: boolean;
   /** Lanes in driving order; consecutive lanes meet at a junction or end to start. */
   laneIds: string[];
   /** Where it starts: a point on the first lane. */
@@ -247,6 +255,29 @@ export interface VehicleSpec {
 export interface Spawn {
   position: Vec2;
   heading: number;
+}
+
+export type HazardType = 'ball' | 'runner' | 'door';
+export const HAZARD_TYPES: readonly HazardType[] = ['ball', 'runner', 'door'];
+
+/**
+ * A scripted hazard: a lesson, not chaos (CLAUDE.md). It starts once the car
+ * is within `triggerDistance` of its danger point.
+ * - `ball`: a ball rolls into the road and a child runs after it, stopping in the lane.
+ * - `runner`: a child runs into the road (from behind a bus at its stop).
+ * - `door`: the door of a parked car opens into the lane.
+ */
+export interface HazardSpec {
+  id: string;
+  type: HazardType;
+  triggerDistance: number;
+  /** ball, runner: the child's path from the pavement to where they stop in the lane. */
+  childPath: Vec2[];
+  /** ball: how far the ball rolls on past the child's stop, m. */
+  ballRoll: number;
+  /** door: the parked vehicle, and the side of it whose door opens. */
+  vehicleId: string | null;
+  side: 'left' | 'right' | null;
 }
 
 /** The route to drive: via waypoints, in order, to the finish. Missing finish means free driving. */
@@ -274,6 +305,8 @@ export interface World {
   signs: Sign[];
   zones: Zone[];
   vehicles: VehicleSpec[];
+  /** Scripted hazards (level 4): a ball and a child, a child behind a bus, an opening door. */
+  hazards: HazardSpec[];
   spawn: Spawn;
   route: RouteSpec;
 }

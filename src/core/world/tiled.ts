@@ -13,6 +13,9 @@ import {
   type LaneKind,
   VEHICLE_KINDS,
   type VehicleKind,
+  HAZARD_TYPES,
+  type HazardSpec,
+  type HazardType,
   type CrossingType,
   type Junction,
   type JunctionPriority,
@@ -389,15 +392,40 @@ export function parseTiledMap(raw: unknown): World {
     if (typeof startSeconds !== 'number' || startSeconds < 0) fail(`${where}: startSeconds must be a number >= 0`);
     const kind = prop(obj.properties, 'kind') ?? 'car';
     if (!VEHICLE_KINDS.includes(kind as VehicleKind)) fail(`${where}: kind must be one of ${VEHICLE_KINDS.join(', ')}`);
+    const parked = prop(obj.properties, 'parked') === true;
     return {
       id: obj.name || `vehicle-${obj.id}`,
       kind: kind as VehicleKind,
+      parked,
+      hazardLights: prop(obj.properties, 'hazardLights') === true,
       laneIds,
       start: { x: obj.x / ppm, y: obj.y / ppm },
-      speed: speedFromDisplay(speedValue(obj.properties, where, 'speed'), speedUnit),
+      speed: parked ? 0 : speedFromDisplay(speedValue(obj.properties, where, 'speed'), speedUnit),
       startSeconds,
       triggerDistance: typeof trigger === 'number' ? trigger : null,
     };
+  });
+
+  const hazards: HazardSpec[] = objectLayer(layers, 'hazards', false).map((obj) => {
+    const where = objectLabel('hazards', obj);
+    const type = obj.type ?? obj.class;
+    if (!HAZARD_TYPES.includes(type as HazardType)) fail(`${where}: type must be one of ${HAZARD_TYPES.join(', ')} (got "${String(type)}")`);
+    const triggerDistance = numberProp(obj.properties, 'triggerDistance', where);
+    if (!(triggerDistance > 0)) fail(`${where}: triggerDistance must be positive`);
+    const base = { id: obj.name || `hazard-${obj.id}`, type: type as HazardType, triggerDistance, childPath: [] as Vec2[], ballRoll: 0, vehicleId: null, side: null };
+    if (type === 'door') {
+      const vehicleId = stringProp(obj.properties, 'vehicle', where);
+      const v = vehicles.find((x) => x.id === vehicleId);
+      if (!v || !v.parked) fail(`${where}: "${vehicleId}" is not a parked vehicle`);
+      const side = stringProp(obj.properties, 'side', where);
+      if (side !== 'left' && side !== 'right') fail(`${where}: side must be left or right`);
+      return { ...base, vehicleId, side };
+    }
+    const childPath = polylineOf('hazards', obj, ppm);
+    if (childPath.length < 2) fail(`${where}: needs a polyline: the child's path into the lane`);
+    const roll = prop(obj.properties, 'ballRoll') ?? 0;
+    if (typeof roll !== 'number' || roll < 0) fail(`${where}: ballRoll must be a number >= 0`);
+    return { ...base, childPath, ballRoll: type === 'ball' ? roll : 0 };
   });
 
   const routeObjects = objectLayer(layers, 'route', true);
@@ -421,5 +449,20 @@ export function parseTiledMap(raw: unknown): World {
   for (const id of avoidJunctions) if (!junctions.some((j) => j.id === id)) fail(`route start: "avoid" names no junction "${id}"`);
   const route = { waypoints, finish: finishObj ? toPoint(finishObj) : null, avoidJunctions };
 
-  return { width: widthPx / ppm, height: heightPx / ppm, lanes, markings, junctions, crossings, pedestrians, signals, signs, zones, vehicles, spawn, route };
+  return {
+    width: widthPx / ppm,
+    height: heightPx / ppm,
+    lanes,
+    markings,
+    junctions,
+    crossings,
+    pedestrians,
+    signals,
+    signs,
+    zones,
+    vehicles,
+    hazards,
+    spawn,
+    route,
+  };
 }

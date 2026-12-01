@@ -54,6 +54,8 @@ export interface TrafficParams {
   width: number;
   /** A cyclist: body size, m, and gentler acceleration and braking, m/s². */
   bike: { length: number; width: number; accel: number; comfortDecel: number };
+  /** A bus: body size, m. */
+  bus: { length: number; width: number };
 }
 
 export const DEFAULT_TRAFFIC_PARAMS: Readonly<TrafficParams> = {
@@ -71,6 +73,7 @@ export const DEFAULT_TRAFFIC_PARAMS: Readonly<TrafficParams> = {
   length: 4.3,
   width: 1.8,
   bike: { length: 1.8, width: 0.6, accel: 1, comfortDecel: 2 },
+  bus: { length: 12, width: 2.55 },
 };
 
 type Stop = { kind: 'signal'; signalId: string; s: number } | { kind: 'stop-sign'; s: number; junction: Vec2[] };
@@ -175,7 +178,12 @@ export function planVehicles(
       };
       return [{ junctionId: junction.id, priority: junction.priority, s0: span.s0, s1: span.s1, move }];
     });
-    const body = spec.kind === 'bike' ? { length: params.bike.length, width: params.bike.width } : { length: params.length, width: params.width };
+    const body =
+      spec.kind === 'bike'
+        ? { length: params.bike.length, width: params.bike.width }
+        : spec.kind === 'bus'
+          ? { ...params.bus }
+          : { length: params.length, width: params.width };
     return { spec, path, startS: start?.s ?? 0, stops: stops.sort((a, b) => a.s - b.s), zebras: zebraStops, junctions: vehicleJunctions, body };
   });
 }
@@ -260,6 +268,8 @@ export function stepTraffic(
   return vehicles.map((v, i) => {
     const plan = plans[i] as VehiclePlan;
     if (v.phase === 'done') return v;
+    // Parked (or a bus at its stop): there from the start, never moving.
+    if (plan.spec.parked) return v.phase === 'driving' ? v : { ...v, phase: 'driving', speed: 0 };
     if (v.phase === 'waiting') {
       const due = time >= plan.spec.startSeconds;
       const near = plan.spec.triggerDistance === null || dist(player, plan.spec.start) <= plan.spec.triggerDistance;

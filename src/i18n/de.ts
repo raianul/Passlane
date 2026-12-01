@@ -138,4 +138,10 @@ export const de: Record<StringKey, string> = {
   'why.collision.cyclist': 'Niemand darf geschädigt oder gefährdet werden (StVO §1 Abs. 2).',
   'why.overtaking.cyclist-distance': 'Radfahrende innerorts mit mindestens 1,5 m und außerorts mit mindestens 2 m Seitenabstand überholen; reicht der Platz nicht, dahinter bleiben (StVO §5 Abs. 4).',
   'hud.status.ready': 'Bestehensgrenze {percent} %',
+  'reward.hazard.reacted': 'Rechtzeitig abgebremst',
+  'fault.hazard.no-reaction': 'Bei einer Gefahr nicht abgebremst',
+  'why.hazard.no-reaction': 'Wo ein Kind oder eine sich öffnende Tür in den Weg geraten kann: Geschwindigkeit stark verringern und bremsbereit sein (StVO §3 Abs. 2a, §1 Abs. 2).',
+  'reward.bus.passed-carefully': 'Am haltenden Bus mit Schrittgeschwindigkeit vorbeigefahren',
+  'fault.bus.passed-too-fast': 'Zu schnell am haltenden Bus vorbeigefahren',
+  'why.bus.passed-too-fast': 'An einem Bus, der mit Warnblinklicht an der Haltestelle hält, nur mit Schrittgeschwindigkeit vorbeifahren, auch im Gegenverkehr: Fahrgäste können aussteigen (StVO §20 Abs. 4).',
 };

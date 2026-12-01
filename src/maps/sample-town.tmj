@@ -1819,6 +1819,17 @@
      ]
     }
    ]
+  },
+  {
+   "id": 11,
+   "name": "hazards",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": []
   }
  ]
 }

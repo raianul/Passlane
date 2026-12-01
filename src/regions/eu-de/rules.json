@@ -217,6 +217,28 @@
         "minTown": 1.5,
         "minRural": 2
       }
+    },
+    "hazard.reacted": {
+      "enabled": true,
+      "source": "Game reward, not a legal rule: slowed down for a hazard (a child, an opening door) in time (StVO §3 Abs. 2a, §1 Abs. 2)"
+    },
+    "hazard.no-reaction": {
+      "enabled": true,
+      "source": "StVO §3 Abs. 2a: towards children, drivers must reduce speed and be ready to brake so that they are not endangered; §1 Abs. 2: no one may be endangered. TODO(rules): safeSpeed (km/h, the speed to be down to near the danger point) is a game setting, and the severity (scoring.json: serious) a game choice; confirm with a driving instructor",
+      "params": {
+        "safeSpeed": 15
+      }
+    },
+    "bus.passed-carefully": {
+      "enabled": true,
+      "source": "Game reward, not a legal rule: passed a bus at its stop with hazard lights at walking pace (StVO §20 Abs. 4)"
+    },
+    "bus.passed-too-fast": {
+      "enabled": true,
+      "source": "StVO §20 Abs. 4: a bus standing at its stop with hazard warning lights on may be passed only at walking pace, also by oncoming traffic on the same carriageway. Walking pace is the region's play-street value. TODO(rules): toleranceKmh is a game setting, and the severity (scoring.json: serious) a game choice",
+      "params": {
+        "toleranceKmh": 3
+      }
     }
   }
 }

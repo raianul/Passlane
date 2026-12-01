@@ -129,8 +129,9 @@ export function lindenau(): MapBuilder {
   // --- Bahnhofstraße (north-south through the middle) ---
   b.road('bahnhof-n', { from: 'BN', to: 'M0' })
     .road('bahnhof-m', { from: 'M0', to: 'X' })
-    .road('bahnhof-s1', { from: 'X', to: 'SC' })
-    .road('bahnhof-s2', { from: 'SC', to: 'BS' });
+    // South of the lights: parking along both kerbs (and the school bus stop).
+    .road('bahnhof-s1', { from: 'X', to: 'SC', parking: true })
+    .road('bahnhof-s2', { from: 'SC', to: 'BS', parking: true });
 
   // --- Altstadt: one-way loop and the Lindenweg ---
   const oneWay = { lanes: { fwd: 1, rev: 0 } };
@@ -138,10 +139,10 @@ export function lindenau(): MapBuilder {
     .road('schlossgasse', { from: 'SN', to: 'N1', ...oneWay })
     .road('markt-e', { from: 'N1', to: 'M1', ...oneWay })
     .road('markt-w', { from: 'M1', to: 'M0', ...oneWay })
-    .road('lindenweg', { from: 'H3', to: 'N1' });
+    .road('lindenweg', { from: 'H3', to: 'N1', parking: true });
 
   // --- Schulviertel: the Schulstraße (Zone 30) bends into a play street down to the ring ---
-  b.road('schulstr', { from: 'SC', to: 'AS', via: [[820, 680], ...bend([820, 680], [900, 680], [900, 760], 10)] });
+  b.road('schulstr', { from: 'SC', to: 'AS', parking: true, via: [[820, 680], ...bend([820, 680], [900, 680], [900, 760], 10)] });
 
   // --- Westviertel grid (Zone 30, give way to the right) ---
   b.road('wv-w1', { from: 'WV1', to: 'G1' })

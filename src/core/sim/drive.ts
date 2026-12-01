@@ -47,6 +47,9 @@ import {
 import type { PriorityRules } from '../rules/priority';
 import { distanceAlong, pointInPolygon, polylineLength, projectOnPolyline } from '../geometry';
 import { INITIAL_NO_OVERTAKING_STATE, checkNoOvertaking, type NoOvertakingParams, type NoOvertakingState } from '../rules/noOvertaking';
+import { DEFAULT_HAZARD_TIMING, createHazards, hazardActors, stepHazards, type HazardContext, type HazardParams, type HazardState } from '../events/hazards';
+import { INITIAL_BUS_STOP_STATE, checkBusStops, type BusStopParams, type BusStopState } from '../rules/busStop';
+import { poseAt } from '../world/vehiclePath';
 import { INITIAL_BIKE_LANE_STATE, bikeLaneAt, checkBikeLane, type BikeLaneParams, type BikeLaneState } from '../rules/bikeLane';
 import {
   INITIAL_CYCLIST_PASSING_STATE,
@@ -170,6 +173,9 @@ export interface DriveContext {
   noOvertakingParams: NoOvertakingParams;
   bikeLaneParams: BikeLaneParams;
   cyclistPassingParams: CyclistPassingParams;
+  hazards: HazardContext;
+  hazardParams: HazardParams;
+  busStopParams: BusStopParams;
 }
 
 /** After leaving a junction, how long to wait for the car to settle in a lane before judging the turn, s. */
@@ -240,6 +246,10 @@ export function createDriveContext(
     drivingSide: region.drivingSide,
     zebrasWithPedestrians: zebras.filter((z) => world.pedestrians.some((p) => p.crossingId === z.crossing.id)),
     stopApproaches,
+    hazardPoints: world.hazards.map((h) =>
+      h.type === 'door' ? (world.vehicles.find((v) => v.id === h.vehicleId)?.start ?? { x: NaN, y: NaN }) : (h.childPath[h.childPath.length - 1] as Vec2),
+    ),
+    busPositions: world.vehicles.filter((v) => v.kind === 'bus' && v.parked && v.hazardLights).map((v) => v.start),
     rewardPoints: (ruleId) => {
       const entry = scoring.get(ruleId);
       return isRuleEnabled(region, ruleId) && entry?.severity === 'reward' ? entry.points : 0;
@@ -335,6 +345,25 @@ export function createDriveContext(
       oncomingGapSeconds: gapOf(RULE_IDS.turnOncomingFailed),
       bikeGapSeconds: gapOf(RULE_IDS.turnCyclistFailed),
     },
+    hazards: {
+      specs: world.hazards,
+      parked: new Map(
+        vehiclePlans
+          .filter((p) => p.spec.parked)
+          .map((p) => [p.spec.id, { ...poseAt(p.path, p.startS), ...p.body }] as const),
+      ),
+      timing: DEFAULT_HAZARD_TIMING,
+    },
+    hazardParams: {
+      safeSpeed: isRuleEnabled(region, RULE_IDS.hazardNoReaction)
+        ? speedFromDisplay(ruleParam(region, RULE_IDS.hazardNoReaction, 'safeSpeed'), region.speedUnit)
+        : Infinity,
+    },
+    busStopParams: {
+      maxSpeed:
+        region.speedLimits.playStreet +
+        (isRuleEnabled(region, RULE_IDS.busPassedTooFast) ? speedFromDisplay(ruleParam(region, RULE_IDS.busPassedTooFast, 'toleranceKmh'), region.speedUnit) : 0),
+    },
     cyclistPassingParams: isRuleEnabled(region, RULE_IDS.cyclistPassingDistance)
       ? {
           minTown: ruleParam(region, RULE_IDS.cyclistPassingDistance, 'minTown'),
@@ -413,6 +442,8 @@ export interface DriveState {
   offRoad: OffRoadState;
   bikeLane: BikeLaneState;
   cyclistPassing: CyclistPassingState;
+  hazards: HazardState[];
+  busStops: BusStopState;
   score: ScoreState;
   /** Set when the run is over; the drive no longer advances. */
   ended: RunEnd | null;
@@ -453,6 +484,8 @@ export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): Dri
     offRoad: INITIAL_OFF_ROAD_STATE,
     bikeLane: INITIAL_BIKE_LANE_STATE,
     cyclistPassing: INITIAL_CYCLIST_PASSING_STATE,
+    hazards: createHazards(ctx.world.hazards),
+    busStops: INITIAL_BUS_STOP_STATE,
     score: INITIAL_SCORE,
     ended: null,
   };
@@ -550,10 +583,25 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
   );
   hits.push(...zebraResult.hits);
 
+  // Hazards: start them, judge the reaction, and add their moving parts to the collisions.
+  const hazardResult = stepHazards(state.hazards, ctx.hazards, car, time, ctx.hazardParams);
+  hits.push(...hazardResult.hits);
+  const actors = hazardActors(hazardResult.states, ctx.hazards, time);
+  const children: PedestrianState[] = actors.children.map((c) => ({
+    id: `hazard-${c.id}`,
+    crossingId: null,
+    phase: 'crossing',
+    position: c.position,
+    heading: c.heading,
+    since: 0,
+    route: [],
+    s: 0,
+    cross: null,
+  }));
   const collisionResult = checkPedestrianCollisions(
     state.collisions,
     bodyCorners(car, ctx.carParams),
-    pedestrians,
+    [...pedestrians, ...children],
     ctx.pedestrianParams.radius,
   );
   hits.push(...collisionResult.hits);
@@ -564,7 +612,7 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
     vehicles.flatMap((v, i) => {
       const plan = ctx.vehiclePlans[i] as VehiclePlan;
       return v.phase === 'driving' ? [{ id: v.id, body: bodyCorners(v, plan.body), cyclist: plan.spec.kind === 'bike' }] : [];
-    }),
+    }).concat(actors.doors.map((d) => ({ id: `door-${d.id}`, body: d.polygon, cyclist: false }))),
   );
   hits.push(...vehicleCollisionResult.hits);
   const cyclists: Cyclist[] = vehicles.flatMap((v, i) => {
@@ -581,6 +629,16 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
     ctx.cyclistPassingParams,
   );
   hits.push(...cyclistPassingResult.hits);
+  const busStopResult = checkBusStops(
+    state.busStops,
+    { ...car, length: ctx.carParams.length },
+    vehicles.flatMap((v, i) => {
+      const spec = (ctx.vehiclePlans[i] as VehiclePlan).spec;
+      return spec.kind === 'bus' && spec.parked && spec.hazardLights ? [{ id: v.id, x: v.x, y: v.y, heading: v.heading, ...(ctx.vehiclePlans[i] as VehiclePlan).body }] : [];
+    }),
+    ctx.busStopParams,
+  );
+  hits.push(...busStopResult.hits);
   const followingResult = checkFollowing(state.following, car, driving, time, ctx.followingParams, ctx.followingEnabled);
   hits.push(...followingResult.hits);
 
@@ -675,6 +733,8 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
       offRoad: offRoadResult.state,
       bikeLane: bikeLaneResult.state,
       cyclistPassing: cyclistPassingResult.state,
+      hazards: hazardResult.states,
+      busStops: busStopResult.state,
       score,
       ended,
     },

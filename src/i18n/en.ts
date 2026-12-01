@@ -136,6 +136,12 @@ export const en = {
   'why.collision.cyclist': 'No one may be harmed or endangered (StVO §1 Abs. 2).',
   'why.overtaking.cyclist-distance': 'Overtake cyclists with at least 1.5 m to the side in town and 2 m outside; if there is not enough room, stay behind (StVO §5 Abs. 4).',
   'hud.status.ready': 'Pass mark {percent} %',
+  'reward.hazard.reacted': 'Slowed down for the hazard in time',
+  'fault.hazard.no-reaction': 'Did not slow down for a hazard',
+  'why.hazard.no-reaction': 'Where a child or an opening door may get in your way, slow right down and be ready to brake (StVO §3 Abs. 2a, §1 Abs. 2).',
+  'reward.bus.passed-carefully': 'Passed the bus at its stop at walking pace',
+  'fault.bus.passed-too-fast': 'Passed a bus at its stop too fast',
+  'why.bus.passed-too-fast': 'A bus at its stop with its hazard lights on may only be passed at walking pace, also by oncoming traffic: passengers may step out (StVO §20 Abs. 4).',
 } as const;
 
 export type StringKey = keyof typeof en;

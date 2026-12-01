@@ -13,7 +13,9 @@ import type { Lane } from '../world/world';
  * before the drive from the planned path (CLAUDE.md, Progression):
  * - each turn (clean turn),
  * - each stop sign on the path (full stop),
- * - each zebra on the path that has a pedestrian (letting them cross).
+ * - each zebra on the path that has a pedestrian (letting them cross),
+ * - each hazard beside the path (reacting to it), and each bus at a stop
+ *   with hazard lights beside the path (passing it at walking pace).
  * The stopped-at-red reward depends on the light when the car arrives, so
  * it is a bonus and not part of the maximum; the percentage is capped at 100.
  */
@@ -24,6 +26,9 @@ export interface MaxScoreInput {
   /** Zebra crossings that have at least one pedestrian. */
   zebrasWithPedestrians: readonly CrossingFrame[];
   stopApproaches: readonly StopApproach[];
+  /** Hazards (their danger points) and buses standing at stops with hazard lights. */
+  hazardPoints?: readonly Vec2[];
+  busPositions?: readonly Vec2[];
   /** Points of a reward rule, or 0 if the region doesn't enable it. */
   rewardPoints: (ruleId: string) => number;
 }
@@ -32,6 +37,17 @@ export interface MaxScoreInput {
 const STOP_LINE_TO_LANE_END = 6;
 
 const lanesOf = (path: readonly LaneGroup[]): Lane[] => path.flatMap((g) => g.lanes);
+
+/** A point this close to one of the path's lanes lies on the way, m. */
+function besidePath(lanes: readonly Lane[], p: Vec2, within: number): boolean {
+  return lanes.some((lane) => {
+    const proj = projectOnPolyline(p, lane.points);
+    if (!proj || proj.distance > within) return false;
+    const first = proj.segment === 0 && proj.t <= 0;
+    const last = proj.segment === lane.points.length - 2 && proj.t >= 1;
+    return !first && !last;
+  });
+}
 
 function crossesZebra(lanes: readonly Lane[], zebra: CrossingFrame): boolean {
   return lanes.some((lane) => {
@@ -56,10 +72,16 @@ export function routeMaxScore(input: MaxScoreInput): number {
   const lanes = lanesOf(path);
   const turns = maneuvers(path, input.drivingSide).filter((m) => m.turn !== 'straight').length;
   const zebras = input.zebrasWithPedestrians.filter((z) => crossesZebra(lanes, z)).length;
-  const stops = input.stopApproaches.filter((ap) => endsAtStopLine(lanes, ap)).length;
+  // The finish lies on the last group: a stop line at its end is never reached.
+  const stopLanes = lanesOf(path.slice(0, -1));
+  const stops = input.stopApproaches.filter((ap) => endsAtStopLine(stopLanes, ap)).length;
+  const hazards = (input.hazardPoints ?? []).filter((p) => besidePath(lanes, p, 6)).length;
+  const buses = (input.busPositions ?? []).filter((p) => besidePath(lanes, p, 8)).length;
   return (
     turns * rewardPoints(RULE_IDS.turnClean) +
     zebras * rewardPoints(RULE_IDS.zebraYield) +
-    stops * rewardPoints(RULE_IDS.stopSignCorrect)
+    stops * rewardPoints(RULE_IDS.stopSignCorrect) +
+    hazards * rewardPoints(RULE_IDS.hazardReacted) +
+    buses * rewardPoints(RULE_IDS.busPassedCarefully)
   );
 }
