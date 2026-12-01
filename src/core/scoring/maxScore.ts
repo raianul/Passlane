@@ -1,4 +1,4 @@
-import { projectOnPolyline, type Vec2 } from '../geometry';
+import { pointInPolygon, projectOnPolyline, type Vec2 } from '../geometry';
 import type { DrivingSide } from '../region';
 import { maneuvers } from '../route/planner';
 import { RULE_IDS } from '../rules/types';
@@ -38,6 +38,8 @@ export interface MaxScoreInput {
   fuelTarget?: boolean;
   /** Warning lamps on the route: each offers stopping at the side and switching the engine off. */
   warningLamps?: number;
+  /** Tunnel zones (polygons): each one the path enters offers the low-beam reward. */
+  tunnels?: readonly (readonly Vec2[])[];
   /** Points of a reward rule, or 0 if the region doesn't enable it. */
   rewardPoints: (ruleId: string) => number;
 }
@@ -76,6 +78,31 @@ function endsAtStopLine(lanes: readonly Lane[], ap: StopApproach): boolean {
   });
 }
 
+/** Sample spacing along the path when looking for tunnel entries, m. */
+const TUNNEL_SAMPLE = 2;
+
+/** How many times the path drives into a tunnel (along each group's lane 1). */
+function tunnelEntries(lanes: readonly Lane[], tunnels: readonly (readonly Vec2[])[]): number {
+  if (tunnels.length === 0) return 0;
+  let entries = 0;
+  let inside = -1;
+  for (const lane of lanes) {
+    const pts = lane.points;
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const a = pts[i] as Vec2;
+      const b = pts[i + 1] as Vec2;
+      const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / TUNNEL_SAMPLE));
+      for (let k = 0; k < n; k++) {
+        const p = { x: a.x + ((b.x - a.x) * k) / n, y: a.y + ((b.y - a.y) * k) / n };
+        const here = tunnels.findIndex((t) => pointInPolygon(p, t));
+        if (here !== -1 && here !== inside) entries += 1;
+        inside = here;
+      }
+    }
+  }
+  return entries;
+}
+
 export function routeMaxScore(input: MaxScoreInput): number {
   const { path, rewardPoints } = input;
   const lanes = lanesOf(path);
@@ -102,6 +129,7 @@ export function routeMaxScore(input: MaxScoreInput): number {
     merges * rewardPoints(RULE_IDS.motorwayMerged) +
     (input.lowBeamRequired ? rewardPoints(RULE_IDS.lowBeamOn) : 0) +
     (input.fuelTarget ? rewardPoints(RULE_IDS.ecoEconomical) : 0) +
-    (input.warningLamps ?? 0) * (rewardPoints(RULE_IDS.warningStopped) + rewardPoints(RULE_IDS.warningEngineOff))
+    (input.warningLamps ?? 0) * (rewardPoints(RULE_IDS.warningStopped) + rewardPoints(RULE_IDS.warningEngineOff)) +
+    tunnelEntries(path.map((g) => g.lanes[0] as Lane), input.tunnels ?? []) * rewardPoints(RULE_IDS.tunnelLowBeam)
   );
 }

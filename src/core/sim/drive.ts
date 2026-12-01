@@ -79,6 +79,7 @@ import {
   type StopSignRules,
   type StopSignState,
 } from '../rules/stopSign';
+import { INITIAL_TUNNEL_STATE, checkTunnel, type TunnelRules, type TunnelState } from '../rules/tunnel';
 import { INITIAL_WARNING_LAMP_STATE, atRoadSide, checkWarningLamp, type WarningLampParams, type WarningLampRules, type WarningLampState } from '../rules/warningLamp';
 import { INITIAL_ECO_STATE, checkEco, type EcoParams, type EcoRules, type EcoState } from '../rules/eco';
 import { DEFAULT_FUEL_PARAMS, INITIAL_FUEL, averageConsumption, fuelRate, stepFuel, type FuelParams, type FuelState } from './fuel';
@@ -201,6 +202,7 @@ export interface DriveContext {
   fuelParams: FuelParams;
   warningLampParams: WarningLampParams;
   warningLampRules: WarningLampRules;
+  tunnelRules: TunnelRules;
 }
 
 const FOG_SPEEDING_IDS = { minor: RULE_IDS.fogSpeedMinor, serious: RULE_IDS.fogSpeedSerious };
@@ -325,6 +327,7 @@ export function createDriveContext(
     lowBeamRequired: needsLowBeam,
     fuelTarget: fuelTarget !== null,
     warningLamps: world.warningLamps.length,
+    tunnels: world.zones.filter((z) => z.type === 'tunnel').map((z) => z.polygon),
     rewardPoints: (ruleId) => {
       const entry = scoring.get(ruleId);
       return isRuleEnabled(region, ruleId) && entry?.severity === 'reward' ? entry.points : 0;
@@ -462,6 +465,7 @@ export function createDriveContext(
     fuelParams: DEFAULT_FUEL_PARAMS,
     warningLampParams,
     warningLampRules,
+    tunnelRules: { reward: isRuleEnabled(region, RULE_IDS.tunnelLowBeam), missing: isRuleEnabled(region, RULE_IDS.tunnelLowBeamMissing) },
   };
 }
 
@@ -566,6 +570,7 @@ export interface DriveState {
   hazardLightsSince: number | null;
   /** A warning lamp on the dashboard and how the driver is dealing with it (level 6). */
   warningLamp: WarningLampState;
+  tunnel: TunnelState;
   eco: EcoState;
   fuel: FuelState;
   score: ScoreState;
@@ -616,6 +621,7 @@ export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): Dri
     engineOn: !ctx.eco,
     hazardLightsSince: null,
     warningLamp: INITIAL_WARNING_LAMP_STATE,
+    tunnel: INITIAL_TUNNEL_STATE,
     eco: INITIAL_ECO_STATE,
     fuel: INITIAL_FUEL,
     score: INITIAL_SCORE,
@@ -820,6 +826,8 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
   const lights = input.lightsTap ? !state.lights : state.lights;
   const lowBeamResult = checkLowBeam(state.lowBeam, ctx.lowBeamRequired, lights, car.speed, { x: car.x, y: car.y }, ctx.lowBeamParams, ctx.lowBeamRules);
   hits.push(...lowBeamResult.hits);
+  const tunnelResult = checkTunnel(state.tunnel, ctx.world.zones, car, lights, ctx.tunnelRules);
+  hits.push(...tunnelResult.hits);
 
   const ecoResult = ctx.eco
     ? checkEco(
@@ -955,6 +963,7 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
       lowBeam: lowBeamResult.state,
       engineOn,
       warningLamp: warningResult.state,
+      tunnel: tunnelResult.state,
       hazardLightsSince: input.hazardTap ? (state.hazardLightsSince === null ? time : null) : state.hazardLightsSince,
       eco: ecoResult.state,
       fuel,

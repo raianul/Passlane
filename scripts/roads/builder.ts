@@ -118,6 +118,11 @@ const POST_OFFSET = 1;
 /** Width of a broad line (Breitstrich), as beside acceleration and deceleration lanes, m. Visual and game geometry. */
 const BROAD_LINE_WIDTH = 0.3;
 const DEFAULT_NO_CHANGE_ZONE = 15;
+/**
+ * Zeichen 327 stands this far before a tunnel portal, so the driver sees it in time to switch low beam
+ * on. TODO(rules): the VwV-StVO placement for Zeichen 327; this is a game setting.
+ */
+const TUNNEL_SIGN_BEFORE = 15;
 const ZEBRA_WIDTH = 4;
 /** Extra room at each junction for the rounded kerb corners, m. */
 const CORNER_RADIUS = 3;
@@ -305,6 +310,7 @@ export class MapBuilder {
   private readonly extraSigns: { road: string; dir: Dir; at: number; type: string; value?: number; text?: string }[] = [];
   private readonly areas: { id: string; type: AreaType; polygon: V[]; limit?: number; townName?: string }[] = [];
   private readonly limits: { id: string; road: string; dir: Dir | 'both'; from: number; to: number; limit: number; endValue?: number | null; signAt?: number }[] = [];
+  private readonly tunnels: { id: string; road: string; from: number; to: number }[] = [];
   private readonly noOvertakings: { id: string; road: string; dir: Dir | 'both'; from: number; to: number }[] = [];
   private readonly zebras: { id: string; road: string; at: number }[] = [];
   private weatherSpec: { kind: 'rain' | 'fog'; visibility: number } | null = null;
@@ -456,6 +462,16 @@ export class MapBuilder {
    */
   noOvertaking(id: string, road: string, dir: Dir | 'both', from: number, to: number): this {
     this.noOvertakings.push({ id, road, dir, from, to });
+    return this;
+  }
+
+  /**
+   * A tunnel on `road` from `from` to `to` m along its centreline: a `tunnel` zone covering the road
+   * there, and Zeichen 327 15 m before each portal, facing the traffic about to drive in.
+   */
+  tunnel(id: string, road: string, from: number, to: number): this {
+    this.getRoad(road);
+    this.tunnels.push({ id, road, from, to });
     return this;
   }
 
@@ -995,6 +1011,19 @@ export class MapBuilder {
 
     // Areas: the zone, and start/end signs where each road crosses its edge.
     const zones: object[] = [];
+    // Tunnels: a zone over the road (lanes and pavements), Zeichen 327 before each portal.
+    for (const tn of this.tunnels) {
+      const r = this.getRoad(tn.road);
+      const [l, rt] = this.edges(r);
+      const piece = slice(r.center, tn.from, tn.to);
+      const polygon = [...offset(piece, l - FOOTWAY_WIDTH), ...offset(piece, rt + FOOTWAY_WIDTH).reverse()];
+      zones.push(poly(tn.id, 'tunnel', polygon, [], 'polygon'));
+      for (const dir of ['fwd', 'rev'] as const) {
+        if ((dir === 'fwd' ? r.fwd : r.rev) === 0) continue;
+        const post = this.post(r, dir, dir === 'fwd' ? tn.from - TUNNEL_SIGN_BEFORE : tn.to + TUNNEL_SIGN_BEFORE);
+        signs.push(point(`tunnel-${tn.id}-${dir}`, 'tunnel', post.p, [prop('facingDeg', 'float', post.facingDeg)]));
+      }
+    }
     const AREA_SIGNS = {
       'built-up': ['town', 'town-end'],
       'speed-zone': ['speed-zone', 'speed-zone-end'],

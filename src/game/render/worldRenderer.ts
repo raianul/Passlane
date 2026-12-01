@@ -48,6 +48,27 @@ function band(points: readonly Vec2[], halfWidth: number): Vec2[] {
 }
 
 /** Draws the static world once. Layers: sidewalks, asphalt, markings. */
+/** Depth of the tunnel roofs: over the cars (dimming them), under headlights. */
+export const TUNNEL_DEPTH = 1;
+export const HEADLIGHT_DEPTH = 2;
+
+/**
+ * Tunnels seen from above: a dark, see-through roof over the road, with the
+ * walls drawn along it. Drawn over the traffic, so cars inside look dark and
+ * their headlights (drawn above it) stand out.
+ */
+export function drawTunnels(scene: Phaser.Scene, world: World): Phaser.GameObjects.Graphics {
+  const g = scene.add.graphics().setDepth(TUNNEL_DEPTH);
+  for (const z of world.zones) {
+    if (z.type !== 'tunnel') continue;
+    g.fillStyle(0x15171b, 0.62);
+    g.fillPoints(toPxPoints(z.polygon), true);
+    g.lineStyle(toPx(1.2), 0x7a7f87, 1);
+    g.strokePoints(toPxPoints(z.polygon), true);
+  }
+  return g;
+}
+
 export function drawWorld(scene: Phaser.Scene, world: World): Phaser.GameObjects.Graphics {
   const g = scene.add.graphics();
 

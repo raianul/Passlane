@@ -180,13 +180,15 @@ Conventions (parser: `src/core/world/tiled.ts`):
   `speed-zone`, `speed-zone-end`, `town`, `town-end`, `play-street`,
   `play-street-end`, `one-way`, `no-entry`, `no-overtaking`,
   `no-overtaking-end`, `motorway`, `motorway-end`, `exit`, `lane-end`, `roundabout`, `environmental-zone`,
-  `environmental-zone-end`), with `facingDeg`; `stopLine` for `stop`; `value` (the
+  `environmental-zone-end`, `tunnel`), with `facingDeg`; `stopLine` for `stop`; `value` (the
   number shown) for speed signs; optional `text` (a town name, a road
   number, "Ausfahrt").
 - A zone is a polygon whose type is `built-up`, `speed-limit`, `speed-zone`,
   `play-street`, `motorway` (the region's motorway limit: none in Germany)
   or `no-overtaking` (not a limit: where overtaking is banned), or
-  `environmental-zone` (Umweltzone, not a limit; no rule reads it yet). `speed-limit` and `speed-zone` need `limit`; a `speed-limit` or
+  `environmental-zone` (Umweltzone, not a limit; no rule reads it yet), or
+  `tunnel` (low beam inside; builder `tunnel(id, road, from, to)` adds the
+  zone over the road and Zeichen 327 15 m before each portal). `speed-limit` and `speed-zone` need `limit`; a `speed-limit` or
   `no-overtaking` zone may set `directionDeg` to apply one way only. Outside all
   zones the region's rural limit applies; where zones overlap the most
   specific wins (play street, signed limit, motorway, speed zone, built-up). Limits
@@ -352,6 +354,9 @@ indicator (late if switched on mid-crossing). Staying on a line longer than
   (parking strip, or the kerb side of the outermost lane, not in a junction)
   within the time, then switch the engine off; that ends the drive. Driving
   on is serious; leaving the engine running a minor fault
+- **Tunnels** (`src/core/rules/tunnel.ts`, Zeichen 327): low beam on
+  entering (reward, in the maximum) or a fault; switched off inside, a
+  fault, once per pass. Lindenau's tunnel is on the Rückweg (L6-R2, A 71)
 - **Eco-driving** (`src/core/rules/eco.ts`, eco routes only): warming the
   engine up at a standstill before pulling away (§30 Abs. 1 Satz 2);
   harsh acceleration (game rule); coasting up to a red light off the

@@ -194,5 +194,8 @@ export const de: Record<StringKey, string> = {
   'why.car.warning-ignored': "Eine rote Warnleuchte (hier Öldruck) heißt: sobald es sicher geht anhalten und den Motor abstellen. Weiterfahren kann den Motor zerstören.",
   'fault.car.warning-engine-running': "Motor bei Öldruck-Warnleuchte laufen lassen",
   'why.car.warning-engine-running': "Ohne Öldruck nimmt der laufende Motor Schaden. Nach dem Anhalten abstellen (E).",
+  'reward.lights.tunnel': "Im Tunnel mit Abblendlicht gefahren",
+  'fault.lights.tunnel-missing': "Ohne Abblendlicht durch den Tunnel gefahren",
+  'why.lights.tunnel-missing': "Im Tunnel (Zeichen 327) ist Abblendlicht Pflicht, damit andere Sie im Dunkeln sehen (StVO). Vor der Einfahrt einschalten (L).",
   'hud.lights': 'Abblendlicht',
 };

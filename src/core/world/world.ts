@@ -145,7 +145,9 @@ export type SignType =
   | 'roundabout'
   /** Zeichen 270.1 / 270.2: start and end of an environmental zone (Umweltzone). */
   | 'environmental-zone'
-  | 'environmental-zone-end';
+  | 'environmental-zone-end'
+  /** Zeichen 327: tunnel (at each portal): low beam inside, no turning round. */
+  | 'tunnel';
 export const SIGN_TYPES: readonly SignType[] = [
   'stop',
   'give-way',
@@ -173,6 +175,7 @@ export const SIGN_TYPES: readonly SignType[] = [
   'roundabout',
   'environmental-zone',
   'environmental-zone-end',
+  'tunnel',
 ];
 /** Sign types that show a speed number. */
 export const SIGNS_WITH_LIMIT: readonly SignType[] = ['speed-limit', 'speed-limit-end', 'speed-zone', 'speed-zone-end'];
@@ -199,8 +202,10 @@ export type ZoneType =
    * An environmental zone (Zeichen 270.1 to 270.2): only vehicles with the right emissions sticker may
    * drive in. Not a speed limit; the player's car has its sticker, so no rule reads it yet.
    */
-  | 'environmental-zone';
-export const ZONE_TYPES: readonly ZoneType[] = ['built-up', 'speed-limit', 'speed-zone', 'play-street', 'no-overtaking', 'motorway', 'environmental-zone'];
+  | 'environmental-zone'
+  /** A tunnel (Zeichen 327 at its portals): low beam inside. Not a speed limit. */
+  | 'tunnel';
+export const ZONE_TYPES: readonly ZoneType[] = ['built-up', 'speed-limit', 'speed-zone', 'play-street', 'no-overtaking', 'motorway', 'environmental-zone', 'tunnel'];
 
 export interface Zone {
   id: string;

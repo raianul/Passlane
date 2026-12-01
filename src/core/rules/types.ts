@@ -75,6 +75,8 @@ export const RULE_IDS = {
   ecoHarshAcceleration: 'eco.harsh-acceleration',
   ecoCoasted: 'eco.coasted',
   ecoEconomical: 'eco.economical',
+  tunnelLowBeam: 'lights.tunnel',
+  tunnelLowBeamMissing: 'lights.tunnel-missing',
   warningStopped: 'car.warning-stopped',
   warningIgnored: 'car.warning-ignored',
   warningEngineOff: 'car.warning-engine-off',

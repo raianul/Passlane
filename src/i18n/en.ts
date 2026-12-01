@@ -192,6 +192,9 @@ export const en = {
   'why.car.warning-ignored': "A red warning lamp (here the oil pressure) means: stop as soon as it is safe and switch the engine off. Driving on can wreck the engine.",
   'fault.car.warning-engine-running': "Left the engine running with the oil pressure lamp on",
   'why.car.warning-engine-running': "Without oil pressure the engine is damaged while it runs. Once stopped, switch it off (E).",
+  'reward.lights.tunnel': "Low beam on in the tunnel",
+  'fault.lights.tunnel-missing': "Drove through the tunnel without low beam",
+  'why.lights.tunnel-missing': "In a tunnel (Zeichen 327) low beam is required, so that others see you in the dark (StVO). Switch it on (L) before the portal.",
   'hud.lights': 'Low beam',
 } as const;
 

@@ -32,7 +32,8 @@ import type { VehicleState } from '../../core/sim/traffic';
 import { hazardActors } from '../../core/events/hazards';
 import { createSignalViews, drawSigns, type SignalViews } from '../render/junctionControl';
 import { WeatherView } from '../render/weather';
-import { drawWorld } from '../render/worldRenderer';
+import { HEADLIGHT_DEPTH, drawTunnels, drawWorld } from '../render/worldRenderer';
+import { tunnelAt } from '../../core/rules/tunnel';
 
 /** After the run ends, the last moment stays on screen this long before the results, ms. */
 const RESULTS_DELAY_MS = 1500;
@@ -119,13 +120,14 @@ export class DriveScene extends Phaser.Scene {
     this.symbols = [...signs, ...this.signalViews.objects];
     this.pedestrianSprites = this.drive.pedestrians.map(() => this.add.image(0, 0, TEX_PEDESTRIAN).setVisible(false));
     this.prevVehicles = this.drive.vehicles;
+    const hasTunnels = world.zones.some((z) => z.type === 'tunnel');
     this.vehicleSprites = this.drive.vehicles.map((_, i) => {
       const spec = this.ctx.vehiclePlans[i]?.spec;
       const kind = spec?.kind ?? 'car';
       return {
         body: this.add.image(0, 0, kind === 'bike' ? TEX_CYCLIST : kind === 'bus' ? TEX_BUS : trafficTexture(i)).setVisible(false),
         bike: kind !== 'car',
-        lights: kind === 'car' && this.ctx.lowBeamRequired ? this.add.image(0, 0, TEX_HEADLIGHTS).setVisible(false) : null,
+        lights: kind === 'car' && (this.ctx.lowBeamRequired || hasTunnels) ? this.add.image(0, 0, TEX_HEADLIGHTS).setVisible(false).setDepth(HEADLIGHT_DEPTH) : null,
         hazard: kind === 'bus' && spec?.hazardLights ? this.add.image(0, 0, TEX_BUS_HAZARD).setVisible(false) : null,
         brake: this.add.image(0, 0, TEX_BRAKE_LIGHTS).setVisible(false),
         ind: {
@@ -137,7 +139,7 @@ export class DriveScene extends Phaser.Scene {
     // Hazards: balls and opening doors are drawn each frame; children are sprites.
     this.hazardGfx = this.add.graphics();
     this.childSprites = new Map(this.ctx.world.hazards.filter((h) => h.type !== 'door').map((h) => [h.id, this.add.image(0, 0, TEX_CHILD).setVisible(false)]));
-    this.headlightSprite = this.add.image(0, 0, TEX_HEADLIGHTS).setVisible(false);
+    this.headlightSprite = this.add.image(0, 0, TEX_HEADLIGHTS).setVisible(false).setDepth(HEADLIGHT_DEPTH);
     this.carSprite = this.add.image(0, 0, TEX_PLAYER_CAR);
     this.brakeSprite = this.add.image(0, 0, TEX_BRAKE_LIGHTS).setVisible(false);
     this.indicatorSprites = {
@@ -145,6 +147,7 @@ export class DriveScene extends Phaser.Scene {
       right: this.add.image(0, 0, TEX_INDICATOR_RIGHT).setVisible(false),
     };
 
+    drawTunnels(this, world);
     this.weatherView = new WeatherView(this, world.weather);
     this.controls = new KeyboardControls(this);
     this.scene.launch('Hud', data);
@@ -301,7 +304,9 @@ export class DriveScene extends Phaser.Scene {
         sprites.ind[side].setVisible(visible && !sprites.bike && blinkOn && v.indicator === side).setPosition(vx, vy).setRotation(h);
       }
       sprites.hazard?.setVisible(visible && blinkOn).setPosition(vx, vy).setRotation(h);
-      sprites.lights?.setVisible(visible).setPosition(vx, vy).setRotation(h);
+      // Other cars drive with low beam when the weather calls for it, and in tunnels.
+      const lit = this.ctx.lowBeamRequired || tunnelAt(this.ctx.world.zones, v) !== null;
+      sprites.lights?.setVisible(visible && lit).setPosition(vx, vy).setRotation(h);
     });
   }
 

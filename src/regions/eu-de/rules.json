@@ -346,6 +346,14 @@
       "params": {
         "engineOffSeconds": 15
       }
+    },
+    "lights.tunnel": {
+      "enabled": true,
+      "source": "StVO Anlage 2, Zeichen 327 (Tunnel), Erläuterung: whoever drives through the tunnel must use low beam (and must not turn round in it). TODO(rules): confirm the Anlage 2 entry number and wording; judged as the car enters the tunnel (reward, in the route's maximum)"
+    },
+    "lights.tunnel-missing": {
+      "enabled": true,
+      "source": "StVO Anlage 2, Zeichen 327 (Tunnel), Erläuterung: whoever drives through the tunnel must use low beam (and must not turn round in it). TODO(rules): confirm the Anlage 2 entry number and wording; low beam off on entering, or switched off inside: once per tunnel pass"
     }
   }
 }

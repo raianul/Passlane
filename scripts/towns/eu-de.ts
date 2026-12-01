@@ -47,6 +47,8 @@ const RAMP_BEND_RADIUS = 50;
  * Bike lanes: a Radfahrstreifen along the Hauptstraße, Schutzstreifen on the
  * north ring between NW2 and KN.
  *
+ * Tunnel: on the Rückweg, about 180 m long (rural, no other route uses it before level 6).
+ *
  * Umweltzone (environmental zone): the Altstadt, between the north ring and
  * the Hauptstraße.
  *
@@ -210,6 +212,9 @@ export function lindenau(): MapBuilder {
     to: 'ZJW',
     via: [[760, 1900], ...bend([760, 1900], [760, 1700], [700, 1550], 10), [660, 1450], ...bend([660, 1450], [620, 1350], [620, 1200], 10), ...bend([620, 1200], [620, 960], [800, 960], 12)],
   });
+
+  // A tunnel on the Rückweg, through the hill north of the exit (Zeichen 327: low beam inside).
+  b.tunnel('rueckweg-tunnel', 'rueckweg', 610, 790);
 
   // --- Westviertel grid (Zone 30, give way to the right) ---
   b.road('wv-w1', { from: 'WV1', to: 'G1' })

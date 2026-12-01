@@ -15,6 +15,7 @@ import type { LaneGroup } from '../../src/core/world/graph';
 import { laneAt } from '../../src/core/world/queries';
 import { bikeLaneAt } from '../../src/core/rules/bikeLane';
 import { speedLimitAt } from '../../src/core/world/speedLimits';
+import { tunnelAt } from '../../src/core/rules/tunnel';
 import type { Lane } from '../../src/core/world/world';
 
 /**
@@ -56,6 +57,8 @@ const GIVE_WAY_MARGIN = 4;
 const GIVE_WAY_SPEED = 3;
 /** Stands this long at a stop line, s. */
 const STOP_SECONDS = 1;
+/** Looks this far ahead for a tunnel to switch low beam on for, m. */
+const TUNNEL_LOOKAHEAD = [0, 20, 40, 60, 80];
 /** Pulling over for a warning lamp: across to the side over this distance, standing still this far on, m. */
 const PULL_OVER_ACROSS = 20;
 const PULL_OVER_STOP = 45;
@@ -319,6 +322,10 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
       const car = state.car;
       // Low beam on before pulling away when the weather calls for it.
       if (ctx.lowBeamRequired && !state.lights) return { car: { ...NO_INPUT, brake: 1 }, indicatorTap: null, lightsTap: true, cameraMode: 'car-up' };
+      // Low beam on before a tunnel (Zeichen 327).
+      if (!state.lights && TUNNEL_LOOKAHEAD.some((d) => tunnelAt(ctx.world.zones, pointAlong(plan.path, plan.cum, s + d)) !== null)) {
+        return { car: { ...NO_INPUT, steer: 0, throttle: 0 }, indicatorTap: null, lightsTap: true, cameraMode: 'car-up' };
+      }
       // Engine on first (eco routes start with it off).
       if (!state.engineOn) return { car: { ...NO_INPUT, brake: 1 }, indicatorTap: null, engineTap: true, cameraMode: 'car-up' };
       s = progress(plan, car, s);

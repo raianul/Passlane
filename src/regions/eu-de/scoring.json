@@ -279,6 +279,16 @@
       "severity": "minor",
       "points": -10,
       "messageKey": "fault.car.warning-engine-running"
+    },
+    "lights.tunnel": {
+      "severity": "reward",
+      "points": 10,
+      "messageKey": "reward.lights.tunnel"
+    },
+    "lights.tunnel-missing": {
+      "severity": "minor",
+      "points": -10,
+      "messageKey": "fault.lights.tunnel-missing"
     }
   }
 }

@@ -199,6 +199,22 @@ export function drawSigns(scene: Phaser.Scene, signs: readonly Sign[], drivingSi
           g.lineBetween(-s * 1.2, s * 0.6, s * 1.2, -s * 0.6);
         }
         break;
+      case 'tunnel': {
+        // Zeichen 327: blue square, a white tunnel portal (an arch over a dark opening) and the road into it.
+        g.fillStyle(0xffffff);
+        g.fillRect(-s, -s, s * 2, s * 2);
+        g.fillStyle(0x1d5fbf);
+        g.fillRect(-s * 0.9, -s * 0.9, s * 1.8, s * 1.8);
+        g.fillStyle(0xffffff);
+        g.fillCircle(0, s * 0.1, s * 0.62);
+        g.fillRect(-s * 0.62, s * 0.1, s * 1.24, s * 0.6);
+        g.fillStyle(0x111111);
+        g.fillCircle(0, s * 0.15, s * 0.42);
+        g.fillRect(-s * 0.42, s * 0.15, s * 0.84, s * 0.55);
+        g.fillStyle(0xffffff);
+        g.fillTriangle(-s * 0.08, s * 0.7, s * 0.08, s * 0.7, 0, s * 0.25);
+        break;
+      }
       case 'environmental-zone':
       case 'environmental-zone-end': {
         // Zeichen 270.1 / 270.2: white panel, a red ring with "Umwelt" and "ZONE" below; the end sign is
