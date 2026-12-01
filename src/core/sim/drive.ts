@@ -250,6 +250,7 @@ export function createDriveContext(
       noIndicator: isRuleEnabled(region, RULE_IDS.turnNoIndicator),
       late: turnLate,
       wrongLane: isRuleEnabled(region, RULE_IDS.turnWrongLane),
+      roundaboutEntryIndicator: isRuleEnabled(region, RULE_IDS.roundaboutEntryIndicator),
     },
   };
   const zebraRules: ZebraRules = {
@@ -617,9 +618,11 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
     driving,
   );
 
+  // On a roundabout's circle the view holds still; it turns once, to the exit road, after leaving it.
+  const onRing = lane !== null && (ctx.junctionTurns.graph.groupOfLane.get(lane.lane.id)?.ring ?? null) !== null;
   const camera = stepCamera(
     state.camera,
-    { mode: input.cameraMode, carHeading: car.heading, roadHeading: lane?.heading ?? null, frozen: car.gear === 'R' },
+    { mode: input.cameraMode, carHeading: car.heading, roadHeading: onRing ? null : (lane?.heading ?? null), frozen: car.gear === 'R' },
     ctx.cameraParams,
     dt,
   );

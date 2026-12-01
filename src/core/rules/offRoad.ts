@@ -11,6 +11,8 @@ import { RULE_IDS, type RuleHit } from './types';
 
 /** A wheel this far beyond a lane's edge is still on the road (paint, gutter), m. */
 const EDGE_TOLERANCE = 0.3;
+/** A point this far past a lane's end still counts as on it, m (covers rounding where lane and junction meet). */
+const END_TOLERANCE = 0.1;
 
 /** Whether a point lies on the roadway: in a junction area or within a lane. */
 export function onRoad(world: Pick<World, 'lanes' | 'junctions'>, p: Vec2): boolean {
@@ -18,10 +20,16 @@ export function onRoad(world: Pick<World, 'lanes' | 'junctions'>, p: Vec2): bool
   return world.lanes.some((lane) => {
     const proj = projectOnPolyline(p, lane.points);
     if (!proj || proj.distance > lane.width / 2 + EDGE_TOLERANCE) return false;
-    // Not past either end of the lane (beyond it is the junction, checked above, or the map's edge).
+    // Not past either end of the lane (beyond it is the junction, checked above, or the map's edge),
+    // except by a hair: where a lane meets a junction their edges only touch, so rounding leaves slivers.
     const first = proj.segment === 0 && proj.t <= 0;
     const last = proj.segment === lane.points.length - 2 && proj.t >= 1;
-    return !first && !last;
+    if (!first && !last) return true;
+    const [a, b] = first ? [lane.points[1] as Vec2, lane.points[0] as Vec2] : [lane.points[lane.points.length - 2] as Vec2, lane.points[lane.points.length - 1] as Vec2];
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const along = ((p.x - b.x) * (b.x - a.x) + (p.y - b.y) * (b.y - a.y)) / len;
+    const across = Math.abs((p.x - b.x) * (b.y - a.y) - (p.y - b.y) * (b.x - a.x)) / len;
+    return along <= END_TOLERANCE && across <= lane.width / 2 + EDGE_TOLERANCE;
   });
 }
 

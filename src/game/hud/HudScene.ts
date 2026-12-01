@@ -26,7 +26,20 @@ const LOG_H = 156;
 /** Fault log shows this many of the latest faults. */
 const LOG_LINES = 3;
 
-type NavIconKind = 'left' | 'right' | 'exit-left' | 'exit-right' | 'merge-left' | 'merge-right' | 'finish' | 'none';
+type NavIconKind =
+  | 'left'
+  | 'right'
+  | 'exit-left'
+  | 'exit-right'
+  | 'merge-left'
+  | 'merge-right'
+  | 'finish'
+  | 'none'
+  /** Round the circle the way traffic goes (anticlockwise in right-hand traffic) to exit number n. */
+  | `roundabout-${'left' | 'right'}-${number}`;
+
+/** Ordinal words for exit numbers 1 to 6; beyond that the number is shown as is. */
+const ORDINAL_KEYS = ['nav.ordinal.1', 'nav.ordinal.2', 'nav.ordinal.3', 'nav.ordinal.4', 'nav.ordinal.5', 'nav.ordinal.6'] as const;
 const SEVERITY_COLORS: Record<RuleEvent['severity'], number> = {
   reward: 0x2f7d4f,
   minor: 0xb7791f,
@@ -259,6 +272,14 @@ export class HudScene extends Phaser.Scene {
         sub = nav.rerouted ? t('nav.rerouted') : t('nav.merge.hint');
         icon = `merge-${nav.side}`;
         break;
+      case 'roundabout': {
+        const ordinalKey = ORDINAL_KEYS[nav.exit - 1];
+        const ordinal = ordinalKey ? t(ordinalKey) : String(nav.exit);
+        main = nav.inside ? t('nav.roundabout.inside', { ordinal }) : t('nav.roundabout', { distance: navDistanceToDisplay(nav.distance), ordinal });
+        sub = nav.rerouted ? t('nav.rerouted') : nav.inside ? t('nav.roundabout.exit-hint') : t('nav.roundabout.hint');
+        icon = `roundabout-${nav.drivingSide}-${nav.exit}`;
+        break;
+      }
       case 'finish':
         main = t('nav.finish', { distance: navDistanceToDisplay(nav.distance) });
         sub = nav.rerouted ? t('nav.rerouted') : '';
@@ -296,6 +317,29 @@ export class HudScene extends Phaser.Scene {
       }
       g.lineStyle(1.5, 0xffffff);
       g.strokeRect(-11, -18, 28, 21);
+      return;
+    }
+    if (kind.startsWith('roundabout-')) {
+      // The circle, the way in from below, and the way out: exit n lies n quarter turns round the
+      // circle the way traffic goes (anticlockwise on screen in right-hand traffic).
+      const [, side, n] = kind.split('-');
+      const sense = side === 'right' ? -1 : 1;
+      const r = 9;
+      g.lineStyle(5, 0xffffff);
+      g.strokeCircle(0, 0, r);
+      g.fillStyle(0x8a8f98);
+      g.fillRect(-3, r, 6, 20 - r);
+      // Screen angle of the exit: below is 90° (y down); anticlockwise on screen is a decreasing angle.
+      const a = Math.PI / 2 + sense * (Number(n) % 4) * (Math.PI / 2);
+      const ex = Math.cos(a);
+      const ey = Math.sin(a);
+      g.lineStyle(6, 0xffffff);
+      g.lineBetween(ex * r, ey * r, ex * 15, ey * 15);
+      const tip = { x: ex * 21, y: ey * 21 };
+      const nx = -ey;
+      const ny = ex;
+      g.fillStyle(0xffffff);
+      g.fillTriangle(tip.x, tip.y, ex * 13 + nx * 7, ey * 13 + ny * 7, ex * 13 - nx * 7, ey * 13 - ny * 7);
       return;
     }
     if (kind.startsWith('exit-') || kind.startsWith('merge-')) {

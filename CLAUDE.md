@@ -170,14 +170,16 @@ Conventions (parser: `src/core/world/tiled.ts`):
 - Junction polygons have a `priority` property. A `signals` junction also
   has `greenSeconds` and optional `amberSeconds`, `redAmberSeconds`,
   `allRedSeconds`: a fixed-time plan where the signal groups (by name) take
-  turns.
+  turns. A junction where a roundabout's arm meets its circle has
+  `roundabout` (the roundabout's name); the `roundabouts` layer has a point
+  at each one's centre, named by it, with `islandRadius` (m).
 - A signal is a point with `junction`, `group`, `stopLine` (name of a
   `stop-line` marking) and `facingDeg` (compass direction it faces, towards
   the traffic it controls). A sign is a point whose type is the sign type
   (`stop`, `give-way`, `priority-road`, `speed-limit`, `speed-limit-end`,
   `speed-zone`, `speed-zone-end`, `town`, `town-end`, `play-street`,
   `play-street-end`, `one-way`, `no-entry`, `no-overtaking`,
-  `no-overtaking-end`, `motorway`, `motorway-end`, `exit`, `lane-end`), with `facingDeg`; `stopLine` for `stop`; `value` (the
+  `no-overtaking-end`, `motorway`, `motorway-end`, `exit`, `lane-end`, `roundabout`), with `facingDeg`; `stopLine` for `stop`; `value` (the
   number shown) for speed signs; optional `text` (a town name, a road
   number, "Ausfahrt").
 - A zone is a polygon whose type is `built-up`, `speed-limit`, `speed-zone`,
@@ -241,7 +243,11 @@ Conventions (parser: `src/core/world/tiled.ts`):
   deceleration lane (drawn with a broad dashed line). A ramp is a one-way
   `motorway` road whose end node is placed with `laneEnd()` (the start of an
   acceleration lane, the end of a deceleration lane). `area(..., 'motorway')`
-  puts the Autobahn signs where the ramps cross its edge.
+  puts the Autobahn signs where the ramps cross its edge. `roundabout(id,
+  center, radius, { node: compassDeg })` builds a roundabout: a one-way
+  circle (anticlockwise in right-hand traffic) in pieces `<id>-ring-<n>`
+  with a wide lane, an arm node at each angle (connect arm roads there,
+  pointing at the centre), and Zeichen 205 + 215 on each arm.
 - A road is one-way when all its lanes run the same way (wrong-way rule).
   A give-way or stop sign applies to the lane whose end it stands next to,
   facing its traffic (give-way rule).
@@ -254,7 +260,8 @@ Conventions (parser: `src/core/world/tiled.ts`):
   town alone. Route tests check the signs the driver passes, not the whole map.
   Lindenau's A 71 has half interchanges at grade (no bridges): on at I1 from
   the Zubringer, off at I2 to the Rückweg; `?map=a71` drives it (not a level
-  route yet).
+  route yet). ZJ, just outside town where the road from the ring, the
+  Zubringer and the Rückweg meet, is a roundabout.
 - Level maps are `l<level>-r<route>` (e.g. `l1-r2`). Level 1: the player
   always arrives on the road with priority. From level 2 the player gives
   way at give-way and stop signs. No give-way-to-the-right junctions, no
@@ -312,7 +319,12 @@ indicator (late if switched on mid-crossing). Staying on a line longer than
 - **Give way to the right** at unmarked junctions
 - **Speed zones:** for example 30 zone, built-up area 50, rural roads 100
 - **Following distance**
-- **Roundabouts**
+- **Roundabouts** (StVO §9a; `junctionTurns.ts`): an arm junction of a
+  roundabout is a priority junction where the arms give way (sign), so
+  priority and AI traffic need nothing special. Entering, the indicator must
+  not be used (§9a Abs. 1); leaving is judged as a turn (indicator in good
+  time, clean-turn reward); passing an arm is straight on. Navigation says
+  which exit to take (counting arms you can leave by)
 - **Parking:** parallel and reverse
 - **Collision with a pedestrian or vehicle:** critical fault, run ends
 - **Motorway** (`src/core/rules/motorway.ts`): merging from the acceleration

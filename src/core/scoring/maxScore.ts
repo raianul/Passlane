@@ -11,7 +11,8 @@ import type { Lane } from '../world/world';
 /**
  * A route's maximum score: the reward points it is sure to offer, known
  * before the drive from the planned path (CLAUDE.md, Progression):
- * - each turn (clean turn),
+ * - each turn (clean turn); entering a roundabout is not one (no indicator
+ *   there), leaving it is,
  * - each stop sign on the path (full stop),
  * - each zebra on the path that has a pedestrian (letting them cross),
  * - each hazard beside the path (reacting to it), and each bus at a stop
@@ -73,7 +74,7 @@ function endsAtStopLine(lanes: readonly Lane[], ap: StopApproach): boolean {
 export function routeMaxScore(input: MaxScoreInput): number {
   const { path, rewardPoints } = input;
   const lanes = lanesOf(path);
-  const turns = maneuvers(path, input.drivingSide).filter((m) => m.turn !== 'straight').length;
+  const turns = maneuvers(path, input.drivingSide).filter((m) => m.turn !== 'straight' && m.roundabout !== 'enter').length;
   const zebras = input.zebrasWithPedestrians.filter((z) => crossesZebra(lanes, z)).length;
   // The finish lies on the last group: a stop line at its end is never reached.
   const stopLanes = lanesOf(path.slice(0, -1));

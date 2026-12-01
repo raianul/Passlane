@@ -37,6 +37,8 @@ export interface LaneGroup {
   seams: ReadonlyMap<string, readonly Lane[]>;
   /** At seams: the lane each of this group's lanes leads into, by lane ID. */
   leadsInto: ReadonlyMap<string, Lane>;
+  /** On a roundabout's circular carriageway (between two of its arm junctions): the roundabout's ID, else null. */
+  ring: string | null;
 }
 
 export interface RoadGraph {
@@ -93,14 +95,18 @@ export function buildRoadGraph(world: World): RoadGraph {
         endHeading,
         seams: new Map(),
         leadsInto: new Map(),
+        ring: null,
       };
       byKey.set(key, [...same, g]);
       groups.push(g);
     }
   }
 
+  const roundaboutOf = new Map(world.junctions.map((j) => [j.id, j.roundaboutId]));
   const groupOfLane = new Map<string, LaneGroup>();
   for (const g of groups) {
+    const ringAt = g.from === null ? null : (roundaboutOf.get(g.from) ?? null);
+    g.ring = ringAt !== null && g.to !== null && roundaboutOf.get(g.to) === ringAt ? ringAt : null;
     g.lanes.sort((a, b) => a.index - b.index);
     const lane1 = g.lanes[0] as Lane;
     g.length = polylineLength(lane1.points);

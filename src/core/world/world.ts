@@ -69,6 +69,21 @@ export interface Junction {
   priority: JunctionPriority;
   /** Present when priority is `signals`. */
   signalPlan: SignalPlan | null;
+  /** The roundabout this junction is an arm of (where an arm meets the circular carriageway), or null. */
+  roundaboutId: string | null;
+}
+
+/**
+ * A roundabout (Kreisverkehr, Zeichen 215 under Zeichen 205): a one-way
+ * circular carriageway round a central island, with a junction where each
+ * arm meets it. Traffic on the circle has priority (StVO §9a Abs. 1); which
+ * way it goes round follows from its lanes (anticlockwise in right-hand traffic).
+ */
+export interface Roundabout {
+  id: string;
+  center: Vec2;
+  /** Radius of the central island, m (it must not be driven over, StVO §9a Abs. 2). */
+  islandRadius: number;
 }
 
 /** A traffic light for one approach to a junction. */
@@ -125,7 +140,9 @@ export type SignType =
    * Zeichen 531 (Einengungstafel): the lane on the driving side ends ahead (an acceleration lane);
    * `text` is the distance to its end.
    */
-  | 'lane-end';
+  | 'lane-end'
+  /** Zeichen 215: roundabout (under Zeichen 205 at each entry). */
+  | 'roundabout';
 export const SIGN_TYPES: readonly SignType[] = [
   'stop',
   'give-way',
@@ -150,6 +167,7 @@ export const SIGN_TYPES: readonly SignType[] = [
   'motorway-end',
   'exit',
   'lane-end',
+  'roundabout',
 ];
 /** Sign types that show a speed number. */
 export const SIGNS_WITH_LIMIT: readonly SignType[] = ['speed-limit', 'speed-limit-end', 'speed-zone', 'speed-zone-end'];
@@ -329,6 +347,7 @@ export interface World {
   lanes: Lane[];
   markings: Marking[];
   junctions: Junction[];
+  roundabouts: Roundabout[];
   crossings: Crossing[];
   pedestrians: PedestrianSpec[];
   signals: Signal[];

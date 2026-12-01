@@ -294,6 +294,10 @@
       "params": {
         "visibilityM": 150
       }
+    },
+    "roundabout.entry-indicator": {
+      "enabled": true,
+      "source": "StVO §9a Abs. 1 Satz 2: entering a roundabout signed with Zeichen 215 under Zeichen 205, using the indicator is not allowed. Leaving it is judged as a turn (turn.no-indicator, turn.indicator-late: StVO §9 Abs. 1 Satz 1). TODO(rules): confirm with a driving instructor that leaving a roundabout counts as turning under §9 Abs. 1"
     }
   }
 }

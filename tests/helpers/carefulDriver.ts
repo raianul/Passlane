@@ -65,6 +65,8 @@ interface Waypoint {
   /** Distance along the driver's path where the action begins, m. */
   at: number;
   side: IndicatorSide;
+  /** Not before this distance (leaving a roundabout: only once going into it, never on the way in). */
+  from?: number;
 }
 
 export interface CarefulPlan {
@@ -153,6 +155,8 @@ export function planCarefulDrive(ctx: DriveContext, state: DriveState): CarefulP
   const merges: CarefulPlan['merges'] = [];
   let prev: Lane | null = start;
   let length = 0;
+  /** Where the path went into the last roundabout (the end of the arm), m. */
+  let roundaboutFrom = 0;
   const push = (pts: readonly Vec2[]) => {
     for (const p of pts) {
       const last = path[path.length - 1];
@@ -173,6 +177,9 @@ export function planCarefulDrive(ctx: DriveContext, state: DriveState): CarefulP
     const s0 = i === 0 ? along(entry.points, state.car) : 0;
     const laneLen = cumulative(entry.points).at(-1) as number;
     if (into && into.turn !== 'straight') turnsAt.push(length);
+    if (into?.roundabout === 'enter') roundaboutFrom = length;
+    // Round a roundabout at turning speed.
+    if (group.ring !== null) for (let d = 0; d < laneLen; d += 8) turnsAt.push(length + d);
     // Keep straight on into the junction before swinging round, so the car doesn't cut the corner:
     // across the road, well into it; towards the kerb side, far enough that the inner wheels clear the kerb.
     const last = path[path.length - 1];
@@ -197,7 +204,10 @@ export function planCarefulDrive(ctx: DriveContext, state: DriveState): CarefulP
       actions.push({ at: length, side: exit.index < entry.index === (side === 'right') ? 'left' : 'right' });
       push(slice(exit.points, changeEnd, laneLen));
     }
-    if (out && out.turn !== 'straight') actions.push({ at: length, side: out.turn });
+    // No indicator going into a roundabout (StVO §9a Abs. 1); leaving it, indicate once on it.
+    if (out && out.turn !== 'straight' && out.roundabout !== 'enter') {
+      actions.push({ at: length, side: out.turn, ...(out.roundabout === 'exit' ? { from: roundaboutFrom + 2 } : {}) });
+    }
     const approach = ctx.approaches.find((a) => a.laneId === exit.id && a.junctionId === group.to);
     const junction = ctx.world.junctions.find((j) => j.id === group.to);
     if (approach && junction && out) {
@@ -401,7 +411,7 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
       // Indicators: on in good time before each lane change or turn, unless already on that side.
       let indicatorTap: IndicatorSide | null = null;
       const next = plan.actions.find((a) => a.at > s - 2);
-      if (next && next.at - s < Math.max(25, car.speed * INDICATE_LEAD_SECONDS) && state.indicator.side !== next.side) {
+      if (next && s >= (next.from ?? -Infinity) && next.at - s < Math.max(25, car.speed * INDICATE_LEAD_SECONDS) && state.indicator.side !== next.side) {
         indicatorTap = next.side;
       }
 

@@ -13,6 +13,9 @@ const COLORS = {
   marking: 0xf2f2f2,
 };
 
+/** Planted middle of a roundabout island, and the paved kerb strip round it, m. Visual only. */
+const ISLAND_GREEN = 0x5f8f4e;
+const ISLAND_KERB_M = 1;
 /** Sidewalk width beside each road and around junctions, m. Must match FOOTWAY_WIDTH in scripts/roads/builder.ts. */
 const SIDEWALK_M = 2.5;
 /** Paved strip beside motorway lanes instead of a pavement, m. Visual only. */
@@ -59,6 +62,14 @@ export function drawWorld(scene: Phaser.Scene, world: World): Phaser.GameObjects
   g.fillStyle(COLORS.asphalt);
   for (const lane of world.lanes) g.fillPoints(toPxPoints(band(lane.points, lane.width / 2 + SEAM_OVERLAP_M)), true);
   for (const j of world.junctions) g.fillPoints(toPxPoints(j.polygon), true);
+
+  // Roundabout islands: a kerb round a planted middle (not to be driven over, StVO §9a Abs. 2).
+  for (const r of world.roundabouts) {
+    g.fillStyle(COLORS.sidewalk);
+    g.fillCircle(toPx(r.center.x), toPx(r.center.y), toPx(r.islandRadius));
+    g.fillStyle(ISLAND_GREEN);
+    g.fillCircle(toPx(r.center.x), toPx(r.center.y), toPx(Math.max(0, r.islandRadius - ISLAND_KERB_M)));
+  }
 
   for (const m of world.markings) drawMarking(g, m);
   // Bicycle pictograms along bike lanes, lying along the lane (wheels one behind the other).

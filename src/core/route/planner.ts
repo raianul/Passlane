@@ -101,6 +101,19 @@ export interface Maneuver {
    * the through lanes), `continue` when every lane leads on. Null at a junction.
    */
   seam: 'exit' | 'merge' | 'continue' | null;
+  /**
+   * At a roundabout's arm junction: `enter` onto the circle, `pass` an arm
+   * staying on it (straight on, however the circle bends), or `exit` off it.
+   */
+  roundabout: RoundaboutMove | null;
+}
+
+export type RoundaboutMove = 'enter' | 'pass' | 'exit';
+
+/** The move between two groups at a roundabout's arm junction, or null away from roundabouts. */
+export function roundaboutMove(from: LaneGroup, to: LaneGroup | null): RoundaboutMove | null {
+  if (from.ring !== null) return to === null || to.ring === null ? 'exit' : 'pass';
+  return to !== null && to.ring !== null ? 'enter' : null;
 }
 
 /** The junction moves along a path, including straight passes. */
@@ -114,11 +127,13 @@ export function maneuvers(path: readonly LaneGroup[], drivingSide: DrivingSide):
       const outermost = a.lanes[a.lanes.length - 1] as Lane;
       const all = leading.length === a.lanes.length;
       const seam = all ? 'continue' : leading.includes(outermost) ? 'exit' : 'merge';
-      out.push({ junctionId: '', index: i, turn: 'straight', lanes: all ? null : [...leading], seam });
+      out.push({ junctionId: '', index: i, turn: 'straight', lanes: all ? null : [...leading], seam, roundabout: null });
       continue;
     }
-    const turn = classifyTurn(a.endHeading, b.startHeading);
-    out.push({ junctionId: a.to ?? '', index: i, turn, lanes: requiredLanes(a, turn, drivingSide), seam: null });
+    const roundabout = roundaboutMove(a, b);
+    // Passing an arm, the circle bends on: that is not a turn.
+    const turn = roundabout === 'pass' ? 'straight' : classifyTurn(a.endHeading, b.startHeading);
+    out.push({ junctionId: a.to ?? '', index: i, turn, lanes: requiredLanes(a, turn, drivingSide), seam: null, roundabout });
   }
   return out;
 }

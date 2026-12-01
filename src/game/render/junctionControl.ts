@@ -293,6 +293,34 @@ export function drawSigns(scene: Phaser.Scene, signs: readonly Sign[], drivingSi
         label(sign.text ?? '', 0, s * 0.82, s * 0.42, '#ffffff');
         break;
       }
+      case 'roundabout': {
+        // Zeichen 215: blue disc, three white arrows chasing each other round the circle, the way
+        // traffic goes (anticlockwise in right-hand traffic).
+        g.fillStyle(0xffffff);
+        g.fillCircle(0, 0, s);
+        g.fillStyle(0x1d5fbf);
+        g.fillCircle(0, 0, s * 0.9);
+        const sense = drivingSide === 'right' ? -1 : 1;
+        const r = s * 0.5;
+        g.lineStyle(s * 0.16, 0xffffff);
+        g.fillStyle(0xffffff);
+        for (let k = 0; k < 3; k++) {
+          const a0 = (k * 2 * Math.PI) / 3;
+          const a1 = a0 + sense * (Math.PI / 2.2);
+          g.beginPath();
+          g.arc(0, 0, r, Math.min(a0, a1), Math.max(a0, a1));
+          g.strokePath();
+          // Arrowhead at the end of the arc, pointing on round the circle.
+          const tx = -Math.sin(a1) * sense;
+          const ty = Math.cos(a1) * sense;
+          const px = Math.cos(a1) * r;
+          const py = Math.sin(a1) * r;
+          const ox = Math.cos(a1) * s * 0.17;
+          const oy = Math.sin(a1) * s * 0.17;
+          g.fillTriangle(px + ox, py + oy, px - ox, py - oy, px + tx * s * 0.25, py + ty * s * 0.25);
+        }
+        break;
+      }
     }
     return container;
   });

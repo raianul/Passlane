@@ -234,6 +234,11 @@
       "severity": "minor",
       "points": -10,
       "messageKey": "fault.lights.low-beam-missing"
+    },
+    "roundabout.entry-indicator": {
+      "severity": "minor",
+      "points": -5,
+      "messageKey": "fault.roundabout.entry-indicator"
     }
   }
 }

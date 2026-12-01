@@ -26,7 +26,7 @@ const sign = (type: Sign['type'], x: number, y: number, facing: number): Sign =>
 
 // Junction J around (50, 50). "side" comes up from the south (northbound) and ends at y = 57.
 const polygon = [{ x: 43, y: 43 }, { x: 57, y: 43 }, { x: 57, y: 57 }, { x: 43, y: 57 }];
-const J = (priority: JunctionPriority): Junction => ({ id: 'J', polygon, priority, signalPlan: null });
+const J = (priority: JunctionPriority): Junction => ({ id: 'J', polygon, priority, signalPlan: null, roundaboutId: null });
 const side = lane('side', [{ x: 51.75, y: 100 }, { x: 51.75, y: 57 }]);
 const main = lane('main', [{ x: 0, y: 51.75 }, { x: 43, y: 51.75 }]);
 // A give-way sign beside "side", facing its (northbound) traffic, i.e. facing south.

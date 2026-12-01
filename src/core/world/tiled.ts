@@ -23,6 +23,7 @@ import {
   type Marking,
   type MarkingType,
   type PedestrianSpec,
+  type Roundabout,
   type Sign,
   type SignType,
   type Signal,
@@ -53,6 +54,9 @@ import {
  * - `junctions` layer: polygons. Property `priority`. Junctions with
  *   priority `signals` take `greenSeconds` and optionally `amberSeconds`,
  *   `redAmberSeconds`, `allRedSeconds` (floats, s) for their signal plan.
+ *   Optional `roundabout` (string): the roundabout this junction is an arm of.
+ * - `roundabouts` layer (optional): points at each roundabout's centre,
+ *   named by its ID, with `islandRadius` (float, m).
  * - `signals` layer (optional): points. Properties `junction` (name of a
  *   signals junction), `group` (phase group), `stopLine` (name of a
  *   stop-line marking) and `facingDeg` (compass direction the light faces,
@@ -254,13 +258,27 @@ export function parseTiledMap(raw: unknown): World {
         allRedSeconds: seconds('allRedSeconds', DEFAULT_ALL_RED_SECONDS),
       };
     }
+    const roundaboutId = prop(obj.properties, 'roundabout');
+    if (roundaboutId !== undefined && typeof roundaboutId !== 'string') fail(`${where}: "roundabout" must be a roundabout's name`);
     return {
       id: obj.name || `junction-${obj.id}`,
       polygon: toMeters(obj, obj.polygon, ppm),
       priority: priority as JunctionPriority,
       signalPlan,
+      roundaboutId: roundaboutId ?? null,
     };
   });
+
+  const roundabouts: Roundabout[] = objectLayer(layers, 'roundabouts', false).map((obj) => {
+    const where = objectLabel('roundabouts', obj);
+    if (!obj.point || !obj.name) fail(`${where} must be a named point (the centre)`);
+    const islandRadius = numberProp(obj.properties, 'islandRadius', where);
+    if (!(islandRadius > 0)) fail(`${where}: "islandRadius" must be positive`);
+    return { id: obj.name, center: { x: obj.x / ppm, y: obj.y / ppm }, islandRadius };
+  });
+  for (const j of junctions) {
+    if (j.roundaboutId !== null && !roundabouts.some((r) => r.id === j.roundaboutId)) fail(`junction "${j.id}": no roundabout named "${j.roundaboutId}"`);
+  }
 
   const stopLine = (name: unknown, where: string): string => {
     if (typeof name !== 'string' || name === '') fail(`${where}: property "stopLine" must name a stop-line marking`);
@@ -468,6 +486,7 @@ export function parseTiledMap(raw: unknown): World {
     lanes,
     markings,
     junctions,
+    roundabouts,
     crossings,
     pedestrians,
     signals,

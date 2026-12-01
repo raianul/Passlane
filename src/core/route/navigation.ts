@@ -76,7 +76,7 @@ export function stepNav(nav: NavState, input: NavStepInput, plan: NavPlan): { na
       // Followed the route through a junction.
       const planned = maneuvers(path, plan.drivingSide)[position] as Maneuver;
       const pass = input.pass;
-      if (pass && planned.turn !== 'straight' && pass.turn === planned.turn && pass.indicator === 'ok' && pass.laneOk !== false) {
+      if (pass && planned.turn !== 'straight' && planned.roundabout !== 'enter' && pass.turn === planned.turn && pass.indicator === 'ok' && pass.laneOk !== false) {
         hits.push({ ruleId: RULE_IDS.turnClean, position: input.car });
       }
       position += 1;
@@ -110,9 +110,29 @@ export type NavInstruction =
   | { kind: 'exit'; side: 'left' | 'right'; distance: number; rerouted: boolean }
   /** Merge towards `side` from the acceleration lane, which ends in `distance` m. */
   | { kind: 'merge'; side: 'left' | 'right'; distance: number; rerouted: boolean }
+  /**
+   * A roundabout: take exit number `exit` (counting the arms you can leave by), `distance` m to where you
+   * enter it; `inside` once on the circle (then `exit` counts from there).
+   */
+  | { kind: 'roundabout'; exit: number; distance: number; inside: boolean; drivingSide: DrivingSide; rerouted: boolean }
   | { kind: 'finish'; distance: number; rerouted: boolean }
   | { kind: 'arrived' }
   | { kind: 'none' };
+
+/**
+ * Which exit the path takes off a roundabout, counting from the arm junction
+ * at `moves[from]` on: every arm you could leave by counts (an arm with only
+ * an entry does not).
+ */
+function exitNumber(moves: readonly Maneuver[], from: number, path: readonly LaneGroup[], graph: RoadGraph): number {
+  let n = 0;
+  for (const m of moves.slice(from)) {
+    const ring = path[m.index] as LaneGroup;
+    if ((graph.next.get(ring.id) ?? []).some((g) => g.ring === null)) n += 1;
+    if (m.roundabout !== 'pass') break;
+  }
+  return Math.max(1, n);
+}
 
 /** What the navigation panel should say right now. */
 export function navInstruction(nav: NavState, car: Vec2, plan: NavPlan, time: number): NavInstruction {
@@ -122,8 +142,14 @@ export function navInstruction(nav: NavState, car: Vec2, plan: NavPlan, time: nu
   const rerouted = nav.reroutedAt !== null && time - nav.reroutedAt < REROUTE_NOTICE;
 
   let distance = current.length - alongGroup(current, car);
-  for (const m of maneuvers(nav.path, plan.drivingSide).slice(nav.position)) {
+  const moves = maneuvers(nav.path, plan.drivingSide);
+  for (const [k, m] of moves.entries()) {
+    if (k < nav.position) continue;
     const from = nav.path[m.index] as LaneGroup;
+    if (m.roundabout !== null) {
+      const inside = m.roundabout !== 'enter';
+      return { kind: 'roundabout', exit: exitNumber(moves, inside ? k : k + 1, nav.path, plan.graph), distance: Math.max(0, distance), inside, drivingSide: plan.drivingSide, rerouted };
+    }
     if (m.seam === 'exit') return { kind: 'exit', side: plan.drivingSide, distance: Math.max(0, distance), rerouted };
     if (m.seam === 'merge' && m.index > 0) {
       // Only when the path arrives on the lane that ends (from an on-ramp), not when it runs on through,

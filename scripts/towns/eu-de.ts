@@ -1,7 +1,8 @@
 import { MapBuilder, bend } from '../roads/builder.ts';
 
-/** Length of the Zubringer, ZJ to I1, m. */
-const ZUBRINGER_LENGTH = 850;
+/** The roundabout where the Zubringer, the road from the ring and the Rückweg meet: centre and radius (middle of its lane), m. */
+const ZJ_CENTER: [number, number] = [900, 960];
+const ZJ_RADIUS = 18;
 /** Radius of the on-ramp's bend, m. */
 const RAMP_BEND_RADIUS = 50;
 
@@ -27,7 +28,7 @@ const RAMP_BEND_RADIUS = 50;
  *        |                      |       \ play street      |
  *        +----------------------BS-------AS----------------+
  *                               |       |
- *                               |       ZJ--------- Zubringer --------I1
+ *                               |      (ZJ)-------- Zubringer --------I1
  *                       L 1100  |       |                              \ on-ramp
  *                     (south,   |       | Rückweg     A 71 <====MA=====MB===== (from the east)
  *                     100, 70,  |       |           //  (acceleration lane MA-MB)
@@ -45,6 +46,8 @@ const RAMP_BEND_RADIUS = 50;
  *
  * Bike lanes: a Radfahrstreifen along the Hauptstraße, Schutzstreifen on the
  * north ring between NW2 and KN.
+ *
+ * Roundabout: ZJ, just outside town (Zeichen 215 under 205 on each arm).
  *
  * Priority: the Ringstraße and the Hauptstraße / B 27 are priority roads
  * (Zeichen 306); where the ring meets the Hauptstraße (RW, RE) the ring gives
@@ -92,7 +95,6 @@ export function lindenau(): MapBuilder {
     G4: [460, 410],
     G4S: [460, 485],
     // Zubringer to the A 71 and the Rückweg from it.
-    ZJ: [900, 960],
     I1: [1750, 960],
     I2: [760, 2040],
     // A 71: from the east edge, bending south (centreline on the median).
@@ -183,7 +185,10 @@ export function lindenau(): MapBuilder {
     .road('a71-5', { from: 'MD', to: 'AS0', lanes: { fwd: 2, rev: 2 }, ...motorway });
 
   // --- Zubringer from the ring (AS) to the on-ramp at I1; the Rückweg from the exit (I2) back to it ---
-  b.road('zubringer-n', { from: 'AS', to: 'ZJ' }).road('zubringer', { from: 'ZJ', to: 'I1' });
+  // ZJ: a roundabout with three arms (north from the ring, east the Zubringer, west the Rückweg).
+  b.roundabout('ZJ', ZJ_CENTER, ZJ_RADIUS, { ZJN: 0, ZJE: 90, ZJW: 270 });
+  b.road('zubringer-n', { from: 'AS', to: 'ZJN' }).road('zubringer', { from: 'ZJE', to: 'I1' });
+  const zubringerLength = b.roadLength('zubringer');
   const ramp = { lanes: { fwd: 1, rev: 0 }, motorway: true } as const;
   // On-ramp: south from I1, a tight bend to the west, then straight onto the start of the acceleration lane.
   const [jx, jy] = b.laneEnd('a71-2', 'fwd', 3, 'start');
@@ -199,7 +204,7 @@ export function lindenau(): MapBuilder {
   b.sign('a71-auf', 'fwd', b.roadLength('a71-auf') - (laneEndWarning - b.roadLength('a71-2')), 'lane-end', { text: `${laneEndWarning} m` });
   b.road('rueckweg', {
     from: 'I2',
-    to: 'ZJ',
+    to: 'ZJW',
     via: [[760, 1900], ...bend([760, 1900], [760, 1700], [700, 1550], 10), [660, 1450], ...bend([660, 1450], [620, 1350], [620, 1200], 10), ...bend([620, 1200], [620, 960], [800, 960], 12)],
   });
 
@@ -234,8 +239,7 @@ export function lindenau(): MapBuilder {
     .junction('N1', { type: 'give-way', roads: ['schlossgasse'] })
     // Only one way in: nobody to give way to.
     .junction('M1', { type: 'give-way', roads: [], prioritySign: 'none' })
-    // The Zubringer: the Rückweg gives way where it joins; the ramps' ends have nobody to give way to.
-    .junction('ZJ', { type: 'give-way', roads: ['rueckweg'] })
+    // The ramps' ends have nobody to give way to.
     .junction('I1', { type: 'give-way', roads: [], prioritySign: 'none' })
     .junction('I2', { type: 'give-way', roads: [], prioritySign: 'none' });
   // G1..G4 have no signs: give way to the right.
@@ -281,9 +285,9 @@ export function lindenau(): MapBuilder {
     // the corner at I1 (repeated at the ramp mouth) and down the ramp to the end of the bend, then 60
     // to the acceleration lane. The exit ramp: 60.
     // TODO(rules): game settings for the ramp geometry, not StVO defaults.
-    .limit('zubringer-70', 'zubringer', 'fwd', ZUBRINGER_LENGTH - 500, ZUBRINGER_LENGTH - 300, 70, 50)
-    .limit('zubringer-50', 'zubringer', 'fwd', ZUBRINGER_LENGTH - 300, ZUBRINGER_LENGTH - 150, 50, 30)
-    .limit('zubringer-30', 'zubringer', 'fwd', ZUBRINGER_LENGTH - 150, ZUBRINGER_LENGTH, 30, { endValue: null })
+    .limit('zubringer-70', 'zubringer', 'fwd', zubringerLength - 500, zubringerLength - 300, 70, 50)
+    .limit('zubringer-50', 'zubringer', 'fwd', zubringerLength - 300, zubringerLength - 150, 50, 30)
+    .limit('zubringer-30', 'zubringer', 'fwd', zubringerLength - 150, zubringerLength, 30, { endValue: null })
     .limit('a71-auf-30', 'a71-auf', 'fwd', 0, rampBendEnd, 30, { endValue: 60, signAt: 20 })
     .limit('a71-auf-60', 'a71-auf', 'fwd', rampBendEnd, 400, 60)
     .limit('a71-ab-60', 'a71-ab', 'fwd', 10, 200, 60);

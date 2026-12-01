@@ -45,6 +45,8 @@ export interface RoadOptions {
   bike?: BikeLaneKind;
   /** A parking strip along the kerb of each direction (outside the bike lane, if any). */
   parking?: boolean;
+  /** Width of this road's lanes, m (default: the map's lane width). */
+  laneWidth?: number;
   /**
    * Part of a motorway (Autobahn): a carriageway pair or a ramp. Its lanes
    * are motorway lanes (verge instead of pavement, motorway rules).
@@ -77,7 +79,9 @@ export type JunctionControl =
   | { type: 'signals'; greenSeconds: number; groups: Readonly<Record<string, string>> }
   | { type: 'stop'; roads: readonly string[]; prioritySign?: PrioritySign }
   | { type: 'give-way'; roads: readonly string[]; prioritySign?: PrioritySign }
-  | { type: 'right-before-left' };
+  | { type: 'right-before-left' }
+  /** An arm junction of a roundabout (set by `roundabout()`): the arm gives way to the circle. */
+  | { type: 'roundabout'; id: string };
 
 /**
  * The sign the priority approaches of a give-way or stop junction get:
@@ -270,7 +274,20 @@ interface Road {
   parking: boolean;
   motorway: boolean;
   median: number;
+  laneWidth: number;
+  /** The roundabout whose circle this road is a piece of, or null. */
+  ring: string | null;
 }
+
+/**
+ * Width of a roundabout's circular lane, m: wider than a street lane, as a car
+ * keeps turning the whole way round. Game geometry, not a rule.
+ * TODO(rules): typical German widths (RASt 06: Kreisfahrbahn 6.5 to 8 m for
+ * small roundabouts, sized for lorries).
+ */
+const ROUNDABOUT_LANE_WIDTH = 6;
+/** A roundabout's circle is drawn in pieces this long at most, m. */
+const ROUNDABOUT_PIECE = 2.5;
 
 interface TiledProp {
   name: string;
@@ -284,6 +301,7 @@ export class MapBuilder {
   private readonly nodes = new Map<string, V>();
   private readonly roads = new Map<string, Road>();
   private readonly control = new Map<string, JunctionControl>();
+  private readonly roundabouts: { id: string; center: V; radius: number; laneWidth: number }[] = [];
   private readonly extraSigns: { road: string; dir: Dir; at: number; type: string; value?: number; text?: string }[] = [];
   private readonly areas: { id: string; type: AreaType; polygon: V[]; limit?: number; townName?: string }[] = [];
   private readonly limits: { id: string; road: string; dir: Dir | 'both'; from: number; to: number; limit: number; endValue?: number | null; signAt?: number }[] = [];
@@ -342,8 +360,48 @@ export class MapBuilder {
       parking: o.parking ?? false,
       motorway: o.motorway ?? false,
       median: o.median ?? 0,
+      laneWidth: o.laneWidth ?? this.opts.laneWidth,
+      ring: null,
     });
     if ((o.median ?? 0) > 0 && lanes.rev === 0) throw new Error(`road "${id}": a median needs lanes both ways`);
+    return this;
+  }
+
+  /**
+   * A roundabout (Zeichen 215 under 205 at each entry): a one-way circle of
+   * `radius` m (to the middle of its lane) round `center`, and a node where
+   * each arm meets it, at the given compass angle from the centre (as
+   * `{ node: degrees }`). Connect the arms with `road()` to or from those
+   * nodes, pointing at the centre. Traffic goes round anticlockwise in
+   * right-hand traffic, clockwise in left-hand traffic. The circle's pieces
+   * are roads `<id>-ring-<n>`; the island is what's inside the lane.
+   */
+  roundabout(id: string, center: Pt, radius: number, arms: Readonly<Record<string, number>>): this {
+    const [cx, cy] = center;
+    const entries = Object.entries(arms).sort((a, b) => a[1] - b[1]);
+    if (entries.length < 2) throw new Error(`roundabout "${id}": needs at least two arms`);
+    // Compass angle a: x = cx + r sin a, y = cy - r cos a. Anticlockwise (seen from above) is a falling angle.
+    const at = (deg: number): V => P(cx + radius * Math.sin((deg * Math.PI) / 180), cy - radius * Math.cos((deg * Math.PI) / 180));
+    for (const [node, deg] of entries) this.node(node, at(deg).x, at(deg).y);
+    const sense = this.side > 0 ? -1 : 1;
+    const order = sense < 0 ? [...entries].reverse() : entries;
+    order.forEach(([node, deg], k) => {
+      const [nextNode, nextDeg] = order[(k + 1) % order.length] as [string, number];
+      // Going round from this arm to the next, the way traffic goes.
+      let sweep = sense * (nextDeg - deg);
+      while (sweep <= 0) sweep += 360;
+      const pieces = Math.max(4, Math.ceil(((sweep * Math.PI) / 180) * radius / ROUNDABOUT_PIECE));
+      const via: Pt[] = [];
+      for (let i = 1; i < pieces; i++) {
+        const p = at(deg + sense * (sweep * i) / pieces);
+        via.push([p.x, p.y]);
+      }
+      const road = `${id}-ring-${k + 1}`;
+      this.road(road, { from: node, to: nextNode, via, lanes: { fwd: 1, rev: 0 }, laneWidth: ROUNDABOUT_LANE_WIDTH });
+      this.getRoad(road).ring = id;
+    });
+    for (const [node] of entries) this.control.set(node, { type: 'roundabout', id });
+    this.roundabouts.push({ id, center: P(cx, cy), radius, laneWidth: ROUNDABOUT_LANE_WIDTH });
     return this;
   }
 
@@ -522,7 +580,7 @@ export class MapBuilder {
 
   /** Sideways offset (right of fwd) of a lane's centre. */
   private laneOffset(r: Road, dir: Dir, index: number): number {
-    const w = this.opts.laneWidth;
+    const w = r.laneWidth;
     if (this.oneWay(r)) {
       const half = (r.fwd * w) / 2;
       return this.side * (half - (r.fwd - index + 0.5) * w);
@@ -550,7 +608,7 @@ export class MapBuilder {
 
   /** Offsets (right of fwd) of the road edges: [left, right]. */
   private edges(r: Road): [number, number] {
-    const w = this.opts.laneWidth;
+    const w = r.laneWidth;
     const bw = (r.bike ? BIKE_WIDTH[r.bike] : 0) + (r.parking ? PARKING_WIDTH : 0);
     if (this.oneWay(r)) {
       // The bike lane is on the driving-side kerb.
@@ -563,7 +621,7 @@ export class MapBuilder {
 
   /** Offset (right of fwd) of the line between the car lanes and the bike lane for `dir`. */
   private carEdge(r: Road, dir: Dir): number {
-    const w = this.opts.laneWidth;
+    const w = r.laneWidth;
     if (this.oneWay(r)) return (this.side * r.fwd * w) / 2;
     return (dir === 'fwd' ? 1 : -1) * this.side * (r.median / 2 + (dir === 'fwd' ? r.fwd : r.rev) * w);
   }
@@ -739,7 +797,7 @@ export class MapBuilder {
     const markings: object[] = [];
     const bikeSigns: { r: Road; dir: Dir; at: number }[] = [];
     for (const r of this.roads.values()) {
-      const w = this.opts.laneWidth;
+      const w = r.laneWidth;
       for (const dir of ['fwd', 'rev'] as const) {
         const n = dir === 'fwd' ? r.fwd : r.rev;
         for (let i = 1; i <= n; i++) {
@@ -829,6 +887,7 @@ export class MapBuilder {
       const control = this.control.get(node) ?? { type: 'right-before-left' as const };
       const priority = control.type === 'signals' ? 'signals' : control.type === 'right-before-left' ? 'give-way-right' : 'priority-road';
       const props = [prop('priority', 'string', priority)];
+      if (control.type === 'roundabout') props.push(prop('roundabout', 'string', control.id));
       if (control.type === 'signals') props.push(prop('greenSeconds', 'float', control.greenSeconds));
       junctions.push(poly(node, '', polygon, props, 'polygon'));
       for (const { road: r, atStart } of this.roadsAt(node)) {
@@ -839,8 +898,8 @@ export class MapBuilder {
         const len = length(r.center);
         const at = atStart ? r.cutStart + STOP_LINE_SETBACK : len - r.cutEnd - STOP_LINE_SETBACK;
         const offs = Array.from({ length: count }, (_, k) => this.laneOffset(r, dir, k + 1));
-        const lo = Math.min(...offs) - this.opts.laneWidth / 2;
-        const hi = Math.max(...offs) + this.opts.laneWidth / 2;
+        const lo = Math.min(...offs) - r.laneWidth / 2;
+        const hi = Math.max(...offs) + r.laneWidth / 2;
         const { p, heading } = pointAt(r.center, at);
         const across = (o: number) => P(p.x - Math.sin(heading) * o, p.y + Math.cos(heading) * o);
         const stopLine = `stop-${r.id}-${node}`;
@@ -857,6 +916,13 @@ export class MapBuilder {
               prop('facingDeg', 'float', post.facingDeg),
             ]),
           );
+        } else if (control.type === 'roundabout') {
+          // Each arm gives way to the circle: Zeichen 205 with Zeichen 215 (roundabout) on the same post, just before it.
+          if (r.ring === null) {
+            signs.push(point(`give-way-${r.id}-${node}`, 'give-way', post.p, [prop('facingDeg', 'float', post.facingDeg)]));
+            const before = this.post(r, dir, atStart ? at + 1.5 : at - 1.5);
+            signs.push(point(`roundabout-${r.id}-${node}`, 'roundabout', before.p, [prop('facingDeg', 'float', before.facingDeg)]));
+          }
         } else if (control.type === 'stop' && control.roads.includes(r.id)) {
           markings.push(poly(stopLine, 'stop-line', [across(lo), across(hi)], []));
           signs.push(point(`stop-${r.id}-${node}`, 'stop', post.p, [prop('stopLine', 'string', stopLine), prop('facingDeg', 'float', post.facingDeg)]));
@@ -893,7 +959,8 @@ export class MapBuilder {
     // One-way roads: Zeichen 220 where traffic enters from a junction, Zeichen 267 (no entry) facing anyone
     // who would drive in from the junction at the other end.
     for (const r of this.roads.values()) {
-      if (!this.oneWay(r)) continue;
+      // A roundabout's circle is one-way too, but its entries are signed with Zeichen 215.
+      if (!this.oneWay(r) || r.ring !== null) continue;
       const len = length(r.center);
       if (junctionPolys.has(r.from)) {
         const post = this.post(r, 'fwd', r.cutStart + 3);
@@ -1129,7 +1196,7 @@ export class MapBuilder {
       height: tiles,
       tilewidth: tile,
       tileheight: tile,
-      nextlayerid: 12,
+      nextlayerid: 13,
       nextobjectid: nextId,
       properties: [
         prop('pixelsPerMeter', 'float', ppm),
@@ -1141,6 +1208,7 @@ export class MapBuilder {
         layer(1, 'lanes', lanes),
         layer(2, 'markings', markings),
         layer(3, 'junctions', junctions),
+        layer(12, 'roundabouts', this.roundabouts.map((o) => point(o.id, '', o.center, [prop('islandRadius', 'float', o.radius - o.laneWidth / 2)]))),
         layer(4, 'route', route),
         layer(5, 'crossings', crossingObjs),
         layer(6, 'pedestrians', pedestrianObjs),

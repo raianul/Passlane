@@ -70,4 +70,5 @@ export const RULE_IDS = {
   fogSpeedSerious: 'speed.fog-serious',
   lowBeamOn: 'lights.low-beam',
   lowBeamMissing: 'lights.low-beam-missing',
+  roundaboutEntryIndicator: 'roundabout.entry-indicator',
 } as const;
