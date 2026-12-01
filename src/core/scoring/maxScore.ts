@@ -36,6 +36,8 @@ export interface MaxScoreInput {
   lowBeamRequired?: boolean;
   /** The route has a fuel target (economical-driving reward on arrival). */
   fuelTarget?: boolean;
+  /** Warning lamps on the route: each offers stopping at the side and switching the engine off. */
+  warningLamps?: number;
   /** Points of a reward rule, or 0 if the region doesn't enable it. */
   rewardPoints: (ruleId: string) => number;
 }
@@ -99,6 +101,7 @@ export function routeMaxScore(input: MaxScoreInput): number {
     buses * rewardPoints(RULE_IDS.busPassedCarefully) +
     merges * rewardPoints(RULE_IDS.motorwayMerged) +
     (input.lowBeamRequired ? rewardPoints(RULE_IDS.lowBeamOn) : 0) +
-    (input.fuelTarget ? rewardPoints(RULE_IDS.ecoEconomical) : 0)
+    (input.fuelTarget ? rewardPoints(RULE_IDS.ecoEconomical) : 0) +
+    (input.warningLamps ?? 0) * (rewardPoints(RULE_IDS.warningStopped) + rewardPoints(RULE_IDS.warningEngineOff))
   );
 }

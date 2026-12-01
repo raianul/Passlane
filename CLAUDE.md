@@ -221,6 +221,9 @@ Conventions (parser: `src/core/world/tiled.ts`):
 - Weather (level 4): map properties `weather` (`rain` or `fog`; default
   clear) and `visibility` (m, how far the driver can see). Builder:
   `weather(kind, visibility)`. L4-R2 is in rain (100 m), L4-R3 in fog (40 m).
+- `warnings` layer (level 6): a point whose type is a warning lamp
+  (`oil-pressure`) with `triggerDistance`: the red lamp comes on when the car
+  is that close. Builder: `warningLamp(id, road, dir, at, triggerDistance)`.
 - Eco routes (level 5): map property `eco: true` (the engine starts off,
   eco rules are judged, the HUD shows the fuel meter) and optional
   `fuelTarget` (l/100 km: finishing at or under it earns `eco.economical`).
@@ -344,6 +347,11 @@ indicator (late if switched on mid-crossing). Staying on a line longer than
   beam in fog or heavy rain (§17 Abs. 3), judged when pulling away (reward,
   in the route's maximum) and once if switched off while driving. Rain
   makes braking longer (`wetCarParams`)
+- **Warning lamp** (`src/core/rules/warningLamp.ts`, level 6; theory-test
+  car knowledge, game rules): when the red lamp comes on, stop at the side
+  (parking strip, or the kerb side of the outermost lane, not in a junction)
+  within the time, then switch the engine off; that ends the drive. Driving
+  on is serious; leaving the engine running a minor fault
 - **Eco-driving** (`src/core/rules/eco.ts`, eco routes only): warming the
   engine up at a standstill before pulling away (§30 Abs. 1 Satz 2);
   harsh acceleration (game rule); coasting up to a red light off the

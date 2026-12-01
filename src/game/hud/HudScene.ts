@@ -5,6 +5,7 @@ import type { ScoreState } from '../../core/scoring/score';
 import { navDistanceToDisplay, speedToDisplay } from '../../core/units';
 import type { RuleEvent } from '../../core/rules/types';
 import type { IndicatorSide } from '../../core/sim/indicator';
+import type { WarningLampKind } from '../../core/world/world';
 import { isStringKey, t } from '../../i18n';
 import { DRIVE_UPDATE, type DriveSnapshot, type RouteRef } from '../events';
 import { activeLevels, activeProgression, activeRegion } from '../region';
@@ -62,6 +63,8 @@ export class HudScene extends Phaser.Scene {
   /** Fuel meter above the speed panel (eco routes only), made on the first snapshot that has fuel. */
   private fuelPanel: { main: Phaser.GameObjects.Text; sub: Phaser.GameObjects.Text; bar: Phaser.GameObjects.Graphics } | null = null;
   private speedPanelTop = 0;
+  /** Warning lamp panel (level 6), made when a lamp first comes on; above the fuel meter if there is one. */
+  private warningPanel: Phaser.GameObjects.Container | null = null;
   private shownLights: boolean | null = null;
   private shownIndicator: IndicatorSide | 'both' | null | undefined = undefined;
   private navIcon!: Phaser.GameObjects.Graphics;
@@ -162,6 +165,7 @@ export class HudScene extends Phaser.Scene {
     const py = height - MARGIN - panelH;
     this.speedPanelTop = py;
     this.fuelPanel = null;
+    this.warningPanel = null;
     this.panel(px, py, panelW, panelH);
     this.speedText = this.add.text(px + 20, py + 14, '0', {
       fontFamily: FONT,
@@ -208,6 +212,7 @@ export class HudScene extends Phaser.Scene {
     this.gearText.setFontSize(snapshot.engineOn ? 30 : 18);
     this.gearText.setColor(!snapshot.engineOn ? '#8a8f98' : snapshot.car.gear === 'R' ? '#ffb347' : '#ffffff');
     if (snapshot.fuel) this.drawFuel(snapshot.fuel, snapshot.engineOn);
+    this.drawWarningLamp(snapshot.warningLamp);
     this.cameraText.setText(t(`hud.camera.${snapshot.cameraMode}`));
     this.drawIndicators(snapshot.indicatorLit);
     this.drawLights(snapshot.lights);
@@ -257,6 +262,36 @@ export class HudScene extends Phaser.Scene {
     const parts = [fuel.average !== null ? t('hud.fuel.average', { value: one(fuel.average) }) : ''];
     if (fuel.target !== null) parts.push(t('hud.fuel.target', { value: one(fuel.target) }));
     sub.setText(parts.filter((p) => p !== '').join('   ·   '));
+  }
+
+  /** A red warning lamp: a red oil can and what to do. Shown while the lamp is lit; blinks to catch the eye at first. */
+  private drawWarningLamp(kind: WarningLampKind | null): void {
+    if (kind === null) {
+      this.warningPanel?.setVisible(false);
+      return;
+    }
+    if (!this.warningPanel) {
+      const w = 356;
+      const h = 64;
+      const x = MARGIN;
+      const y = this.speedPanelTop - 8 - h - (this.fuelPanel ? 66 : 0);
+      const bg = this.add.graphics();
+      bg.fillStyle(0x3a1616, 0.92);
+      bg.fillRoundedRect(0, 0, w, h, 10);
+      bg.lineStyle(2, 0xff3b30);
+      bg.strokeRoundedRect(0, 0, w, h, 10);
+      // Oil can: body, spout and a drip.
+      const icon = this.add.graphics({ x: 32, y: h / 2 });
+      icon.fillStyle(0xff3b30);
+      icon.fillRect(-14, -4, 18, 10);
+      icon.fillRect(-10, -9, 6, 5);
+      icon.fillTriangle(4, -2, 4, 4, 16, -7);
+      icon.fillCircle(17, 4, 2.5);
+      const title = this.add.text(62, 10, t(`hud.warning.${kind}`), { fontFamily: FONT, fontSize: '16px', fontStyle: 'bold', color: '#ff6b5e' });
+      const hint = this.add.text(62, 32, t('hud.warning.hint'), { fontFamily: FONT, fontSize: '12px', color: '#e8eaee', wordWrap: { width: w - 76 } });
+      this.warningPanel = this.add.container(x, y, [bg, icon, title, hint]);
+    }
+    this.warningPanel.setVisible(true);
   }
 
   /** Score panel and fault log. Redrawn only when the score changes. */

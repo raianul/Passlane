@@ -309,6 +309,7 @@ export class MapBuilder {
   private readonly zebras: { id: string; road: string; at: number }[] = [];
   private weatherSpec: { kind: 'rain' | 'fog'; visibility: number } | null = null;
   private ecoSpec: { fuelTarget: number | null } | null = null;
+  private readonly warningLamps: { id: string; kind: 'oil-pressure'; road: string; dir: Dir; at: number; triggerDistance: number }[] = [];
   private readonly junctionCrossings: { id: string; road: string; node: string }[] = [];
   private readonly pedestrians: {
     id: string;
@@ -561,6 +562,16 @@ export class MapBuilder {
    */
   eco(fuelTarget: number | null = null): this {
     this.ecoSpec = { fuelTarget };
+    return this;
+  }
+
+  /**
+   * A red warning lamp (level 6) that comes on when the car is within `triggerDistance` of the point
+   * `at` m along lane 1 of `dir` (in travel order): pull over and switch the engine off.
+   */
+  warningLamp(id: string, road: string, dir: Dir, at: number, triggerDistance: number, kind: 'oil-pressure' = 'oil-pressure'): this {
+    this.getRoad(road);
+    this.warningLamps.push({ id, kind, road, dir, at, triggerDistance });
     return this;
   }
 
@@ -1182,6 +1193,10 @@ export class MapBuilder {
       return point(rp.name, '', p, rp.name === 'start' ? startProps : []);
     });
 
+    const warningObjs = this.warningLamps.map((w) =>
+      point(w.id, w.kind, pointAt(this.lanePoints(w.road, w.dir, 1), w.at).p, [prop('triggerDistance', 'float', w.triggerDistance)]),
+    );
+
     const layer = (id: number, name: string, objects: object[]) => ({
       id,
       name,
@@ -1207,7 +1222,7 @@ export class MapBuilder {
       height: tiles,
       tilewidth: tile,
       tileheight: tile,
-      nextlayerid: 13,
+      nextlayerid: 14,
       nextobjectid: nextId,
       properties: [
         prop('pixelsPerMeter', 'float', ppm),
@@ -1230,6 +1245,7 @@ export class MapBuilder {
         layer(9, 'zones', zones),
         layer(10, 'vehicles', vehicleObjs),
         layer(11, 'hazards', hazardObjs),
+        layer(13, 'warnings', warningObjs),
       ],
     };
   }

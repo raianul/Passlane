@@ -186,5 +186,13 @@ export const de: Record<StringKey, string> = {
   'why.eco.harsh-acceleration': "Starkes Beschleunigen kostet viel Kraftstoff. Gefühlvoll Gas geben und gleichmäßig beschleunigen (W kurz tippen oder halten).",
   'reward.eco.coasted': "Ohne Gas an die rote Ampel herangerollt",
   'reward.eco.economical': "Sparsam gefahren: unter dem Verbrauchsziel",
+  'hud.warning.oil-pressure': "Öldruck-Warnleuchte",
+  'hud.warning.hint': "Sicher rechts ranfahren, am Rand anhalten und den Motor abstellen (E)",
+  'reward.car.warning-stopped': "Bei der Warnleuchte sicher angehalten",
+  'reward.car.warning-engine-off': "Motor abgestellt",
+  'fault.car.warning-ignored': "Mit roter Warnleuchte weitergefahren",
+  'why.car.warning-ignored': "Eine rote Warnleuchte (hier Öldruck) heißt: sobald es sicher geht anhalten und den Motor abstellen. Weiterfahren kann den Motor zerstören.",
+  'fault.car.warning-engine-running': "Motor bei Öldruck-Warnleuchte laufen lassen",
+  'why.car.warning-engine-running': "Ohne Öldruck nimmt der laufende Motor Schaden. Nach dem Anhalten abstellen (E).",
   'hud.lights': 'Abblendlicht',
 };

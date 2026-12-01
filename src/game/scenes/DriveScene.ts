@@ -210,6 +210,7 @@ export class DriveScene extends Phaser.Scene {
       indicatorLit: this.indicatorLit(),
       lights: this.drive.lights,
       engineOn: this.drive.engineOn,
+      warningLamp: this.drive.warningLamp.kind,
       fuel: this.ctx.eco
         ? {
             instant: instantConsumption(this.drive.fuel.rate, this.drive.car.speed),

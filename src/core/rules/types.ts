@@ -75,4 +75,8 @@ export const RULE_IDS = {
   ecoHarshAcceleration: 'eco.harsh-acceleration',
   ecoCoasted: 'eco.coasted',
   ecoEconomical: 'eco.economical',
+  warningStopped: 'car.warning-stopped',
+  warningIgnored: 'car.warning-ignored',
+  warningEngineOff: 'car.warning-engine-off',
+  warningEngineRunning: 'car.warning-engine-running',
 } as const;

@@ -56,6 +56,23 @@ const GIVE_WAY_MARGIN = 4;
 const GIVE_WAY_SPEED = 3;
 /** Stands this long at a stop line, s. */
 const STOP_SECONDS = 1;
+/** Pulling over for a warning lamp: across to the side over this distance, standing still this far on, m. */
+const PULL_OVER_ACROSS = 20;
+const PULL_OVER_STOP = 45;
+/** Pulled over to the kerb in the lane (no parking strip), this far off the lane's centre, m. */
+const KERB_PULL = 1.0;
+
+/** How far to the side to pull over from where the car is: into a parking strip beside it, or to the kerb. */
+function kerbOffset(ctx: DriveContext, car: Vec2): number {
+  for (const lane of ctx.world.lanes) {
+    if (lane.kind !== 'parking') continue;
+    let best = Infinity;
+    for (let i = 0; i + 1 < lane.points.length; i++) best = Math.min(best, projectOnSegment(car, lane.points[i] as Vec2, lane.points[i + 1] as Vec2).distance);
+    if (best < 5) return best;
+  }
+  return KERB_PULL;
+}
+
 /** On eco routes, never more throttle than this: smooth acceleration, well under the harsh-acceleration limit. */
 const ECO_MAX_THROTTLE = 0.55;
 /** Cruising speed where there is no limit (motorway), m/s: about 115 km/h, under the recommended 130. */
@@ -283,6 +300,8 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
   const plan = planCarefulDrive(ctx, initial);
   const total = plan.cum.at(-1) as number;
   let s = 0;
+  /** Where the driver started pulling over for a warning lamp, and how far to the side it goes, m. */
+  let pullOver: { from: number; offset: number } | null = null;
   let lastTime = initial.time;
   /** Per hold: time stood at the line, and whether it has decided to go. */
   const holdState = plan.holds.map(() => ({ stood: 0, go: false }));
@@ -303,6 +322,11 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
       // Engine on first (eco routes start with it off).
       if (!state.engineOn) return { car: { ...NO_INPUT, brake: 1 }, indicatorTap: null, engineTap: true, cameraMode: 'car-up' };
       s = progress(plan, car, s);
+
+      // A red warning lamp: once stopped at the side, the engine off; until then, pull over.
+      const lamp = state.warningLamp.phase;
+      if (lamp === 'stopped') return { car: { ...NO_INPUT, brake: 1 }, indicatorTap: null, engineTap: state.engineOn && Math.abs(car.speed) < 0.05, cameraMode: 'car-up' };
+      if (lamp === 'on' && !pullOver) pullOver = { from: s, offset: kerbOffset(ctx, car) };
 
       // Target speed: the lowest of every limit and turn ahead, reachable with a gentle brake.
       const brakeFrom = (v: number, d: number) => Math.sqrt(v * v + 2 * PLAN_DECEL * Math.max(0, d));
@@ -419,8 +443,22 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
         indicatorTap = next.side;
       }
 
+      // Pulling over: indicate towards the kerb, ease across over 20 m, and stop about 45 m on.
+      if (pullOver) {
+        target = Math.min(target, brakeFrom(0, pullOver.from + PULL_OVER_STOP - s));
+        indicatorTap = state.indicator.side === ctx.region.drivingSide ? null : ctx.region.drivingSide;
+      }
+
       // Pure pursuit towards a point ahead on the plan (from the tracked position, so the path's later parts never pull).
-      const aim = pointAlong(plan.path, plan.cum, s + Math.max(5, car.speed * 0.6));
+      const ahead = s + Math.max(5, car.speed * 0.6);
+      let aim = pointAlong(plan.path, plan.cum, ahead);
+      if (pullOver) {
+        const q = pointAlong(plan.path, plan.cum, ahead + 1);
+        const h = Math.atan2(q.y - aim.y, q.x - aim.x);
+        const toKerb = ctx.region.drivingSide === 'right' ? 1 : -1;
+        const off = pullOver.offset * Math.min(1, (ahead - pullOver.from) / PULL_OVER_ACROSS) * toKerb;
+        aim = { x: aim.x - Math.sin(h) * off, y: aim.y + Math.cos(h) * off };
+      }
       const steer = clamp(angleDiff(car.heading, headingOf(car, aim)) * 3, -1, 1);
       const err = target - car.speed;
       const input: CarInput = {

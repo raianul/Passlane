@@ -23,6 +23,9 @@ import {
   type Marking,
   type MarkingType,
   type PedestrianSpec,
+  WARNING_LAMP_KINDS,
+  type WarningLampKind,
+  type WarningLampSpec,
   type Roundabout,
   type Sign,
   type SignType,
@@ -87,6 +90,9 @@ import {
  *   `triggerDistance` (float, m): the pedestrian appears at the kerb when
  *   the car comes this close to the crossing. They start from the kerb end
  *   nearest the point.
+ * - `warnings` layer (optional, level 6): points whose type is a warning
+ *   lamp kind (oil-pressure), with `triggerDistance` (m): the lamp comes on
+ *   when the car is this close to the point.
  * - `route` layer: a point object named `start` with property `headingDeg`
  *   (compass degrees: 0 = north, 90 = east); optional points `wp1`, `wp2`, ...
  *   (driven in number order) and `finish`. Place each point inside the lane
@@ -433,6 +439,16 @@ export function parseTiledMap(raw: unknown): World {
     };
   });
 
+  const warningLamps: WarningLampSpec[] = objectLayer(layers, 'warnings', false).map((obj) => {
+    const where = objectLabel('warnings', obj);
+    const kind = obj.type ?? obj.class;
+    if (!obj.point) fail(`${where} must be a point`);
+    if (!WARNING_LAMP_KINDS.includes(kind as WarningLampKind)) fail(`${where}: type must be one of ${WARNING_LAMP_KINDS.join(', ')}`);
+    const triggerDistance = numberProp(obj.properties, 'triggerDistance', where);
+    if (!(triggerDistance > 0)) fail(`${where}: triggerDistance must be positive`);
+    return { id: obj.name || `warning-${obj.id}`, kind: kind as WarningLampKind, position: { x: obj.x / ppm, y: obj.y / ppm }, triggerDistance };
+  });
+
   const hazards: HazardSpec[] = objectLayer(layers, 'hazards', false).map((obj) => {
     const where = objectLabel('hazards', obj);
     const type = obj.type ?? obj.class;
@@ -503,6 +519,7 @@ export function parseTiledMap(raw: unknown): World {
     zones,
     vehicles,
     hazards,
+    warningLamps,
     spawn,
     route,
     weather,

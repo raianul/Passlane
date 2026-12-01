@@ -79,6 +79,7 @@ import {
   type StopSignRules,
   type StopSignState,
 } from '../rules/stopSign';
+import { INITIAL_WARNING_LAMP_STATE, atRoadSide, checkWarningLamp, type WarningLampParams, type WarningLampRules, type WarningLampState } from '../rules/warningLamp';
 import { INITIAL_ECO_STATE, checkEco, type EcoParams, type EcoRules, type EcoState } from '../rules/eco';
 import { DEFAULT_FUEL_PARAMS, INITIAL_FUEL, averageConsumption, fuelRate, stepFuel, type FuelParams, type FuelState } from './fuel';
 import { INITIAL_LOW_BEAM_STATE, checkLowBeam, lowBeamRequired, weatherSpeedCap, type LowBeamParams, type LowBeamRules, type LowBeamState } from '../rules/weather';
@@ -198,6 +199,8 @@ export interface DriveContext {
   /** Finishing at or under this average earns the economical-driving reward, l/100 km; null for none. */
   fuelTarget: number | null;
   fuelParams: FuelParams;
+  warningLampParams: WarningLampParams;
+  warningLampRules: WarningLampRules;
 }
 
 const FOG_SPEEDING_IDS = { minor: RULE_IDS.fogSpeedMinor, serious: RULE_IDS.fogSpeedSerious };
@@ -248,6 +251,16 @@ export function createDriveContext(
     harshSeconds: ecoRules.harsh ? ruleParam(region, RULE_IDS.ecoHarshAcceleration, 'minSeconds') : 0,
     warmupSeconds: ecoRules.warmup ? ruleParam(region, RULE_IDS.ecoWarmup, 'maxSeconds') : Infinity,
     minCoastMeters: ecoRules.coasted ? ruleParam(region, RULE_IDS.ecoCoasted, 'minCoastMeters') : Infinity,
+  };
+  const warningLampRules: WarningLampRules = {
+    stopped: isRuleEnabled(region, RULE_IDS.warningStopped),
+    ignored: isRuleEnabled(region, RULE_IDS.warningIgnored),
+    engineOff: isRuleEnabled(region, RULE_IDS.warningEngineOff),
+    engineRunning: isRuleEnabled(region, RULE_IDS.warningEngineRunning),
+  };
+  const warningLampParams: WarningLampParams = {
+    maxSeconds: warningLampRules.ignored ? ruleParam(region, RULE_IDS.warningIgnored, 'maxSeconds') : Infinity,
+    engineOffSeconds: warningLampRules.engineRunning ? ruleParam(region, RULE_IDS.warningEngineRunning, 'engineOffSeconds') : Infinity,
   };
   const fuelTarget = eco && isRuleEnabled(region, RULE_IDS.ecoEconomical) ? (world.eco?.fuelTarget ?? null) : null;
   const markingsById = new Map(world.markings.map((m) => [m.id, m]));
@@ -311,6 +324,7 @@ export function createDriveContext(
     busPositions: world.vehicles.filter((v) => v.kind === 'bus' && v.parked && v.hazardLights).map((v) => v.start),
     lowBeamRequired: needsLowBeam,
     fuelTarget: fuelTarget !== null,
+    warningLamps: world.warningLamps.length,
     rewardPoints: (ruleId) => {
       const entry = scoring.get(ruleId);
       return isRuleEnabled(region, ruleId) && entry?.severity === 'reward' ? entry.points : 0;
@@ -446,6 +460,8 @@ export function createDriveContext(
     ecoRules,
     fuelTarget,
     fuelParams: DEFAULT_FUEL_PARAMS,
+    warningLampParams,
+    warningLampRules,
   };
 }
 
@@ -548,6 +564,8 @@ export interface DriveState {
   engineOn: boolean;
   /** Hazard warning lights: when they were switched on (they blink from then), s, or null when off. */
   hazardLightsSince: number | null;
+  /** A warning lamp on the dashboard and how the driver is dealing with it (level 6). */
+  warningLamp: WarningLampState;
   eco: EcoState;
   fuel: FuelState;
   score: ScoreState;
@@ -597,6 +615,7 @@ export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): Dri
     lowBeam: INITIAL_LOW_BEAM_STATE,
     engineOn: !ctx.eco,
     hazardLightsSince: null,
+    warningLamp: INITIAL_WARNING_LAMP_STATE,
     eco: INITIAL_ECO_STATE,
     fuel: INITIAL_FUEL,
     score: INITIAL_SCORE,
@@ -820,6 +839,23 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
       )
     : { state: state.eco, hits: [] };
   hits.push(...ecoResult.hits);
+  const warningResult =
+    ctx.world.warningLamps.length === 0
+      ? { state: state.warningLamp, hits: [] }
+      : checkWarningLamp(
+          state.warningLamp,
+          ctx.world.warningLamps,
+          {
+            time,
+            position: car,
+            stopped,
+            engineOn,
+            atSide: stopped && atRoadSide(ctx.world, ctx.graph, ctx.region.drivingSide, car, junction !== null),
+          },
+          ctx.warningLampParams,
+          ctx.warningLampRules,
+        );
+  hits.push(...warningResult.hits);
 
   const wrongWayResult = checkWrongWay(state.wrongWay, car, ctx.oneWayLanes);
   hits.push(...wrongWayResult.hits);
@@ -874,10 +910,12 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
   // Only rules the region enables are scored.
   const events = hits.filter((h) => isRuleEnabled(ctx.region, h.ruleId)).map((hit) => resolveHit(ctx.scoring, hit));
   const score = applyEvents(state.score, events);
-  // A critical fault ends the run at once (CLAUDE.md, Scoring); so does reaching the finish.
+  // A critical fault ends the run at once (CLAUDE.md, Scoring); so does reaching the finish, or having
+  // dealt with the last warning lamp (stopped at the side, engine off: the lesson is over).
+  const lampsDone = ctx.world.warningLamps.length > 0 && warningResult.state.phase === 'done' && warningResult.state.next === ctx.world.warningLamps.length;
   const ended: RunEnd | null = events.some((e) => e.severity === 'critical')
     ? 'critical'
-    : navResult.nav.arrived && ctx.nav.hasFinish
+    : (navResult.nav.arrived && ctx.nav.hasFinish) || lampsDone
       ? 'arrived'
       : null;
 
@@ -916,6 +954,7 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
       lights,
       lowBeam: lowBeamResult.state,
       engineOn,
+      warningLamp: warningResult.state,
       hazardLightsSince: input.hazardTap ? (state.hazardLightsSince === null ? time : null) : state.hazardLightsSince,
       eco: ecoResult.state,
       fuel,

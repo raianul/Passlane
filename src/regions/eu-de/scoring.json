@@ -259,6 +259,26 @@
       "severity": "reward",
       "points": 20,
       "messageKey": "reward.eco.economical"
+    },
+    "car.warning-stopped": {
+      "severity": "reward",
+      "points": 20,
+      "messageKey": "reward.car.warning-stopped"
+    },
+    "car.warning-ignored": {
+      "severity": "serious",
+      "points": -30,
+      "messageKey": "fault.car.warning-ignored"
+    },
+    "car.warning-engine-off": {
+      "severity": "reward",
+      "points": 10,
+      "messageKey": "reward.car.warning-engine-off"
+    },
+    "car.warning-engine-running": {
+      "severity": "minor",
+      "points": -10,
+      "messageKey": "fault.car.warning-engine-running"
     }
   }
 }

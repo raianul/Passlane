@@ -184,6 +184,14 @@ export const en = {
   'why.eco.harsh-acceleration': "Hard acceleration burns much more fuel. Press the pedal gently and build up speed smoothly (tap or hold W briefly).",
   'reward.eco.coasted': "Rolled up to the red light off the throttle",
   'reward.eco.economical': "Economical drive: under the fuel target",
+  'hud.warning.oil-pressure': "Oil pressure warning",
+  'hud.warning.hint': "Pull over safely, stop at the side and switch the engine off (E)",
+  'reward.car.warning-stopped': "Pulled over safely when the warning lamp came on",
+  'reward.car.warning-engine-off': "Switched the engine off",
+  'fault.car.warning-ignored': "Drove on with a red warning lamp",
+  'why.car.warning-ignored': "A red warning lamp (here the oil pressure) means: stop as soon as it is safe and switch the engine off. Driving on can wreck the engine.",
+  'fault.car.warning-engine-running': "Left the engine running with the oil pressure lamp on",
+  'why.car.warning-engine-running': "Without oil pressure the engine is damaged while it runs. Once stopped, switch it off (E).",
   'hud.lights': 'Low beam',
 } as const;
 

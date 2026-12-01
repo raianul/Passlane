@@ -326,6 +326,18 @@ export interface HazardSpec {
   side: 'left' | 'right' | null;
 }
 
+/** A warning lamp on the dashboard (level 6, Technik). Red: stop as soon as it is safe. */
+export type WarningLampKind = 'oil-pressure';
+export const WARNING_LAMP_KINDS: readonly WarningLampKind[] = ['oil-pressure'];
+
+/** A warning lamp that comes on during the drive, once the car is within `triggerDistance` of `position`. */
+export interface WarningLampSpec {
+  id: string;
+  kind: WarningLampKind;
+  position: Vec2;
+  triggerDistance: number;
+}
+
 /** The route to drive: via waypoints, in order, to the finish. Missing finish means free driving. */
 export interface RouteSpec {
   waypoints: Vec2[];
@@ -375,6 +387,8 @@ export interface World {
   vehicles: VehicleSpec[];
   /** Scripted hazards (level 4): a ball and a child, a child behind a bus, an opening door. */
   hazards: HazardSpec[];
+  /** Warning lamps that come on during the drive (level 6). */
+  warningLamps: WarningLampSpec[];
   spawn: Spawn;
   route: RouteSpec;
   weather: Weather;

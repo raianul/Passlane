@@ -324,6 +324,28 @@
     "eco.economical": {
       "enabled": true,
       "source": "Game reward, not a legal rule: finishing an eco route at or under its fuel target (map property fuelTarget, l/100 km)"
+    },
+    "car.warning-stopped": {
+      "enabled": true,
+      "source": "Theory test (Technik), not a StVO rule: a red warning lamp such as the oil pressure lamp means stop as soon as it is safe and switch the engine off, or the engine can be damaged. Game rule, level 6. TODO(rules): confirm the wording with the official question catalogue; stopping at the side of the road after the lamp comes on"
+    },
+    "car.warning-ignored": {
+      "enabled": true,
+      "source": "Theory test (Technik), not a StVO rule: a red warning lamp such as the oil pressure lamp means stop as soon as it is safe and switch the engine off, or the engine can be damaged. Game rule, level 6. TODO(rules): confirm the wording with the official question catalogue; maxSeconds (s from the lamp coming on to stopping at the side) is a game setting",
+      "params": {
+        "maxSeconds": 40
+      }
+    },
+    "car.warning-engine-off": {
+      "enabled": true,
+      "source": "Theory test (Technik), not a StVO rule: a red warning lamp such as the oil pressure lamp means stop as soon as it is safe and switch the engine off, or the engine can be damaged. Game rule, level 6. TODO(rules): confirm the wording with the official question catalogue; switching the engine off once stopped"
+    },
+    "car.warning-engine-running": {
+      "enabled": true,
+      "source": "Theory test (Technik), not a StVO rule: a red warning lamp such as the oil pressure lamp means stop as soon as it is safe and switch the engine off, or the engine can be damaged. Game rule, level 6. TODO(rules): confirm the wording with the official question catalogue; engineOffSeconds (s after stopping) is a game setting",
+      "params": {
+        "engineOffSeconds": 15
+      }
     }
   }
 }

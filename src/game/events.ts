@@ -5,6 +5,7 @@ import type { RunEnd, ScoreState } from '../core/scoring/score';
 import type { CarState } from '../core/sim/car';
 import type { IndicatorSide } from '../core/sim/indicator';
 import type { CameraMode } from '../core/view/camera';
+import type { WarningLampKind } from '../core/world/world';
 
 /** Event the Drive scene emits on game.events every frame; the HUD listens. */
 export const DRIVE_UPDATE = 'drive:update';
@@ -19,6 +20,8 @@ export interface DriveSnapshot {
   lights: boolean;
   /** The engine is running. */
   engineOn: boolean;
+  /** A red warning lamp lit on the dashboard (level 6), or null. */
+  warningLamp: WarningLampKind | null;
   /** Fuel meter, on eco routes only (level 5): consumption now (l/100 km, or l/h when standing), the average and the target. */
   fuel: { instant: number | null; perHour: number; average: number | null; target: number | null } | null;
   /** Rule events from the sim steps run this frame (usually none). */
