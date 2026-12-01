@@ -70,6 +70,15 @@ npm run preview      # serves dist/ locally to check the build
 `dist/` is a static site: it can be hosted on GitHub Pages, Netlify or
 Vercel as it is.
 
+### GitHub Pages
+
+`.github/workflows/deploy.yml` builds the game and publishes it on every
+push to `main` (also by hand: Actions → Deploy to GitHub Pages → Run
+workflow). In the repository, Settings → Pages → Source must be set to
+**GitHub Actions**. The game is then at
+`https://<user>.github.io/<repository>/`. The developer URLs don't work
+there: a published game starts at level 1, like a new player's.
+
 ## Checks
 
 Run all three before committing:
