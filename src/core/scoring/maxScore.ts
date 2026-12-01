@@ -38,6 +38,8 @@ export interface MaxScoreInput {
   fuelTarget?: boolean;
   /** Warning lamps on the route: each offers stopping at the side and switching the engine off. */
   warningLamps?: number;
+  /** Obstacles on the route: each offers the emergency stop and the hazard lights after it. */
+  obstacles?: number;
   /** Tunnel zones (polygons): each one the path enters offers the low-beam reward. */
   tunnels?: readonly (readonly Vec2[])[];
   /** Points of a reward rule, or 0 if the region doesn't enable it. */
@@ -130,6 +132,7 @@ export function routeMaxScore(input: MaxScoreInput): number {
     (input.lowBeamRequired ? rewardPoints(RULE_IDS.lowBeamOn) : 0) +
     (input.fuelTarget ? rewardPoints(RULE_IDS.ecoEconomical) : 0) +
     (input.warningLamps ?? 0) * (rewardPoints(RULE_IDS.warningStopped) + rewardPoints(RULE_IDS.warningEngineOff)) +
+    (input.obstacles ?? 0) * (rewardPoints(RULE_IDS.emergencyStopped) + rewardPoints(RULE_IDS.emergencyHazardLights)) +
     tunnelEntries(path.map((g) => g.lanes[0] as Lane), input.tunnels ?? []) * rewardPoints(RULE_IDS.tunnelLowBeam)
   );
 }

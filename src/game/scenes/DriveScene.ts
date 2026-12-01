@@ -32,7 +32,7 @@ import type { VehicleState } from '../../core/sim/traffic';
 import { hazardActors } from '../../core/events/hazards';
 import { createSignalViews, drawSigns, type SignalViews } from '../render/junctionControl';
 import { WeatherView } from '../render/weather';
-import { HEADLIGHT_DEPTH, drawTunnels, drawWorld } from '../render/worldRenderer';
+import { HEADLIGHT_DEPTH, createDuskTint, drawFallenTree, drawTunnels, drawWorld } from '../render/worldRenderer';
 import { tunnelAt } from '../../core/rules/tunnel';
 
 /** After the run ends, the last moment stays on screen this long before the results, ms. */
@@ -61,6 +61,9 @@ export class DriveScene extends Phaser.Scene {
   /** Low beam overlays: the player's car, and other cars when the weather calls for lights. */
   private headlightSprite!: Phaser.GameObjects.Image;
   private weatherView!: WeatherView;
+  /** Obstacles (shown once they come down) and the dusk tint, if any. */
+  private obstacleGfx: Phaser.GameObjects.Graphics[] = [];
+  private duskTint: Phaser.GameObjects.Rectangle | null = null;
   private carSprite!: Phaser.GameObjects.Image;
   /** Overlays drawn with the car's transform: brake lights, left and right indicators. */
   private brakeSprite!: Phaser.GameObjects.Image;
@@ -147,7 +150,13 @@ export class DriveScene extends Phaser.Scene {
       right: this.add.image(0, 0, TEX_INDICATOR_RIGHT).setVisible(false),
     };
 
+    this.obstacleGfx = world.obstacles.map((o) => {
+      const g = this.add.graphics({ x: toPx(o.position.x), y: toPx(o.position.y) }).setRotation(o.heading).setVisible(false);
+      drawFallenTree(g, o.length, o.width);
+      return g;
+    });
     drawTunnels(this, world);
+    this.duskTint = world.daylight === 'dusk' ? createDuskTint(this) : null;
     this.weatherView = new WeatherView(this, world.weather);
     this.controls = new KeyboardControls(this);
     this.scene.launch('Hud', data);
@@ -272,6 +281,8 @@ export class DriveScene extends Phaser.Scene {
     });
 
     this.renderHazards();
+    this.drive.emergencyStop.phases.forEach((phase, i) => this.obstacleGfx[i]?.setVisible(phase !== 'hidden'));
+    this.duskTint?.setPosition(x, y);
     this.weatherView.update(x, y, this.drive.time);
 
     const up = lerpAngle(this.prevUpHeading, this.drive.camera.upHeading, alpha);

@@ -286,7 +286,7 @@
     },
     "lights.low-beam": {
       "enabled": true,
-      "source": "StVO §17 Abs. 3 Satz 1: when fog, snow or rain impede visibility considerably, drive with low beam by day too. Judged when pulling away"
+      "source": "StVO §17 Abs. 3 Satz 1: when fog, snow or rain impede visibility considerably, drive with low beam by day too. Judged when pulling away. Also at dusk: StVO §17 Abs. 1 (during dusk, in darkness or when visibility requires it, the prescribed lights must be used)"
     },
     "lights.low-beam-missing": {
       "enabled": true,
@@ -354,6 +354,28 @@
     "lights.tunnel-missing": {
       "enabled": true,
       "source": "StVO Anlage 2, Zeichen 327 (Tunnel), Erläuterung: whoever drives through the tunnel must use low beam (and must not turn round in it). TODO(rules): confirm the Anlage 2 entry number and wording; low beam off on entering, or switched off inside: once per tunnel pass"
+    },
+    "hazard.emergency-stop": {
+      "enabled": true,
+      "source": "Theory test (Technik, Gefahrbremsung), not a StVO rule: brake fully and stop before a sudden obstacle. Game reward, level 6. stopWithinM (standing at most this far before it) is a game setting",
+      "params": {
+        "stopWithinM": 25
+      }
+    },
+    "collision.obstacle": {
+      "enabled": true,
+      "source": "StVO §1 Abs. 2: behave so that no one is harmed or endangered; driving into an obstacle on the road. Ends the run"
+    },
+    "hazard.warning-lights": {
+      "enabled": true,
+      "source": "StVO §15 Satz 1 (a vehicle standing where it can't be recognised in time as a standing obstacle: switch the hazard lights on at once) and §16 Abs. 2 (hazard lights to warn others of a danger). TODO(rules): confirm that this applies to a car that has stopped in its lane behind an obstacle; reward when on within the time after stopping (in the route's maximum)"
+    },
+    "hazard.warning-lights-missing": {
+      "enabled": true,
+      "source": "StVO §15 Satz 1 (a vehicle standing where it can't be recognised in time as a standing obstacle: switch the hazard lights on at once) and §16 Abs. 2 (hazard lights to warn others of a danger). TODO(rules): confirm that this applies to a car that has stopped in its lane behind an obstacle; withinSeconds is a game setting",
+      "params": {
+        "withinSeconds": 10
+      }
     }
   }
 }

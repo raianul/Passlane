@@ -226,6 +226,12 @@ Conventions (parser: `src/core/world/tiled.ts`):
 - `warnings` layer (level 6): a point whose type is a warning lamp
   (`oil-pressure`) with `triggerDistance`: the red lamp comes on when the car
   is that close. Builder: `warningLamp(id, road, dir, at, triggerDistance)`.
+- `obstacles` layer (level 6): a point at an obstacle's centre (type
+  `tree`) with `headingDeg` (its long side), `length`, `width` and
+  `triggerDistance`: it comes down across the lane when the car is that
+  close. Builder: `obstacle(id, road, dir, at, triggerDistance)`.
+- Map property `daylight` (`day` or `dusk`; builder `dusk()`): at dusk low
+  beam is required (§17 Abs. 1) and the view is dimmed.
 - Eco routes (level 5): map property `eco: true` (the engine starts off,
   eco rules are judged, the HUD shows the fuel meter) and optional
   `fuelTarget` (l/100 km: finishing at or under it earns `eco.economical`).
@@ -347,13 +353,18 @@ indicator (late if switched on mid-crossing). Staying on a line longer than
   50 km/h (§3 Abs. 1), a cap on the limit (`speedLimitAt`, source
   `weather`) that AI traffic keeps to as well, scored as `speed.fog-*`; low
   beam in fog or heavy rain (§17 Abs. 3), judged when pulling away (reward,
-  in the route's maximum) and once if switched off while driving. Rain
+  in the route's maximum) and once if switched off while driving; also at
+  dusk (§17 Abs. 1). Rain
   makes braking longer (`wetCarParams`)
 - **Warning lamp** (`src/core/rules/warningLamp.ts`, level 6; theory-test
   car knowledge, game rules): when the red lamp comes on, stop at the side
   (parking strip, or the kerb side of the outermost lane, not in a junction)
   within the time, then switch the engine off; that ends the drive. Driving
   on is serious; leaving the engine running a minor fault
+- **Emergency stop** (`src/core/rules/emergencyStop.ts`, level 6): stop
+  before an obstacle that suddenly blocks the lane (reward; hitting it is
+  critical), then hazard lights on within the time (reward, or a fault);
+  that ends the drive
 - **Tunnels** (`src/core/rules/tunnel.ts`, Zeichen 327): low beam on
   entering (reward, in the maximum) or a fault; switched off inside, a
   fault, once per pass. Lindenau's tunnel is on the Rückweg (L6-R2, A 71)

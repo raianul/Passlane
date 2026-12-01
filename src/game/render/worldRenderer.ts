@@ -50,7 +50,28 @@ function band(points: readonly Vec2[], halfWidth: number): Vec2[] {
 /** Draws the static world once. Layers: sidewalks, asphalt, markings. */
 /** Depth of the tunnel roofs: over the cars (dimming them), under headlights. */
 export const TUNNEL_DEPTH = 1;
+/** Dusk: a blue-grey dimming over everything but the headlights. */
+export const DUSK_DEPTH = 1.5;
 export const HEADLIGHT_DEPTH = 2;
+
+/** A dusk tint that follows the camera (move it with the car each frame). */
+export function createDuskTint(scene: Phaser.Scene): Phaser.GameObjects.Rectangle {
+  return scene.add.rectangle(0, 0, toPx(4000), toPx(4000), 0x1d2440, 0.45).setDepth(DUSK_DEPTH);
+}
+
+/** A fallen tree across the lane: the trunk, with the crown spilling over the kerb end. Drawn at its centre, rotated to its heading. */
+export function drawFallenTree(g: Phaser.GameObjects.Graphics, length: number, width: number): void {
+  const l = toPx(length);
+  const w = toPx(width);
+  g.fillStyle(0x3f6b2a);
+  g.fillCircle(l * 0.55, 0, w * 1.4);
+  g.fillCircle(l * 0.4, -w * 0.6, w * 0.9);
+  g.fillCircle(l * 0.4, w * 0.6, w * 0.9);
+  g.fillStyle(0x6b4a2b);
+  g.fillRect(-l / 2, -w * 0.25, l, w * 0.5);
+  g.fillStyle(0x4f3520);
+  g.fillCircle(-l / 2, 0, w * 0.28);
+}
 
 /**
  * Tunnels seen from above: a dark, see-through roof over the road, with the

@@ -24,6 +24,9 @@ import {
   type MarkingType,
   type PedestrianSpec,
   WARNING_LAMP_KINDS,
+  DAYLIGHTS,
+  type Daylight,
+  type ObstacleSpec,
   type WarningLampKind,
   type WarningLampSpec,
   type Roundabout,
@@ -93,6 +96,10 @@ import {
  * - `warnings` layer (optional, level 6): points whose type is a warning
  *   lamp kind (oil-pressure), with `triggerDistance` (m): the lamp comes on
  *   when the car is this close to the point.
+ * - `obstacles` layer (optional, level 6): points at an obstacle's centre
+ *   with `headingDeg` (its long side), `length`, `width` (m) and
+ *   `triggerDistance` (m: it appears when the car is this close).
+ * - Optional map property `daylight` (day or dusk; default day).
  * - `route` layer: a point object named `start` with property `headingDeg`
  *   (compass degrees: 0 = north, 90 = east); optional points `wp1`, `wp2`, ...
  *   (driven in number order) and `finish`. Place each point inside the lane
@@ -449,6 +456,23 @@ export function parseTiledMap(raw: unknown): World {
     return { id: obj.name || `warning-${obj.id}`, kind: kind as WarningLampKind, position: { x: obj.x / ppm, y: obj.y / ppm }, triggerDistance };
   });
 
+  const obstacles: ObstacleSpec[] = objectLayer(layers, 'obstacles', false).map((obj) => {
+    const where = objectLabel('obstacles', obj);
+    if (!obj.point) fail(`${where} must be a point (its centre)`);
+    const length = numberProp(obj.properties, 'length', where);
+    const width = numberProp(obj.properties, 'width', where);
+    const triggerDistance = numberProp(obj.properties, 'triggerDistance', where);
+    if (!(length > 0) || !(width > 0) || !(triggerDistance > 0)) fail(`${where}: length, width and triggerDistance must be positive`);
+    return {
+      id: obj.name || `obstacle-${obj.id}`,
+      position: { x: obj.x / ppm, y: obj.y / ppm },
+      heading: compassToHeading(numberProp(obj.properties, 'headingDeg', where)),
+      length,
+      width,
+      triggerDistance,
+    };
+  });
+
   const hazards: HazardSpec[] = objectLayer(layers, 'hazards', false).map((obj) => {
     const where = objectLabel('hazards', obj);
     const type = obj.type ?? obj.class;
@@ -498,6 +522,9 @@ export function parseTiledMap(raw: unknown): World {
     rawWeather === 'clear' ? CLEAR_WEATHER : { kind: rawWeather as WeatherKind, visibility: numberProp(mapProps, 'visibility', 'map') };
   if (!(weather.visibility > 0)) fail('map: "visibility" must be positive');
 
+  const daylightRaw = prop(mapProps, 'daylight') ?? 'day';
+  if (!DAYLIGHTS.includes(daylightRaw as Daylight)) fail(`map: "daylight" must be one of ${DAYLIGHTS.join(', ')}`);
+  const daylight = daylightRaw as Daylight;
   const ecoRaw = prop(mapProps, 'eco') ?? false;
   if (typeof ecoRaw !== 'boolean') fail('map: "eco" must be true or false');
   const fuelTarget = prop(mapProps, 'fuelTarget');
@@ -520,9 +547,11 @@ export function parseTiledMap(raw: unknown): World {
     vehicles,
     hazards,
     warningLamps,
+    obstacles,
     spawn,
     route,
     weather,
+    daylight,
     eco,
   };
 }

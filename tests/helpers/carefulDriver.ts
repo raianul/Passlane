@@ -57,6 +57,8 @@ const GIVE_WAY_MARGIN = 4;
 const GIVE_WAY_SPEED = 3;
 /** Stands this long at a stop line, s. */
 const STOP_SECONDS = 1;
+/** Stops this far short of an obstacle, m. */
+const OBSTACLE_GAP = 3;
 /** Looks this far ahead for a tunnel to switch low beam on for, m. */
 const TUNNEL_LOOKAHEAD = [0, 20, 40, 60, 80];
 /** Pulling over for a warning lamp: across to the side over this distance, standing still this far on, m. */
@@ -305,6 +307,8 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
   let s = 0;
   /** Where the driver started pulling over for a warning lamp, and how far to the side it goes, m. */
   let pullOver: { from: number; offset: number } | null = null;
+  /** Where each obstacle lies along the path, m. */
+  const obstacleAt = ctx.world.obstacles.map((o) => along(plan.path, o.position));
   let lastTime = initial.time;
   /** Per hold: time stood at the line, and whether it has decided to go. */
   const holdState = plan.holds.map(() => ({ stood: 0, go: false }));
@@ -334,6 +338,10 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
       const lamp = state.warningLamp.phase;
       if (lamp === 'stopped') return { car: { ...NO_INPUT, brake: 1 }, indicatorTap: null, engineTap: state.engineOn && Math.abs(car.speed) < 0.05, cameraMode: 'car-up' };
       if (lamp === 'on' && !pullOver) pullOver = { from: s, offset: kerbOffset(ctx, car) };
+      // After an emergency stop: stand, hazard lights on.
+      if (state.emergencyStop.phases.includes('stopped')) {
+        return { car: { ...NO_INPUT, brake: 1 }, indicatorTap: null, hazardTap: state.hazardLightsSince === null, cameraMode: 'car-up' };
+      }
 
       // Target speed: the lowest of every limit and turn ahead, reachable with a gentle brake.
       const brakeFrom = (v: number, d: number) => Math.sqrt(v * v + 2 * PLAN_DECEL * Math.max(0, d));
@@ -449,6 +457,14 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
       if (next && s >= (next.from ?? -Infinity) && next.at - s < Math.max(25, car.speed * INDICATE_LEAD_SECONDS) && state.indicator.side !== next.side) {
         indicatorTap = next.side;
       }
+
+      // An obstacle blocking the road ahead: stop a few metres before it (brakes hard when it appears close).
+      state.emergencyStop.phases.forEach((phase, i) => {
+        const o = ctx.world.obstacles[i];
+        if (phase !== 'blocking' || !o) return;
+        const d = (obstacleAt[i] as number) - s - ctx.carParams.length / 2 - o.width / 2 - OBSTACLE_GAP;
+        if (d < 120) target = Math.min(target, brakeFrom(0, d));
+      });
 
       // Pulling over: indicate towards the kerb, ease across over 20 m, and stop about 45 m on.
       if (pullOver) {

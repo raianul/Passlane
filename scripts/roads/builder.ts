@@ -123,6 +123,8 @@ const DEFAULT_NO_CHANGE_ZONE = 15;
  * on. TODO(rules): the VwV-StVO placement for Zeichen 327; this is a game setting.
  */
 const TUNNEL_SIGN_BEFORE = 15;
+/** Depth of a fallen tree along the road (trunk and branches), m. Game geometry. */
+const OBSTACLE_DEPTH = 1.6;
 const ZEBRA_WIDTH = 4;
 /** Extra room at each junction for the rounded kerb corners, m. */
 const CORNER_RADIUS = 3;
@@ -315,6 +317,8 @@ export class MapBuilder {
   private readonly zebras: { id: string; road: string; at: number }[] = [];
   private weatherSpec: { kind: 'rain' | 'fog'; visibility: number } | null = null;
   private ecoSpec: { fuelTarget: number | null } | null = null;
+  private readonly obstacles: { id: string; road: string; dir: Dir; at: number; triggerDistance: number }[] = [];
+  private duskSpec = false;
   private readonly warningLamps: { id: string; kind: 'oil-pressure'; road: string; dir: Dir; at: number; triggerDistance: number }[] = [];
   private readonly junctionCrossings: { id: string; road: string; node: string }[] = [];
   private readonly pedestrians: {
@@ -588,6 +592,22 @@ export class MapBuilder {
   warningLamp(id: string, road: string, dir: Dir, at: number, triggerDistance: number, kind: 'oil-pressure' = 'oil-pressure'): this {
     this.getRoad(road);
     this.warningLamps.push({ id, kind, road, dir, at, triggerDistance });
+    return this;
+  }
+
+  /**
+   * A tree that comes down across lane 1 of `dir`, `at` m along it (in travel order), when the car is
+   * within `triggerDistance` of it (level 6, emergency stop).
+   */
+  obstacle(id: string, road: string, dir: Dir, at: number, triggerDistance: number): this {
+    this.getRoad(road);
+    this.obstacles.push({ id, road, dir, at, triggerDistance });
+    return this;
+  }
+
+  /** The drive takes place at dusk: low beam is required (StVO §17 Abs. 1). */
+  dusk(): this {
+    this.duskSpec = true;
     return this;
   }
 
@@ -1222,6 +1242,17 @@ export class MapBuilder {
       return point(rp.name, '', p, rp.name === 'start' ? startProps : []);
     });
 
+    const obstacleObjs = this.obstacles.map((o) => {
+      const r = this.getRoad(o.road);
+      const { p, heading } = pointAt(this.lanePoints(o.road, o.dir, 1), o.at);
+      // Across the lane: the tree's long side is square to the traffic; it covers the lane, not the other one.
+      return point(o.id, 'tree', p, [
+        prop('headingDeg', 'float', compass(heading + Math.PI / 2)),
+        prop('length', 'float', r.laneWidth),
+        prop('width', 'float', OBSTACLE_DEPTH),
+        prop('triggerDistance', 'float', o.triggerDistance),
+      ]);
+    });
     const warningObjs = this.warningLamps.map((w) =>
       point(w.id, w.kind, pointAt(this.lanePoints(w.road, w.dir, 1), w.at).p, [prop('triggerDistance', 'float', w.triggerDistance)]),
     );
@@ -1251,13 +1282,14 @@ export class MapBuilder {
       height: tiles,
       tilewidth: tile,
       tileheight: tile,
-      nextlayerid: 14,
+      nextlayerid: 15,
       nextobjectid: nextId,
       properties: [
         prop('pixelsPerMeter', 'float', ppm),
         prop('speedUnit', 'string', this.opts.speedUnit),
         ...(this.weatherSpec ? [prop('weather', 'string', this.weatherSpec.kind), prop('visibility', 'float', this.weatherSpec.visibility)] : []),
         ...(this.ecoSpec ? [prop('eco', 'bool', true)] : []),
+        ...(this.duskSpec ? [prop('daylight', 'string', 'dusk')] : []),
         ...(this.ecoSpec && this.ecoSpec.fuelTarget !== null ? [prop('fuelTarget', 'float', this.ecoSpec.fuelTarget)] : []),
       ],
       tilesets: [],
@@ -1275,6 +1307,7 @@ export class MapBuilder {
         layer(10, 'vehicles', vehicleObjs),
         layer(11, 'hazards', hazardObjs),
         layer(13, 'warnings', warningObjs),
+        layer(14, 'obstacles', obstacleObjs),
       ],
     };
   }

@@ -289,6 +289,26 @@
       "severity": "minor",
       "points": -10,
       "messageKey": "fault.lights.tunnel-missing"
+    },
+    "hazard.emergency-stop": {
+      "severity": "reward",
+      "points": 20,
+      "messageKey": "reward.hazard.emergency-stop"
+    },
+    "collision.obstacle": {
+      "severity": "critical",
+      "points": 0,
+      "messageKey": "fault.collision.obstacle"
+    },
+    "hazard.warning-lights": {
+      "severity": "reward",
+      "points": 10,
+      "messageKey": "reward.hazard.warning-lights"
+    },
+    "hazard.warning-lights-missing": {
+      "severity": "minor",
+      "points": -10,
+      "messageKey": "fault.hazard.warning-lights-missing"
     }
   }
 }

@@ -79,6 +79,7 @@ import {
   type StopSignRules,
   type StopSignState,
 } from '../rules/stopSign';
+import { checkEmergencyStop, initialEmergencyStop, type EmergencyStopParams, type EmergencyStopRules, type EmergencyStopState } from '../rules/emergencyStop';
 import { INITIAL_TUNNEL_STATE, checkTunnel, type TunnelRules, type TunnelState } from '../rules/tunnel';
 import { INITIAL_WARNING_LAMP_STATE, atRoadSide, checkWarningLamp, type WarningLampParams, type WarningLampRules, type WarningLampState } from '../rules/warningLamp';
 import { INITIAL_ECO_STATE, checkEco, type EcoParams, type EcoRules, type EcoState } from '../rules/eco';
@@ -203,6 +204,8 @@ export interface DriveContext {
   warningLampParams: WarningLampParams;
   warningLampRules: WarningLampRules;
   tunnelRules: TunnelRules;
+  emergencyStopParams: EmergencyStopParams;
+  emergencyStopRules: EmergencyStopRules;
 }
 
 const FOG_SPEEDING_IDS = { minor: RULE_IDS.fogSpeedMinor, serious: RULE_IDS.fogSpeedSerious };
@@ -241,7 +244,18 @@ export function createDriveContext(
     lowBeamVisibility: lowBeamRules.missing ? ruleParam(region, RULE_IDS.lowBeamMissing, 'visibilityM') : 0,
     minSpeed: LOW_BEAM_MIN_SPEED,
   };
-  const needsLowBeam = lowBeamRequired(world.weather, lowBeamParams.lowBeamVisibility);
+  // Low beam in fog or heavy rain (§17 Abs. 3), and at dusk (§17 Abs. 1).
+  const needsLowBeam = lowBeamRequired(world.weather, lowBeamParams.lowBeamVisibility) || world.daylight === 'dusk';
+  const emergencyStopRules: EmergencyStopRules = {
+    stopped: isRuleEnabled(region, RULE_IDS.emergencyStopped),
+    collision: isRuleEnabled(region, RULE_IDS.obstacleCollision),
+    hazardLights: isRuleEnabled(region, RULE_IDS.emergencyHazardLights),
+    hazardLightsMissing: isRuleEnabled(region, RULE_IDS.emergencyHazardLightsMissing),
+  };
+  const emergencyStopParams: EmergencyStopParams = {
+    stopWithin: emergencyStopRules.stopped ? ruleParam(region, RULE_IDS.emergencyStopped, 'stopWithinM') : 0,
+    hazardSeconds: emergencyStopRules.hazardLightsMissing ? ruleParam(region, RULE_IDS.emergencyHazardLightsMissing, 'withinSeconds') : Infinity,
+  };
   const eco = world.eco !== null;
   const ecoRules: EcoRules = {
     harsh: eco && isRuleEnabled(region, RULE_IDS.ecoHarshAcceleration),
@@ -327,6 +341,7 @@ export function createDriveContext(
     lowBeamRequired: needsLowBeam,
     fuelTarget: fuelTarget !== null,
     warningLamps: world.warningLamps.length,
+    obstacles: world.obstacles.length,
     tunnels: world.zones.filter((z) => z.type === 'tunnel').map((z) => z.polygon),
     rewardPoints: (ruleId) => {
       const entry = scoring.get(ruleId);
@@ -465,6 +480,8 @@ export function createDriveContext(
     fuelParams: DEFAULT_FUEL_PARAMS,
     warningLampParams,
     warningLampRules,
+    emergencyStopParams,
+    emergencyStopRules,
     tunnelRules: { reward: isRuleEnabled(region, RULE_IDS.tunnelLowBeam), missing: isRuleEnabled(region, RULE_IDS.tunnelLowBeamMissing) },
   };
 }
@@ -571,6 +588,7 @@ export interface DriveState {
   /** A warning lamp on the dashboard and how the driver is dealing with it (level 6). */
   warningLamp: WarningLampState;
   tunnel: TunnelState;
+  emergencyStop: EmergencyStopState;
   eco: EcoState;
   fuel: FuelState;
   score: ScoreState;
@@ -622,6 +640,7 @@ export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): Dri
     hazardLightsSince: null,
     warningLamp: INITIAL_WARNING_LAMP_STATE,
     tunnel: INITIAL_TUNNEL_STATE,
+    emergencyStop: initialEmergencyStop(ctx.world.obstacles),
     eco: INITIAL_ECO_STATE,
     fuel: INITIAL_FUEL,
     score: INITIAL_SCORE,
@@ -864,6 +883,18 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
           ctx.warningLampRules,
         );
   hits.push(...warningResult.hits);
+  const hazardLightsSince = input.hazardTap ? (state.hazardLightsSince === null ? time : null) : state.hazardLightsSince;
+  const emergencyResult =
+    ctx.world.obstacles.length === 0
+      ? { state: state.emergencyStop, hits: [] }
+      : checkEmergencyStop(
+          state.emergencyStop,
+          ctx.world.obstacles,
+          { time, position: car, body: bodyCorners(car, ctx.carParams), stopped, hazardLightsOn: hazardLightsSince !== null },
+          ctx.emergencyStopParams,
+          ctx.emergencyStopRules,
+        );
+  hits.push(...emergencyResult.hits);
 
   const wrongWayResult = checkWrongWay(state.wrongWay, car, ctx.oneWayLanes);
   hits.push(...wrongWayResult.hits);
@@ -921,9 +952,10 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
   // A critical fault ends the run at once (CLAUDE.md, Scoring); so does reaching the finish, or having
   // dealt with the last warning lamp (stopped at the side, engine off: the lesson is over).
   const lampsDone = ctx.world.warningLamps.length > 0 && warningResult.state.phase === 'done' && warningResult.state.next === ctx.world.warningLamps.length;
+  const obstaclesDone = ctx.world.obstacles.length > 0 && emergencyResult.state.phases.every((p) => p === 'done');
   const ended: RunEnd | null = events.some((e) => e.severity === 'critical')
     ? 'critical'
-    : (navResult.nav.arrived && ctx.nav.hasFinish) || lampsDone
+    : (navResult.nav.arrived && ctx.nav.hasFinish) || lampsDone || obstaclesDone
       ? 'arrived'
       : null;
 
@@ -964,7 +996,8 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
       engineOn,
       warningLamp: warningResult.state,
       tunnel: tunnelResult.state,
-      hazardLightsSince: input.hazardTap ? (state.hazardLightsSince === null ? time : null) : state.hazardLightsSince,
+      hazardLightsSince,
+      emergencyStop: emergencyResult.state,
       eco: ecoResult.state,
       fuel,
       score,

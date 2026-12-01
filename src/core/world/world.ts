@@ -343,6 +343,25 @@ export interface WarningLampSpec {
   triggerDistance: number;
 }
 
+/**
+ * An obstacle that suddenly blocks a lane (level 6, emergency stop): a tree
+ * coming down across it. It appears once the car is within `triggerDistance`
+ * of it; before that it isn't there.
+ */
+export interface ObstacleSpec {
+  id: string;
+  /** Centre of the obstacle and the direction of its long side, rad. */
+  position: Vec2;
+  heading: number;
+  length: number;
+  width: number;
+  triggerDistance: number;
+}
+
+/** Time of day: at dusk low beam is required (StVO §17 Abs. 1). */
+export type Daylight = 'day' | 'dusk';
+export const DAYLIGHTS: readonly Daylight[] = ['day', 'dusk'];
+
 /** The route to drive: via waypoints, in order, to the finish. Missing finish means free driving. */
 export interface RouteSpec {
   waypoints: Vec2[];
@@ -394,9 +413,12 @@ export interface World {
   hazards: HazardSpec[];
   /** Warning lamps that come on during the drive (level 6). */
   warningLamps: WarningLampSpec[];
+  /** Obstacles that suddenly block a lane (level 6). */
+  obstacles: ObstacleSpec[];
   spawn: Spawn;
   route: RouteSpec;
   weather: Weather;
+  daylight: Daylight;
   /** Eco-driving route settings, or null on other routes. */
   eco: EcoSpec | null;
 }
