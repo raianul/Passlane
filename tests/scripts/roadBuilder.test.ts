@@ -183,7 +183,7 @@ describe('MapBuilder options', () => {
     expect(noEntry.position.y).toBeLessThan(100);
   });
 
-  it('a pedestrian crossing at a junction lies across the side road just outside the junction', () => {
+  it('a pedestrian crossing at a junction lies where the pavement continues across the side road', () => {
     const world = parseTiledMap(
       new MapBuilder({ drivingSide: 'right', sizeM: 200 })
         .node('W', 10, 100)
@@ -202,10 +202,8 @@ describe('MapBuilder options', () => {
     expect(c).toMatchObject({ id: 'x', type: 'junction', junctionId: 'J', width: 3 });
     // Across the side road (x 96.5..103.5), a few meters north of the junction's edge.
     expect(c.points.map((p) => Math.round(p.x)).sort((a, b) => a - b)).toEqual([97, 104]);
-    const y = c.points[0]!.y;
-    const junctionTop = Math.min(...world.junctions[0]!.polygon.map((p) => p.y));
-    expect(junctionTop - y).toBeGreaterThan(2);
-    expect(junctionTop - y).toBeLessThan(6);
+    // The main road's north pavement (2.5 m wide beyond its 3.5 m edge) continues across: its middle is at y = 95.25.
+    expect(c.points[0]!.y).toBeCloseTo(100 - 3.5 - 1.25);
     expect(world.pedestrians[0]).toMatchObject({ crossingId: 'x' });
   });
 
@@ -309,6 +307,39 @@ describe('the town (Lindenau)', () => {
       }
     }
     expect(kinks).toEqual([]);
+  });
+});
+
+describe('people in the town', () => {
+  it("level routes' pedestrians walk up to their crossing along a pavement, not through the grass", async () => {
+    const { onRoad } = await import('../../src/core/rules/offRoad');
+    const defs = import.meta.glob<{ default: () => Record<string, unknown> }>('../../scripts/maps/l*.ts', { eager: true });
+    for (const [file, mod] of Object.entries(defs)) {
+      const world = parseTiledMap(mod.default());
+      for (const ped of world.pedestrians.filter((p) => p.crossingId !== null && p.walkIn.length > 1)) {
+        for (const p of ped.walkIn.slice(0, -1)) {
+          expect(onRoad(world, p), `${file} ${ped.id} on the road`).toBe(false);
+          const near = [0, 1, 2, 3].some((k) => onRoad(world, { x: p.x + 2 * Math.cos((k * Math.PI) / 2), y: p.y + 2 * Math.sin((k * Math.PI) / 2) }));
+          expect(near, `${file} ${ped.id} off the pavement`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('strollers walk the pavements: never on the road, never far from it', async () => {
+    const { lindenau } = await import('../../scripts/towns/eu-de.ts');
+    const { onRoad } = await import('../../src/core/rules/offRoad');
+    const world = parseTiledMap(lindenau().start('l1100-w', 'fwd', 1, 20).build());
+    const strollers = world.pedestrians.filter((p) => p.crossingId === null);
+    expect(strollers.length).toBeGreaterThanOrEqual(10);
+    for (const st of strollers) {
+      for (const p of st.walkIn) {
+        expect(onRoad(world, p), `${st.id} on the road`).toBe(false);
+        // Within 2 m sideways of the road: a point 2 m towards the road is on it.
+        const near = [0, 1, 2, 3].some((k) => onRoad(world, { x: p.x + 2 * Math.cos((k * Math.PI) / 2), y: p.y + 2 * Math.sin((k * Math.PI) / 2) }));
+        expect(near, `${st.id} off the pavement`).toBe(true);
+      }
+    }
   });
 });
 

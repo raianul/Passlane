@@ -11,6 +11,9 @@ const ped = (x: number, y: number, phase: PedestrianPhase = 'crossing'): Pedestr
   position: { x, y },
   heading: 0,
   since: 0,
+  route: [],
+  s: 0,
+  cross: null,
 });
 
 describe('circleTouchesPolygon', () => {

@@ -12,7 +12,7 @@ import type { Crossing, PedestrianSpec } from '../../../src/core/world/world';
 
 const zebra: Crossing = { id: 'Z', type: 'zebra', width: 4, points: [{ x: 46.5, y: 50 }, { x: 53.5, y: 50 }], junctionId: null };
 const frames = new Map([['Z', crossingFrame(zebra)]]);
-const specs: PedestrianSpec[] = [{ id: 'P', crossingId: 'Z', startEnd: 1, triggerDistance: 40 }];
+const specs: PedestrianSpec[] = [{ id: 'P', crossingId: 'Z', startEnd: 1, triggerDistance: 40, walkIn: [], walkOut: [] }];
 const params = DEFAULT_PEDESTRIAN_PARAMS;
 const NORTH = -Math.PI / 2;
 const DT = 1 / 60;
@@ -74,5 +74,49 @@ describe('carCanStop', () => {
 
   it('is false for a car too close for its speed', () => {
     expect(carCanStop(frame, carAt(65, 8), DEFAULT_CAR_PARAMS, params)).toBe(false);
+  });
+});
+
+describe('pedestrians who walk', () => {
+  const frames = new Map([['Z', crossingFrame(zebra)]]);
+  // Walk 7 m along the pavement to the east kerb end (53.5, 50), cross, walk on 5 m.
+  const walker: PedestrianSpec = {
+    id: 'W',
+    crossingId: 'Z',
+    startEnd: 1,
+    triggerDistance: 40,
+    walkIn: [{ x: 60.5, y: 50 }, { x: 53.5, y: 50 }],
+    walkOut: [{ x: 46.5, y: 50 }, { x: 41.5, y: 50 }],
+  };
+  const stroller: PedestrianSpec = { id: 'S', crossingId: null, startEnd: 0, triggerDistance: 30, walkIn: [{ x: 0, y: 0 }, { x: 14, y: 0 }], walkOut: [] };
+  // A car far down the road, standing: everyone can cross in front of it.
+  const car = { x: 51, y: 85, heading: -Math.PI / 2, speed: 0 };
+
+  function run(specs: PedestrianSpec[], seconds: number) {
+    let peds = createPedestrians(specs, frames);
+    const phases: string[][] = specs.map(() => []);
+    for (let t = 0; t < seconds; t += 0.1) {
+      peds = stepPedestrians(peds, specs, frames, car, DEFAULT_CAR_PARAMS, DEFAULT_PEDESTRIAN_PARAMS, t, 0.1);
+      peds.forEach((p, i) => {
+        const list = phases[i]!;
+        if (list.at(-1) !== p.phase) list.push(p.phase);
+      });
+    }
+    return { peds, phases };
+  }
+
+  it('walks to the kerb, waits, crosses, walks on, and is done', () => {
+    const { peds, phases } = run([walker], 30);
+    expect(phases[0]).toEqual(['walking', 'waiting', 'crossing', 'walking', 'done']);
+    expect(peds[0]!.position.x).toBeCloseTo(41.5);
+  });
+
+  it('a stroller walks along the pavement once the car is near, and is done at the end', () => {
+    const far = run([stroller], 5);
+    expect(far.phases[0]).toEqual(['hidden']);
+    const near = { ...stroller, triggerDistance: 200 };
+    const { peds, phases } = run([near], 15);
+    expect(phases[0]).toEqual(['walking', 'done']);
+    expect(peds[0]!.position.x).toBeCloseTo(14);
   });
 });

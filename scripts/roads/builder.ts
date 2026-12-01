@@ -92,9 +92,10 @@ const DEFAULT_NO_CHANGE_ZONE = 15;
 const ZEBRA_WIDTH = 4;
 /** Extra room at each junction for the rounded kerb corners, m. */
 const CORNER_RADIUS = 3;
-/** Depth of a junction crossing (people crossing a side road at its mouth), m, and its distance from the junction edge. */
+/** Depth of a junction crossing (people crossing a side road at its mouth), m. */
 const JUNCTION_CROSSING_WIDTH = 3;
-const JUNCTION_CROSSING_SETBACK = 2.5;
+/** Width of the pavement beside each road, m. Must match SIDEWALK_M in src/game/render/worldRenderer.ts. */
+const FOOTWAY_WIDTH = 2.5;
 
 // --- Geometry -----------------------------------------------------------------
 
@@ -261,7 +262,15 @@ export class MapBuilder {
   private readonly noOvertakings: { id: string; road: string; dir: Dir | 'both'; from: number; to: number }[] = [];
   private readonly zebras: { id: string; road: string; at: number }[] = [];
   private readonly junctionCrossings: { id: string; road: string; node: string }[] = [];
-  private readonly pedestrians: { id: string; crossing: string; side: 'left' | 'right'; triggerDistance: number }[] = [];
+  private readonly pedestrians: {
+    id: string;
+    crossing: string;
+    side: 'left' | 'right';
+    triggerDistance: number;
+    walkIn: number;
+    walkOut: number;
+  }[] = [];
+  private readonly strollers: { id: string; road: string; side: 'left' | 'right'; from: number; to: number; triggerDistance: number }[] = [];
   private readonly vehicles: { id: string; o: VehicleOptions }[] = [];
   private routePoints: { name: string; road: string; dir: Dir; lane: number; at: number }[] = [];
   private readonly avoided: string[] = [];
@@ -356,8 +365,25 @@ export class MapBuilder {
   }
 
   /** A pedestrian at a zebra or pedestrian crossing, starting from the kerb on `side` of the road's fwd direction. */
-  pedestrian(id: string, crossing: string, side: 'left' | 'right', triggerDistance: number): this {
-    this.pedestrians.push({ id, crossing, side, triggerDistance });
+  pedestrian(
+    id: string,
+    crossing: string,
+    side: 'left' | 'right',
+    triggerDistance: number,
+    walk: { walkIn?: number; walkOut?: number } = {},
+  ): this {
+    this.pedestrians.push({ id, crossing, side, triggerDistance, walkIn: walk.walkIn ?? 0, walkOut: walk.walkOut ?? 0 });
+    return this;
+  }
+
+  /**
+   * Someone walking along the pavement on `side` of `road` (as seen going
+   * fwd), from `from` to `to` m along it (to < from walks the other way).
+   * They appear once the player is within `triggerDistance` of their walk.
+   */
+  stroller(id: string, road: string, side: 'left' | 'right', from: number, to: number, triggerDistance: number): this {
+    this.getRoad(road);
+    this.strollers.push({ id, road, side, from, to, triggerDistance });
     return this;
   }
 
@@ -799,8 +825,14 @@ export class MapBuilder {
       ...this.junctionCrossings.map((c) => {
         const r = this.getRoad(c.road);
         if (!junctionPolys.has(c.node)) throw new Error(`pedestrian crossing "${c.id}": "${c.node}" is not a junction`);
-        const fromEnd = JUNCTION_CROSSING_SETBACK + JUNCTION_CROSSING_WIDTH / 2;
-        const at = r.from === c.node ? r.cutStart + fromEnd : length(r.center) - r.cutEnd - fromEnd;
+        // Where the pavement of the road running across this one's mouth continues over it: people cross at the corner.
+        const here = this.roadsAt(c.node);
+        const own = here.find((o) => o.road === r) as { road: Road; atStart: boolean };
+        const h = this.leaving(r, own.atStart);
+        const across = here.filter((o) => o.road !== r && Math.abs(Math.sin(this.leaving(o.road, o.atStart) - h)) > 0.7);
+        if (across.length === 0) throw new Error(`pedestrian crossing "${c.id}": no road runs across "${c.road}" at "${c.node}"`);
+        const fromEnd = Math.max(...across.map((o) => Math.max(...this.edges(o.road).map(Math.abs)))) + FOOTWAY_WIDTH / 2;
+        const at = r.from === c.node ? fromEnd : length(r.center) - fromEnd;
         const props = [prop('width', 'float', JUNCTION_CROSSING_WIDTH), prop('junction', 'string', c.node)];
         return { id: c.id, road: c.road, at, props, type: 'junction' };
       }),
@@ -812,11 +844,40 @@ export class MapBuilder {
       const across = (o: number) => P(p.x - Math.sin(heading) * o, p.y + Math.cos(heading) * o);
       crossingObjs.push(poly(z.id, z.type, [across(eL), across(eR)], z.props));
       for (const ped of this.pedestrians.filter((pd) => pd.crossing === z.id)) {
-        const o = ped.side === 'right' ? eR + 1 : eL - 1;
-        pedestrianObjs.push(
-          point(ped.id, '', across(o), [prop('crossing', 'string', z.id), prop('triggerDistance', 'float', ped.triggerDistance)]),
-        );
+        const props = [
+          prop('crossing', 'string', z.id),
+          prop('triggerDistance', 'float', ped.triggerDistance),
+          ...(ped.walkOut > 0 ? [prop('walkOut', 'float', ped.walkOut)] : []),
+        ];
+        const kerb = ped.side === 'right' ? eR : eL;
+        if (ped.walkIn <= 0) {
+          pedestrianObjs.push(point(ped.id, '', across(kerb + Math.sign(kerb) * 1), props));
+          continue;
+        }
+        // Walking in along the pavement: at a junction crossing straight along the crossing's line (the
+        // pavement continues there); at a zebra along the road on the pavement, then out to the kerb.
+        const out = Math.sign(kerb);
+        const fwd = P(Math.cos(heading), Math.sin(heading));
+        const walk =
+          z.type === 'junction'
+            ? [across(kerb + out * ped.walkIn), across(kerb)]
+            : (() => {
+                const onPavement = across(kerb + out * (FOOTWAY_WIDTH / 2));
+                return [P(onPavement.x - fwd.x * ped.walkIn, onPavement.y - fwd.y * ped.walkIn), onPavement, across(kerb)];
+              })();
+        pedestrianObjs.push(poly(ped.id, '', walk, props));
       }
+    }
+
+    // Strollers: along a road's pavement.
+    for (const st of this.strollers) {
+      const r = this.getRoad(st.road);
+      const [eL, eR] = this.edges(r);
+      const off = st.side === 'right' ? eR + FOOTWAY_WIDTH / 2 : eL - FOOTWAY_WIDTH / 2;
+      const [a, b] = st.from < st.to ? [st.from, st.to] : [st.to, st.from];
+      let walk = offset(slice(r.center, a, b), off);
+      if (st.from > st.to) walk = walk.reverse();
+      pedestrianObjs.push(poly(st.id, '', walk, [prop('triggerDistance', 'float', st.triggerDistance)]));
     }
 
     // Traffic.

@@ -5,7 +5,7 @@ import { crossingFrame } from '../../../src/core/world/crossing';
 
 // A side road runs north from a junction J; people cross its mouth along y = 40 (x 46.5..53.5), band y 38.5..41.5.
 const frame = crossingFrame({ id: 'X', type: 'junction', width: 3, points: [{ x: 46.5, y: 40 }, { x: 53.5, y: 40 }], junctionId: 'J' });
-const walker = (phase: PedestrianState['phase']): PedestrianState => ({ id: 'P', crossingId: 'X', phase, position: { x: 50, y: 40 }, heading: 0, since: 0 });
+const walker = (phase: PedestrianState['phase']): PedestrianState => ({ id: 'P', crossingId: 'X', phase, position: { x: 50, y: 40 }, heading: 0, since: 0, route: [], s: 0, cross: null });
 
 /** Steps: [car y (the wheels are around it), junction the car is in]. */
 function run(steps: [number, string | null][], peds: PedestrianState[]) {

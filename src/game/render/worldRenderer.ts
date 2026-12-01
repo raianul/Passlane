@@ -11,7 +11,7 @@ const COLORS = {
   marking: 0xf2f2f2,
 };
 
-/** Sidewalk width beside each road and around junctions, m. */
+/** Sidewalk width beside each road and around junctions, m. Must match FOOTWAY_WIDTH in scripts/roads/builder.ts. */
 const SIDEWALK_M = 2.5;
 /** Lane strips overlap by this much so no seam shows between lanes, m. */
 const SEAM_OVERLAP_M = 0.05;

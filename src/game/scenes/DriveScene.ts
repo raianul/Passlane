@@ -210,7 +210,7 @@ export class DriveScene extends Phaser.Scene {
     this.signalViews.update(this.drive.signalAspects);
     // Pedestrians walk ~2 cm per step, so they are drawn at the latest state without blending.
     this.drive.pedestrians.forEach((ped, i) => {
-      const visible = ped.phase === 'waiting' || ped.phase === 'crossing';
+      const visible = ped.phase === 'walking' || ped.phase === 'waiting' || ped.phase === 'crossing';
       this.pedestrianSprites[i]?.setVisible(visible).setPosition(toPx(ped.position.x), toPx(ped.position.y)).setRotation(ped.heading);
     });
 
@@ -220,6 +220,8 @@ export class DriveScene extends Phaser.Scene {
     cam.setZoom(this.viewZoom);
     const symbolScale = symbolScaleFor(this.viewZoom);
     for (const o of this.symbols) o.setScale(symbolScale);
+    // People are drawn bigger the same way, so they can be seen (visual only: the rules use their real size).
+    for (const p of this.pedestrianSprites) p.setScale(symbolScale);
     const ahead = toPx(lookAheadMeters(this.viewZoom));
     cam.centerOn(x + Math.cos(up) * ahead, y + Math.sin(up) * ahead);
   }

@@ -11,9 +11,9 @@ import { lindenau } from '../towns/eu-de.ts';
 export default function build(): Record<string, unknown> {
   return lindenau()
     .pedestrianCrossing('x-wv1', 'wv-w1', 'WV1')
-    .pedestrian('ped-wv1', 'x-wv1', 'left', 45)
+    .pedestrian('ped-wv1', 'x-wv1', 'left', 70, { walkIn: 10, walkOut: 12 })
     .pedestrianCrossing('x-bahnhof', 'bahnhof-n', 'BN')
-    .pedestrian('ped-bahnhof', 'x-bahnhof', 'right', 45)
+    .pedestrian('ped-bahnhof', 'x-bahnhof', 'right', 70, { walkIn: 10, walkOut: 12 })
     .vehicle('oncoming-1', { path: [['ring-w2', 'fwd', 1], ['ring-w1', 'fwd', 1], ['ring-nw', 'fwd', 1], ['ring-n1', 'fwd', 1]], at: 40, speed: 45, startSeconds: 8 })
     .vehicle('oncoming-2', { path: [['ring-w2', 'fwd', 1], ['ring-w1', 'fwd', 1], ['ring-nw', 'fwd', 1], ['ring-n1', 'fwd', 1]], at: 10, speed: 45, startSeconds: 11 })
     .vehicle('ring-east', { path: [['ring-nw', 'fwd', 1], ['ring-n1', 'fwd', 1], ['ring-n2', 'fwd', 1], ['ring-n3', 'fwd', 1]], at: 20, speed: 45, triggerDistance: 200 })

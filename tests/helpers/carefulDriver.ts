@@ -8,6 +8,7 @@ import { mustYield, type JunctionMove } from '../../src/core/rules/priority';
 import type { JunctionPriority } from '../../src/core/world/world';
 import { trafficAtJunction, type DriveContext, type DriveState, type DriveInput } from '../../src/core/sim/drive';
 import type { IndicatorSide } from '../../src/core/sim/indicator';
+import type { PedestrianState } from '../../src/core/sim/pedestrian';
 import type { LaneGroup } from '../../src/core/world/graph';
 import { laneAt } from '../../src/core/world/queries';
 import { bikeLaneAt } from '../../src/core/rules/bikeLane';
@@ -45,6 +46,8 @@ const GAP_STANDSTILL = 8;
 const AHEAD_WIDTH = 2;
 /** Side clearance the driver wants to pass a cyclist with, m (the legal minimum is 1.5 in town, 2 outside). */
 const CYCLIST_CLEARANCE = 2.1;
+/** A pedestrian walking up to a crossing this close to its kerb counts as about to cross, m. */
+const SEES_WALKER_WITHIN = 10;
 /** Waits at a give-way or stop sign until priority traffic is this much further away than the rule's gap, s. */
 const GIVE_WAY_MARGIN = 4;
 /** Approach speed towards a give-way line, m/s. */
@@ -68,6 +71,8 @@ export interface CarefulPlan {
   turnsAt: number[];
   /** Every junction on the way: where to wait if needed. */
   holds: Hold[];
+  /** Junction crossings on the path: where along it the band begins, m. */
+  crossings: { id: string; at: number }[];
 }
 
 interface Hold {
@@ -210,7 +215,18 @@ export function planCarefulDrive(ctx: DriveContext, state: DriveState): CarefulP
       if (over || near) hold.crossingIds.push(frame.crossing.id);
     }
   }
-  return { path, cum, actions, turnsAt, holds };
+  // Where the path first enters each junction crossing's band.
+  const crossings: CarefulPlan['crossings'] = [];
+  for (const frame of ctx.crossingFrames.values()) {
+    if (frame.crossing.type !== 'junction') continue;
+    for (let d = 0; d < (cum.at(-1) as number); d += 0.5) {
+      if (pointInPolygon(pointAlong(path, cum, d), frame.band)) {
+        crossings.push({ id: frame.crossing.id, at: d });
+        break;
+      }
+    }
+  }
+  return { path, cum, actions, turnsAt, holds, crossings };
 }
 
 /** Where the car is along the plan, searched near the last known position. */
@@ -224,6 +240,12 @@ function progress(plan: CarefulPlan, p: Vec2, last: number): number {
     if (proj.distance < best.d) best = { d: proj.distance, s: c0 + (c1 - c0) * proj.t };
   }
   return best.s;
+}
+
+/** Someone crossing, waiting at the kerb, or walking up to it (a careful driver sees them coming). */
+function aboutToCross(p: PedestrianState): boolean {
+  if (p.phase === 'waiting' || p.phase === 'crossing') return true;
+  return p.phase === 'walking' && p.cross !== null && p.s < p.cross.from && p.cross.from - p.s < SEES_WALKER_WITHIN;
 }
 
 export interface CarefulDriver {
@@ -308,11 +330,17 @@ export function carefulDriver(ctx: DriveContext, initial: DriveState): CarefulDr
           const reason = mustYield(hold.move, t.move, hold.priority, ctx.priorityRules);
           return reason === null || t.secondsToJunction === null || t.secondsToJunction > gap[reason] + GIVE_WAY_MARGIN;
         });
-        const pedestrians = state.pedestrians.some(
-          (p) => hold.crossingIds.includes(p.crossingId) && (p.phase === 'waiting' || p.phase === 'crossing'),
-        );
+        const pedestrians = state.pedestrians.some((p) => p.crossingId !== null && hold.crossingIds.includes(p.crossingId) && aboutToCross(p));
         if (stopDone && clear && !red && !pedestrians && holdPoint - s < 6) hs.go = true;
         else if (!stopDone || !clear || red || pedestrians) target = Math.min(target, brakeFrom(0, holdPoint - s));
+      }
+
+      // Someone on (or about to step onto) a junction crossing ahead: stop before it, also mid-turn.
+      for (const c of plan.crossings) {
+        const d = c.at - s;
+        if (d < -2 || d > 25) continue;
+        const busy = state.pedestrians.some((p) => p.crossingId === c.id && aboutToCross(p));
+        if (busy) target = Math.min(target, brakeFrom(0, d - ctx.carParams.length / 2 - 1));
       }
 
       // Indicators: on in good time before each lane change or turn, unless already on that side.

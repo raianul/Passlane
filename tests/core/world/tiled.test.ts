@@ -72,7 +72,7 @@ describe('parseTiledMap', () => {
       junctionId: null,
     });
     // The pedestrian point is beside the east kerb, so they start from points[1].
-    expect(world.pedestrians[0]).toEqual({ id: 'P', crossingId: 'Z', startEnd: 1, triggerDistance: 40 });
+    expect(world.pedestrians[0]).toEqual({ id: 'P', crossingId: 'Z', startEnd: 1, triggerDistance: 40, walkIn: [], walkOut: [] });
   });
 
   it('treats crossings and pedestrians as optional layers', () => {

@@ -11,7 +11,7 @@
  "tilewidth": 16,
  "tileheight": 16,
  "nextlayerid": 12,
- "nextobjectid": 296,
+ "nextobjectid": 306,
  "properties": [
   {
    "name": "pixelsPerMeter",
@@ -7353,7 +7353,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 292,
+     "id": 302,
      "name": "start",
      "type": "",
      "point": true,
@@ -7372,7 +7372,7 @@
      ]
     },
     {
-     "id": 293,
+     "id": 303,
      "name": "wp1",
      "type": "",
      "point": true,
@@ -7384,7 +7384,7 @@
      "visible": true
     },
     {
-     "id": 294,
+     "id": 304,
      "name": "wp2",
      "type": "",
      "point": true,
@@ -7396,7 +7396,7 @@
      "visible": true
     },
     {
-     "id": 295,
+     "id": 305,
      "name": "finish",
      "type": "",
      "point": true,
@@ -7423,7 +7423,7 @@
      "id": 283,
      "name": "x-wv1",
      "type": "junction",
-     "x": 846,
+     "x": 821,
      "y": 1184,
      "width": 0,
      "height": 0,
@@ -7457,7 +7457,7 @@
      "name": "x-bahnhof",
      "type": "junction",
      "x": 2416,
-     "y": 852,
+     "y": 827,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -7501,13 +7501,22 @@
      "id": 284,
      "name": "ped-wv1",
      "type": "",
-     "point": true,
-     "x": 846,
-     "y": 1180,
+     "x": 821,
+     "y": 1144,
      "width": 0,
      "height": 0,
      "rotation": 0,
      "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 40
+      }
+     ],
      "properties": [
       {
        "name": "crossing",
@@ -7517,7 +7526,12 @@
       {
        "name": "triggerDistance",
        "type": "float",
-       "value": 45
+       "value": 70
+      },
+      {
+       "name": "walkOut",
+       "type": "float",
+       "value": 12
       }
      ]
     },
@@ -7525,13 +7539,22 @@
      "id": 286,
      "name": "ped-bahnhof",
      "type": "",
-     "point": true,
-     "x": 2380,
-     "y": 852,
+     "x": 2344,
+     "y": 827,
      "width": 0,
      "height": 0,
      "rotation": 0,
      "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 40,
+       "y": 0
+      }
+     ],
      "properties": [
       {
        "name": "crossing",
@@ -7541,7 +7564,292 @@
       {
        "name": "triggerDistance",
        "type": "float",
-       "value": 45
+       "value": 70
+      },
+      {
+       "name": "walkOut",
+       "type": "float",
+       "value": 12
+      }
+     ]
+    },
+    {
+     "id": 287,
+     "name": "walk-haupt-1",
+     "type": "",
+     "x": 1040,
+     "y": 2124.4,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 960,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "triggerDistance",
+       "type": "float",
+       "value": 160
+      }
+     ]
+    },
+    {
+     "id": 288,
+     "name": "walk-haupt-2",
+     "type": "",
+     "x": 3600,
+     "y": 2035.6,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -1040,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "triggerDistance",
+       "type": "float",
+       "value": 160
+      }
+     ]
+    },
+    {
+     "id": 289,
+     "name": "walk-bahnhof-1",
+     "type": "",
+     "x": 2421,
+     "y": 880,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 560
+      }
+     ],
+     "properties": [
+      {
+       "name": "triggerDistance",
+       "type": "float",
+       "value": 140
+      }
+     ]
+    },
+    {
+     "id": 290,
+     "name": "walk-bahnhof-2",
+     "type": "",
+     "x": 2379,
+     "y": 2640,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -480
+      }
+     ],
+     "properties": [
+      {
+       "name": "triggerDistance",
+       "type": "float",
+       "value": 140
+      }
+     ]
+    },
+    {
+     "id": 291,
+     "name": "walk-ring-1",
+     "type": "",
+     "x": 2480,
+     "y": 827,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 480,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "triggerDistance",
+       "type": "float",
+       "value": 140
+      }
+     ]
+    },
+    {
+     "id": 292,
+     "name": "walk-ring-2",
+     "type": "",
+     "x": 2320,
+     "y": 773,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -400,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "triggerDistance",
+       "type": "float",
+       "value": 140
+      }
+     ]
+    },
+    {
+     "id": 293,
+     "name": "walk-markt",
+     "type": "",
+     "x": 3000,
+     "y": 1533,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -520,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "triggerDistance",
+       "type": "float",
+       "value": 120
+      }
+     ]
+    },
+    {
+     "id": 294,
+     "name": "walk-linden",
+     "type": "",
+     "x": 3781,
+     "y": 2000,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -400
+      }
+     ],
+     "properties": [
+      {
+       "name": "triggerDistance",
+       "type": "float",
+       "value": 120
+      }
+     ]
+    },
+    {
+     "id": 295,
+     "name": "walk-schule",
+     "type": "",
+     "x": 2480,
+     "y": 2699,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 720,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "triggerDistance",
+       "type": "float",
+       "value": 140
+      }
+     ]
+    },
+    {
+     "id": 296,
+     "name": "walk-ring-s",
+     "type": "",
+     "x": 3440,
+     "y": 3379,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -880,
+       "y": 0
+      }
+     ],
+     "properties": [
+      {
+       "name": "triggerDistance",
+       "type": "float",
+       "value": 150
       }
      ]
     }
@@ -10569,7 +10877,7 @@
    "y": 0,
    "objects": [
     {
-     "id": 287,
+     "id": 297,
      "name": "oncoming-1",
      "type": "",
      "point": true,
@@ -10598,7 +10906,7 @@
      ]
     },
     {
-     "id": 288,
+     "id": 298,
      "name": "oncoming-2",
      "type": "",
      "point": true,
@@ -10627,7 +10935,7 @@
      ]
     },
     {
-     "id": 289,
+     "id": 299,
      "name": "ring-east",
      "type": "",
      "point": true,
@@ -10656,7 +10964,7 @@
      ]
     },
     {
-     "id": 290,
+     "id": 300,
      "name": "ring-west",
      "type": "",
      "point": true,
@@ -10685,7 +10993,7 @@
      ]
     },
     {
-     "id": 291,
+     "id": 301,
      "name": "cyclist",
      "type": "",
      "point": true,

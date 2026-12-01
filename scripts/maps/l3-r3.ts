@@ -9,7 +9,8 @@ import { lindenau } from '../towns/eu-de.ts';
 export default function build(): Record<string, unknown> {
   return lindenau()
     .pedestrianCrossing('x-ring', 'ring-n3', 'BN')
-    .pedestrian('ped-ring', 'x-ring', 'left', 50)
+    // Coming up the Bahnhofstraße pavement and crossing the ring's mouth.
+    .pedestrian('ped-ring', 'x-ring', 'right', 75, { walkIn: 10, walkOut: 12 })
     .vehicle('lead', { path: [['haupt-w', 'fwd', 2], ['haupt-m', 'fwd', 2]], at: 70, speed: 35 })
     .vehicle('oncoming-1', { path: [['haupt-m', 'rev', 1], ['haupt-w', 'rev', 1]], at: 60, speed: 45, startSeconds: 4 })
     .vehicle('oncoming-2', { path: [['haupt-m', 'rev', 2], ['haupt-w', 'rev', 2]], at: 40, speed: 40, startSeconds: 7 })

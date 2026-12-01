@@ -185,6 +185,18 @@ export function lindenau(): MapBuilder {
   // Route number of the Bundesstraße (Zeichen 401), both ways.
   b.sign('b27', 'fwd', 120, 'route-number', { text: 'B 27' }).sign('b27', 'rev', 1250, 'route-number', { text: 'B 27' });
 
+  // --- People walking along the pavements (they appear when the player is near) ---
+  b.stroller('walk-haupt-1', 'haupt-w', 'right', 60, 300, 160)
+    .stroller('walk-haupt-2', 'haupt-m', 'left', 300, 40, 160)
+    .stroller('walk-bahnhof-1', 'bahnhof-n', 'left', 20, 160, 140)
+    .stroller('walk-bahnhof-2', 'bahnhof-s1', 'right', 140, 20, 140)
+    .stroller('walk-ring-1', 'ring-n3', 'right', 20, 140, 140)
+    .stroller('walk-ring-2', 'ring-n2', 'left', 120, 20, 140)
+    .stroller('walk-markt', 'markt-w', 'left', 10, 140, 120)
+    .stroller('walk-linden', 'lindenweg', 'right', 20, 120, 120)
+    .stroller('walk-schule', 'schulstr', 'left', 20, 200, 140)
+    .stroller('walk-ring-s', 'ring-s1', 'right', 40, 260, 150);
+
   // --- Areas and limits ---
   b.area('town', 'built-up', [[150, 150], [1150, 150], [1150, 905], [150, 905]], { townName: 'Lindenau' })
     .area('westviertel-30', 'speed-zone', [[228, 228], [585, 228], [585, 505], [228, 505]], { limit: 30 })

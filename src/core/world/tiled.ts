@@ -347,15 +347,30 @@ export function parseTiledMap(raw: unknown): World {
 
   const pedestrians: PedestrianSpec[] = objectLayer(layers, 'pedestrians', false).map((obj) => {
     const where = objectLabel('pedestrians', obj);
-    if (!obj.point) fail(`${where} must be a point`);
-    const crossingId = stringProp(obj.properties, 'crossing', where);
-    const crossing = crossings.find((c) => c.id === crossingId);
-    if (!crossing) fail(`${where}: no crossing named "${crossingId}"`);
+    const id = obj.name || `pedestrian-${obj.id}`;
     const triggerDistance = numberProp(obj.properties, 'triggerDistance', where);
     if (triggerDistance <= 0) fail(`${where}: triggerDistance must be positive`);
-    const p = { x: obj.x / ppm, y: obj.y / ppm };
+    // A point (they appear at the kerb) or a polyline: the walk to the crossing, or a stroller's whole walk.
+    const walk = obj.point ? [] : polylineOf('pedestrians', obj, ppm);
+    const crossingRaw = prop(obj.properties, 'crossing');
+    if (crossingRaw === undefined) {
+      if (walk.length < 2) fail(`${where}: a pedestrian without a crossing needs a polyline to walk`);
+      return { id, crossingId: null, startEnd: 0, triggerDistance, walkIn: walk, walkOut: [] };
+    }
+    if (typeof crossingRaw !== 'string') fail(`${where}: "crossing" must be a string`);
+    const crossing = crossings.find((c) => c.id === crossingRaw);
+    if (!crossing) fail(`${where}: no crossing named "${crossingRaw}"`);
+    const p = walk.length > 0 ? (walk[walk.length - 1] as Vec2) : { x: obj.x / ppm, y: obj.y / ppm };
     const startEnd = dist(p, crossing.points[0]) <= dist(p, crossing.points[1]) ? 0 : 1;
-    return { id: obj.name || `pedestrian-${obj.id}`, crossingId, startEnd, triggerDistance };
+    const start = crossing.points[startEnd];
+    const end = crossing.points[startEnd === 0 ? 1 : 0];
+    // The walk ends at the kerb end; after crossing they go on straight for `walkOut` m.
+    const walkIn = walk.length > 0 ? [...walk.slice(0, -1), start] : [];
+    const out = prop(obj.properties, 'walkOut') ?? 0;
+    if (typeof out !== 'number' || out < 0) fail(`${where}: walkOut must be a number >= 0`);
+    const len = dist(start, end);
+    const walkOut = out > 0 ? [end, { x: end.x + ((end.x - start.x) / len) * out, y: end.y + ((end.y - start.y) / len) * out }] : [];
+    return { id, crossingId: crossing.id, startEnd, triggerDistance, walkIn, walkOut };
   });
 
   const vehicles: VehicleSpec[] = objectLayer(layers, 'vehicles', false).map((obj) => {

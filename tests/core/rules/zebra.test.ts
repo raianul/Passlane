@@ -19,6 +19,9 @@ const ped = (phase: PedestrianPhase): PedestrianState => ({
   position: { x: 53.5, y: 50 },
   heading: Math.PI,
   since: 0,
+  route: [],
+  s: 0,
+  cross: null,
 });
 
 /** One step per entry: car center y, speed, and the pedestrian's phase. */

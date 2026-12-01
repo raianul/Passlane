@@ -198,13 +198,27 @@ export interface Crossing {
 }
 
 /** A pedestrian who will use a crossing during the drive. */
+/**
+ * A pedestrian. Someone who uses a crossing walks `walkIn` along the
+ * pavement to its kerb end, waits there, crosses, then walks `walkOut`.
+ * Someone with no crossing just walks `walkIn` along the pavement (a stroller).
+ */
 export interface PedestrianSpec {
   id: string;
-  crossingId: string;
-  /** The kerb end of the crossing the pedestrian starts from: 0 = points[0], 1 = points[1]. */
+  /** The crossing they use, or null for someone just walking along the pavement. */
+  crossingId: string | null;
+  /** The kerb end of the crossing they start from: 0 = points[0], 1 = points[1]. */
   startEnd: 0 | 1;
-  /** The pedestrian appears at the kerb once the car is this close to the crossing, m. */
+  /**
+   * They appear once the car is this close, m: to the crossing (for a
+   * junction crossing or a stroller, as the crow flies), or along the road
+   * to the crossing (zebra, signal crossing).
+   */
   triggerDistance: number;
+  /** Path to the kerb end (ending there), or a stroller's whole walk. Empty: they appear at the kerb. */
+  walkIn: Vec2[];
+  /** Path on from the far kerb end after crossing (starting there). */
+  walkOut: Vec2[];
 }
 
 /**
