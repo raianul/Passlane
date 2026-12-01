@@ -546,6 +546,8 @@ export interface DriveState {
   lowBeam: LowBeamState;
   /** The engine is running (it starts off on eco routes). */
   engineOn: boolean;
+  /** Hazard warning lights: when they were switched on (they blink from then), s, or null when off. */
+  hazardLightsSince: number | null;
   eco: EcoState;
   fuel: FuelState;
   score: ScoreState;
@@ -594,6 +596,7 @@ export function createDriveState(ctx: DriveContext, cameraMode: CameraMode): Dri
     lights: false,
     lowBeam: INITIAL_LOW_BEAM_STATE,
     engineOn: !ctx.eco,
+    hazardLightsSince: null,
     eco: INITIAL_ECO_STATE,
     fuel: INITIAL_FUEL,
     score: INITIAL_SCORE,
@@ -609,6 +612,8 @@ export interface DriveInput {
   lightsTap?: boolean;
   /** Ignition tap this step: engine on or off (only at a standstill). */
   engineTap?: boolean;
+  /** Hazard warning light switch tap this step: on or off. */
+  hazardTap?: boolean;
   cameraMode: CameraMode;
 }
 
@@ -911,6 +916,7 @@ export function stepDrive(state: DriveState, input: DriveInput, ctx: DriveContex
       lights,
       lowBeam: lowBeamResult.state,
       engineOn,
+      hazardLightsSince: input.hazardTap ? (state.hazardLightsSince === null ? time : null) : state.hazardLightsSince,
       eco: ecoResult.state,
       fuel,
       score,

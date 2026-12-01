@@ -56,6 +56,7 @@ export class DriveScene extends Phaser.Scene {
   private pendingIndicator: IndicatorSide | null = null;
   private pendingLights = false;
   private pendingEngine = false;
+  private pendingHazards = false;
   /** Low beam overlays: the player's car, and other cars when the weather calls for lights. */
   private headlightSprite!: Phaser.GameObjects.Image;
   private weatherView!: WeatherView;
@@ -103,6 +104,7 @@ export class DriveScene extends Phaser.Scene {
     this.pendingIndicator = null;
     this.pendingLights = false;
     this.pendingEngine = false;
+    this.pendingHazards = false;
     this.cameras.main.setBackgroundColor(0x86a06f);
 
     const world = loadMap(mapName);
@@ -172,6 +174,7 @@ export class DriveScene extends Phaser.Scene {
     if (frame.indicatorRight) this.pendingIndicator = 'right';
     if (frame.toggleLights) this.pendingLights = !this.pendingLights;
     if (frame.toggleEngine) this.pendingEngine = !this.pendingEngine;
+    if (frame.toggleHazards) this.pendingHazards = !this.pendingHazards;
 
     const events: RuleEvent[] = [];
     const alpha = this.stepper.advance(deltaMs / 1000, (dt) => {
@@ -185,14 +188,16 @@ export class DriveScene extends Phaser.Scene {
       const indicatorTap = this.pendingIndicator;
       const lightsTap = this.pendingLights;
       const engineTap = this.pendingEngine;
+      const hazardTap = this.pendingHazards;
       this.pendingEngine = false;
+      this.pendingHazards = false;
       this.pendingGear = null;
       this.pendingIndicator = null;
       this.pendingLights = false;
       this.prevCar = this.drive.car;
       this.prevVehicles = this.drive.vehicles;
       this.prevUpHeading = this.drive.camera.upHeading;
-      const result = stepDrive(this.drive, { car, indicatorTap, lightsTap, engineTap, cameraMode: this.cameraMode }, this.ctx, dt);
+      const result = stepDrive(this.drive, { car, indicatorTap, lightsTap, engineTap, hazardTap, cameraMode: this.cameraMode }, this.ctx, dt);
       this.drive = result.state;
       events.push(...result.events);
     });
@@ -252,7 +257,7 @@ export class DriveScene extends Phaser.Scene {
     this.brakeSprite.setPosition(x, y).setRotation(heading).setVisible(car.braking);
     const lit = this.indicatorLit();
     for (const side of ['left', 'right'] as const) {
-      this.indicatorSprites[side].setPosition(x, y).setRotation(heading).setVisible(lit === side);
+      this.indicatorSprites[side].setPosition(x, y).setRotation(heading).setVisible(lit === side || lit === 'both');
     }
     this.renderVehicles(alpha);
     this.signalViews.update(this.drive.signalAspects);
@@ -321,8 +326,12 @@ export class DriveScene extends Phaser.Scene {
     }
   }
 
-  private indicatorLit(): IndicatorSide | null {
-    const { indicator, time } = this.drive;
+  /** What flashes right now: the hazard lights (both sides) override the indicator, as in a real car. */
+  private indicatorLit(): IndicatorSide | 'both' | null {
+    const { indicator, time, hazardLightsSince } = this.drive;
+    if (hazardLightsSince !== null) {
+      return isIndicatorLit({ ...indicator, side: 'left', since: hazardLightsSince }, time, this.ctx.indicatorParams) ? 'both' : null;
+    }
     return isIndicatorLit(indicator, time, this.ctx.indicatorParams) ? indicator.side : null;
   }
 }

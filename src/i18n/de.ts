@@ -9,7 +9,7 @@ export const de: Record<StringKey, string> = {
   'hud.camera.car-up': 'Ansicht: Fahrzeug oben',
   'hud.camera.north-up': 'Ansicht: Norden oben',
   'hud.controls':
-    'W Gas   A/D lenken   Leertaste/S Bremse   ←/→ Blinker   L Abblendlicht\nH Handbremse   R vor/zurück (im Stand)   E Motor   V Kameraansicht   Esc Pause',
+    'W Gas   A/D lenken   Leertaste/S Bremse   ←/→ Blinker   ↑ Warnblinker\nL Abblendlicht   E Motor   H Handbremse   R Rückwärts   V Ansicht   Esc Pause',
   'fault.lane.solid-line': 'Durchgezogene Linie überfahren',
   'fault.lane.change-no-indicator': 'Fahrstreifenwechsel ohne Blinker',
   'fault.lane.change-indicator-late': 'Zu spät geblinkt',

@@ -479,7 +479,8 @@ After V1:
   - Fault log: critical count and serious count against the limit
     (for example "Serious 0/1"), plus a pass status line.
   - Controls: W accelerate, A/D steer, Space (or S) brake, Left/Right
-    arrow for the left/right indicator, L low beam, E engine on/off (only
+    arrow for the left/right indicator, Up arrow for the hazard lights
+    (both sides flash; they don't count as an indicator), L low beam, E engine on/off (only
     when stopped), H handbrake, R to switch between
     drive and reverse (only when stopped; automatic gearbox, so braking
     never turns into reversing), V to switch camera view, Esc to pause.

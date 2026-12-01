@@ -13,8 +13,8 @@ export const DRIVE_UPDATE = 'drive:update';
 export interface DriveSnapshot {
   car: Readonly<CarState>;
   cameraMode: CameraMode;
-  /** Which indicator is lit right now (already accounts for blinking). */
-  indicatorLit: IndicatorSide | null;
+  /** Which indicator is lit right now (already accounts for blinking); `both` while the hazard lights flash. */
+  indicatorLit: IndicatorSide | 'both' | null;
   /** Low beam on. */
   lights: boolean;
   /** The engine is running. */

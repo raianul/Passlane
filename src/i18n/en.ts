@@ -7,7 +7,7 @@ export const en = {
   'hud.camera.car-up': 'View: car-up',
   'hud.camera.north-up': 'View: north-up',
   'hud.controls':
-    'W accelerate   A/D steer   Space/S brake   ←/→ indicators   L low beam\nH handbrake   R drive/reverse (stopped)   E engine   V camera view   Esc pause',
+    'W accelerate   A/D steer   Space/S brake   ←/→ indicators   ↑ hazard lights\nL low beam   E engine   H handbrake   R reverse   V view   Esc pause',
   'fault.lane.solid-line': 'Crossed a solid line',
   'fault.lane.change-no-indicator': 'Changed lanes without indicating',
   'fault.lane.change-indicator-late': 'Indicated too late',

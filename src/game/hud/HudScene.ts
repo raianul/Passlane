@@ -63,7 +63,7 @@ export class HudScene extends Phaser.Scene {
   private fuelPanel: { main: Phaser.GameObjects.Text; sub: Phaser.GameObjects.Text; bar: Phaser.GameObjects.Graphics } | null = null;
   private speedPanelTop = 0;
   private shownLights: boolean | null = null;
-  private shownIndicator: IndicatorSide | null | undefined = undefined;
+  private shownIndicator: IndicatorSide | 'both' | null | undefined = undefined;
   private navIcon!: Phaser.GameObjects.Graphics;
   private navMain!: Phaser.GameObjects.Text;
   private navSub!: Phaser.GameObjects.Text;
@@ -422,12 +422,12 @@ export class HudScene extends Phaser.Scene {
   }
 
   /** Two arrow buttons; the lit one glows amber. Redrawn only when the lit side changes. */
-  private drawIndicators(lit: IndicatorSide | null): void {
+  private drawIndicators(lit: IndicatorSide | 'both' | null): void {
     if (lit === this.shownIndicator) return;
     this.shownIndicator = lit;
     for (const side of ['left', 'right'] as const) {
       const g = this.indicatorArrows[side].clear();
-      const on = lit === side;
+      const on = lit === side || lit === 'both';
       g.fillStyle(on ? 0x5a3f0c : 0x2c3039);
       g.fillRoundedRect(-22, -20, 44, 40, 8);
       g.fillStyle(on ? 0xffb020 : 0x6b7280);

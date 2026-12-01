@@ -5,7 +5,7 @@ import { stepKeySteer } from './keySteering';
  * What the keyboard says this frame. Turned into a core CarInput by the scene.
  *
  * Layout: W accelerate, A/D steer, Space or S brake, Left/Right arrow
- * indicators, L low beam, E engine, H handbrake, R drive/reverse, V camera view, Esc pause.
+ * indicators, Up arrow hazard lights, L low beam, E engine, H handbrake, R drive/reverse, V camera view, Esc pause.
  *
  * Holding W presses the pedal down gradually (from a light touch to full
  * throttle in about 1.6 s), so a short press accelerates gently; letting go
@@ -26,12 +26,14 @@ export interface FrameControls {
   toggleLights: boolean;
   /** Ignition (E) pressed this frame: engine on or off. */
   toggleEngine: boolean;
+  /** Hazard warning lights (Up arrow) pressed this frame: on or off. */
+  toggleHazards: boolean;
   /** Esc pressed this frame. */
   pause: boolean;
 }
 
-type KeyName = 'w' | 'a' | 's' | 'd' | 'space' | 'left' | 'right' | 'h' | 'r' | 'v' | 'l' | 'e' | 'esc';
-type PressName = 'r' | 'v' | 'l' | 'e' | 'left' | 'right' | 'esc';
+type KeyName = 'w' | 'a' | 's' | 'd' | 'space' | 'left' | 'right' | 'up' | 'h' | 'r' | 'v' | 'l' | 'e' | 'esc';
+type PressName = 'r' | 'v' | 'l' | 'e' | 'up' | 'left' | 'right' | 'esc';
 
 /** Throttle on first pressing W, and how fast it rises while W is held, per s. */
 const THROTTLE_START = 0.2;
@@ -43,7 +45,7 @@ export class KeyboardControls {
    * One-off presses are counted from 'down' events, not Phaser's JustDown:
    * JustDown loses a tap whose key-up arrives in the same frame.
    */
-  private readonly presses: Record<PressName, number> = { r: 0, v: 0, l: 0, e: 0, left: 0, right: 0, esc: 0 };
+  private readonly presses: Record<PressName, number> = { r: 0, v: 0, l: 0, e: 0, up: 0, left: 0, right: 0, esc: 0 };
 
   constructor(scene: Phaser.Scene) {
     const keyboard = scene.input.keyboard;
@@ -58,6 +60,7 @@ export class KeyboardControls {
       space: K.SPACE,
       left: K.LEFT,
       right: K.RIGHT,
+      up: K.UP,
       h: K.H,
       r: K.R,
       v: K.V,
@@ -92,11 +95,12 @@ export class KeyboardControls {
       toggleCamera: p.v % 2 === 1,
       toggleLights: p.l % 2 === 1,
       toggleEngine: p.e % 2 === 1,
+      toggleHazards: p.up % 2 === 1,
       indicatorLeft: p.left > 0,
       indicatorRight: p.right > 0,
       pause: p.esc > 0,
     };
-    p.r = p.v = p.l = p.e = p.left = p.right = p.esc = 0;
+    p.r = p.v = p.l = p.e = p.up = p.left = p.right = p.esc = 0;
     return controls;
   }
 }
