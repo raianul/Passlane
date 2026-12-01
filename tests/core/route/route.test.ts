@@ -70,6 +70,33 @@ describe('route planning on the test loop', () => {
   });
 
   it('refuses a route point that is not in a lane', () => {
-    expect(() => createNavPlan(graph, { waypoints: [{ x: 100, y: 100 }], finish: null }, 'right')).toThrow(/not inside a lane/);
+    expect(() => createNavPlan(graph, { waypoints: [{ x: 100, y: 100 }], finish: null, avoidJunctions: [] }, 'right')).toThrow(/not inside a lane/);
+  });
+});
+
+describe('avoided junctions (one town: Lindenau)', async () => {
+  const { parseTiledMap } = await import('../../../src/core/world/tiled');
+  const { buildRoadGraph } = await import('../../../src/core/world/graph');
+  const { createNavPlan, createNavState, stepNav } = await import('../../../src/core/route/navigation');
+  const maps = import.meta.glob<string>('../../../src/maps/*.tmj', { query: '?raw', import: 'default', eager: true });
+  const westviertel = ['G1', 'G2', 'G3', 'G4'];
+  const world = parseTiledMap(JSON.parse(maps['../../../src/maps/l1-r1.tmj'] as string));
+  const graph = buildRoadGraph(world);
+  const plan = createNavPlan(graph, world.route, 'right');
+  const through = (path: { to: string | null }[]) => path.filter((g) => g.to !== null && westviertel.includes(g.to)).length;
+
+  it('a level 1 route keeps out of the Westviertel', () => {
+    expect(world.route.avoidJunctions).toEqual(westviertel);
+    expect(through(createNavState(plan, world.spawn.position).path)).toBe(0);
+  });
+
+  it('after a wrong turn into it, the new route takes the shortest way out (as few of its junctions as possible)', () => {
+    // The car has turned into the Westviertel from the ring at WV2 and drives east towards G3.
+    const lane = world.lanes.find((l) => l.id === 'wv-w2-fwd-1')!;
+    const nav = createNavState(plan, world.spawn.position);
+    const after = stepNav(nav, { car: lane.points[0]!, lane, pass: null, time: 10 }, plan).nav;
+    expect(after.reroutedAt).toBe(10);
+    // G3, then one more (no U-turns) and out onto the ring again.
+    expect(through(after.path)).toBe(2);
   });
 });

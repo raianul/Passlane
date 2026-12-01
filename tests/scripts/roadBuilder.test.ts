@@ -294,6 +294,24 @@ describe('bend', () => {
   });
 });
 
+describe('the town (Lindenau)', () => {
+  it('has no kinks: every lane turns at most 12° between pieces (bends are smooth curves)', async () => {
+    const { lindenau } = await import('../../scripts/towns/eu-de.ts');
+    const world = parseTiledMap(lindenau().start('l1100-w', 'fwd', 1, 20).build());
+    const kinks: string[] = [];
+    for (const lane of world.lanes) {
+      for (let i = 1; i + 1 < lane.points.length; i++) {
+        const [a, b, c] = [lane.points[i - 1]!, lane.points[i]!, lane.points[i + 1]!];
+        const h1 = Math.atan2(b.y - a.y, b.x - a.x);
+        const h2 = Math.atan2(c.y - b.y, c.x - b.x);
+        const turn = Math.abs(Math.atan2(Math.sin(h2 - h1), Math.cos(h2 - h1)));
+        if (turn > (12 * Math.PI) / 180) kinks.push(`${lane.id} at (${b.x.toFixed(0)}, ${b.y.toFixed(0)}): ${((turn * 180) / Math.PI).toFixed(0)}°`);
+      }
+    }
+    expect(kinks).toEqual([]);
+  });
+});
+
 describe('map definitions in scripts/maps', () => {
   const defs = import.meta.glob<{ default: () => Record<string, unknown> }>('../../scripts/maps/*.ts', { eager: true });
 

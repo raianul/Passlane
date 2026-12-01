@@ -1,4 +1,4 @@
-import { lindenau } from '../towns/eu-de.ts';
+import { WESTVIERTEL_JUNCTIONS, lindenau } from '../towns/eu-de.ts';
 
 /**
  * Level 1, route 1 (Behaviour in traffic, easy): pull away on the L 1100
@@ -15,6 +15,7 @@ export default function build(): Record<string, unknown> {
       speed: 45,
       startSeconds: 12,
     })
+    .avoid(...WESTVIERTEL_JUNCTIONS)
     .start('l1100-w', 'fwd', 1, 15)
     .waypoint('ring-n1', 'fwd', 1, 50)
     .finish('bahnhof-n', 'fwd', 1, 100)

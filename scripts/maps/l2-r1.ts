@@ -1,4 +1,4 @@
-import { lindenau } from '../towns/eu-de.ts';
+import { WESTVIERTEL_JUNCTIONS, lindenau } from '../towns/eu-de.ts';
 
 /**
  * Level 2, route 1 (Road signs, easy): signs that set the speed. From the
@@ -9,6 +9,7 @@ import { lindenau } from '../towns/eu-de.ts';
 export default function build(): Record<string, unknown> {
   return lindenau()
     .vehicle('ring', { path: [['ring-sw', 'rev', 1], ['ring-s1', 'rev', 1], ['ring-se', 'rev', 1]], at: 150, speed: 45, triggerDistance: 420 })
+    .avoid(...WESTVIERTEL_JUNCTIONS)
     .start('bahnhof-s1', 'fwd', 1, 15)
     .finish('ring-se', 'rev', 1, 160)
     .build();

@@ -264,6 +264,7 @@ export class MapBuilder {
   private readonly pedestrians: { id: string; crossing: string; side: 'left' | 'right'; triggerDistance: number }[] = [];
   private readonly vehicles: { id: string; o: VehicleOptions }[] = [];
   private routePoints: { name: string; road: string; dir: Dir; lane: number; at: number }[] = [];
+  private readonly avoided: string[] = [];
 
   constructor(options: BuilderOptions) {
     this.opts = { pixelsPerMeter: 4, laneWidth: 3.5, speedUnit: 'kmh', ...options };
@@ -374,6 +375,13 @@ export class MapBuilder {
   waypoint(road: string, dir: Dir, lane: number, at: number): this {
     const n = this.routePoints.filter((p) => p.name.startsWith('wp')).length + 1;
     this.routePoints.push({ name: `wp${n}`, road, dir, lane, at });
+    return this;
+  }
+
+  /** Junctions the route planner keeps out of, also after a wrong turn (see RouteSpec.avoidJunctions). */
+  avoid(...junctions: string[]): this {
+    for (const j of junctions) if (!this.nodes.has(j)) throw new Error(`avoid: unknown node "${j}"`);
+    this.avoided.push(...junctions);
     return this;
   }
 
@@ -829,7 +837,8 @@ export class MapBuilder {
     if (!this.routePoints.some((p) => p.name === 'start')) throw new Error('map needs a start (builder.start)');
     const route = this.routePoints.map((rp) => {
       const { p, heading } = pointAt(this.lanePoints(rp.road, rp.dir, rp.lane), rp.at);
-      return point(rp.name, '', p, rp.name === 'start' ? [prop('headingDeg', 'float', compass(heading))] : []);
+      const startProps = [prop('headingDeg', 'float', compass(heading)), ...(this.avoided.length ? [prop('avoid', 'string', this.avoided.join(','))] : [])];
+      return point(rp.name, '', p, rp.name === 'start' ? startProps : []);
     });
 
     const layer = (id: number, name: string, objects: object[]) => ({

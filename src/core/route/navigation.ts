@@ -24,6 +24,8 @@ export interface NavPlan {
   /** Route points after the start: waypoints, then the finish (last). */
   vias: RoutePoint[];
   hasFinish: boolean;
+  /** Junctions the planner keeps out of (also when recalculating). */
+  avoid: ReadonlySet<string>;
 }
 
 /** Snaps the map's route to the road network. Throws on a point that lies in no lane. */
@@ -34,7 +36,7 @@ export function createNavPlan(graph: RoadGraph, route: RouteSpec, drivingSide: D
     if (!located) throw new Error(`Route point ${i + 1} at (${p.x.toFixed(1)}, ${p.y.toFixed(1)}) is not inside a lane`);
     return located;
   });
-  return { graph, drivingSide, vias, hasFinish: route.finish !== null };
+  return { graph, drivingSide, vias, hasFinish: route.finish !== null, avoid: new Set(route.avoidJunctions) };
 }
 
 export interface NavState {
@@ -50,7 +52,7 @@ export interface NavState {
 
 export function createNavState(plan: NavPlan, start: Vec2): NavState {
   const at = locate(plan.graph, start);
-  const path = at ? (planPath(plan.graph, at.group, plan.vias.map((v) => v.group)) ?? [at.group]) : [];
+  const path = at ? (planPath(plan.graph, at.group, plan.vias.map((v) => v.group), plan.avoid) ?? [at.group]) : [];
   return { path, position: 0, nextVia: 0, arrived: false, reroutedAt: null };
 }
 
@@ -81,7 +83,7 @@ export function stepNav(nav: NavState, input: NavStepInput, plan: NavPlan): { na
     } else {
       // Off the planned route: recalculate from here through the remaining points.
       const remaining = plan.vias.slice(nextVia).map((v) => v.group);
-      path = planPath(plan.graph, group, remaining) ?? [group];
+      path = planPath(plan.graph, group, remaining, plan.avoid) ?? [group];
       position = 0;
       reroutedAt = input.time;
     }

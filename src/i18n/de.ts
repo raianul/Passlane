@@ -137,4 +137,5 @@ export const de: Record<StringKey, string> = {
   'why.turn.cyclist-failed': 'Beim Abbiegen geradeaus fahrende Radfahrende durchfahren lassen, auch auf dem Radfahrstreifen neben Ihnen. Spiegel und Schulterblick (StVO §9 Abs. 3).',
   'why.collision.cyclist': 'Niemand darf geschädigt oder gefährdet werden (StVO §1 Abs. 2).',
   'why.overtaking.cyclist-distance': 'Radfahrende innerorts mit mindestens 1,5 m und außerorts mit mindestens 2 m Seitenabstand überholen; reicht der Platz nicht, dahinter bleiben (StVO §5 Abs. 4).',
+  'hud.status.ready': 'Bestehensgrenze {percent} %',
 };

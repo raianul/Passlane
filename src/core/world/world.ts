@@ -239,6 +239,12 @@ export interface Spawn {
 export interface RouteSpec {
   waypoints: Vec2[];
   finish: Vec2 | null;
+  /**
+   * Junctions the route planner keeps out of, also when recalculating after
+   * a wrong turn (areas the level doesn't teach yet). A path still goes
+   * through them when there is no other way.
+   */
+  avoidJunctions: string[];
 }
 
 export interface World {

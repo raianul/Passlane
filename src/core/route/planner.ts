@@ -34,8 +34,14 @@ export function alongGroup(group: LaneGroup, p: Vec2): number {
   return proj ? distanceAlong(lane1.points, proj) : 0;
 }
 
-/** Shortest chain of groups from `from` to `to` (inclusive), by length. Null if unreachable. */
-export function shortestPath(graph: RoadGraph, from: LaneGroup, to: LaneGroup): LaneGroup[] | null {
+/** Passing an avoided junction costs as much as this many meters: taken only when there is no way round. */
+const AVOID_COST = 100_000;
+
+/**
+ * Shortest chain of groups from `from` to `to` (inclusive), by length,
+ * keeping out of `avoid` junctions where it can. Null if unreachable.
+ */
+export function shortestPath(graph: RoadGraph, from: LaneGroup, to: LaneGroup, avoid: ReadonlySet<string> = new Set()): LaneGroup[] | null {
   if (from.id === to.id) return [from];
   const dist = new Map<string, number>([[from.id, 0]]);
   const prev = new Map<string, LaneGroup>();
@@ -45,7 +51,8 @@ export function shortestPath(graph: RoadGraph, from: LaneGroup, to: LaneGroup): 
     const current = open.shift() as LaneGroup;
     if (current.id === to.id) break;
     for (const n of graph.next.get(current.id) ?? []) {
-      const d = (dist.get(current.id) ?? Infinity) + n.length;
+      const through = current.to !== null && avoid.has(current.to) ? AVOID_COST : 0;
+      const d = (dist.get(current.id) ?? Infinity) + n.length + through;
       if (d < (dist.get(n.id) ?? Infinity)) {
         dist.set(n.id, d);
         prev.set(n.id, current);
@@ -64,10 +71,15 @@ export function shortestPath(graph: RoadGraph, from: LaneGroup, to: LaneGroup): 
 }
 
 /** Chains shortest paths through each via group in order. Null if any leg is unreachable. */
-export function planPath(graph: RoadGraph, from: LaneGroup, vias: readonly LaneGroup[]): LaneGroup[] | null {
+export function planPath(
+  graph: RoadGraph,
+  from: LaneGroup,
+  vias: readonly LaneGroup[],
+  avoid: ReadonlySet<string> = new Set(),
+): LaneGroup[] | null {
   let path: LaneGroup[] = [from];
   for (const via of vias) {
-    const leg = shortestPath(graph, path[path.length - 1] as LaneGroup, via);
+    const leg = shortestPath(graph, path[path.length - 1] as LaneGroup, via, avoid);
     if (!leg) return null;
     path = [...path, ...leg.slice(1)];
   }

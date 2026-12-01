@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { stepKeySteer } from './keySteering';
 
 /**
  * What the keyboard says this frame. Turned into a core CarInput by the scene.
@@ -55,11 +56,17 @@ export class KeyboardControls {
     }
   }
 
-  read(): FrameControls {
+  /** Steering input built up from the A/D keys (see keySteering.ts). */
+  private steer = 0;
+
+  /** Reads this frame's controls; `dt` is the frame time, s, and `speed` the car's speed, m/s (for steering feel). */
+  read(dt: number, speed: number): FrameControls {
     const k = this.keys;
     const p = this.presses;
+    const keys = ((k.d.isDown ? 1 : 0) - (k.a.isDown ? 1 : 0)) as -1 | 0 | 1;
+    this.steer = stepKeySteer(this.steer, keys, speed, dt);
     const controls: FrameControls = {
-      steer: (k.d.isDown ? 1 : 0) - (k.a.isDown ? 1 : 0),
+      steer: this.steer,
       throttle: k.w.isDown ? 1 : 0,
       brake: k.space.isDown || k.s.isDown ? 1 : 0,
       handbrake: k.h.isDown,

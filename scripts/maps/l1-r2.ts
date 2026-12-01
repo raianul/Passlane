@@ -1,4 +1,4 @@
-import { lindenau } from '../towns/eu-de.ts';
+import { WESTVIERTEL_JUNCTIONS, lindenau } from '../towns/eu-de.ts';
 
 /**
  * Level 1, route 2 (Behaviour in traffic, medium): from the B 27 into town on
@@ -12,6 +12,7 @@ export default function build(): Record<string, unknown> {
     .vehicle('oncoming', { path: [['haupt-m', 'fwd', 2], ['haupt-e', 'fwd', 2], ['b27', 'fwd', 1]], at: 30, speed: 45, startSeconds: 4 })
     // A cyclist on the bike lane on the other side.
     .vehicle('cyclist', { kind: 'bike', path: [['haupt-m', 'fwd', 'bike'], ['haupt-e', 'fwd', 'bike']], at: 40, speed: 18, startSeconds: 2 })
+    .avoid(...WESTVIERTEL_JUNCTIONS)
     .start('b27', 'rev', 1, 1235)
     .finish('markt-e', 'fwd', 1, 80)
     .build();

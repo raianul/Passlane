@@ -13,6 +13,7 @@ import { loadMap } from '../maps';
 import { KeyboardControls } from '../input';
 import { activeLevels, activeProgression, activeRegion, activeScoring } from '../region';
 import { cameraRotationFor, toPx } from '../render/scale';
+import { VIEW, lookAheadMeters, stepZoom, symbolScaleFor, targetZoom } from '../render/cameraView';
 import {
   TEX_BRAKE_LIGHTS,
   TEX_INDICATOR_LEFT,
@@ -29,8 +30,6 @@ import { drawWorld } from '../render/worldRenderer';
 /** After the run ends, the last moment stays on screen this long before the results, ms. */
 const RESULTS_DELAY_MS = 1500;
 
-/** How far ahead of the car the camera looks, m. Puts the car below screen center. */
-const LOOK_AHEAD_M = 7;
 
 /**
  * Runs the core drive session at a fixed 60 Hz and draws the result.
@@ -63,7 +62,11 @@ export class DriveScene extends Phaser.Scene {
   private prevVehicles: VehicleState[] = [];
   private pedestrianSprites: Phaser.GameObjects.Image[] = [];
   private signalViews!: SignalViews;
+  /** Signs and lights: kept the same size on screen when the camera zooms out, so they stay readable. */
+  private symbols: (Phaser.GameObjects.Container | Phaser.GameObjects.Graphics)[] = [];
   private resultsScheduled = false;
+  /** Camera zoom, eased towards the one for the car's speed. */
+  private viewZoom = VIEW.zoomStill;
   private route: RouteRef = { levelIndex: 0, routeIndex: 0 };
 
   constructor() {
@@ -77,6 +80,7 @@ export class DriveScene extends Phaser.Scene {
     if (!mapName) throw new Error(`No route ${data.routeIndex + 1} in level ${data.levelIndex + 1}`);
     // The scene object is reused when a run restarts: reset per-run fields.
     this.resultsScheduled = false;
+    this.viewZoom = VIEW.zoomStill;
     this.stepper.reset();
     this.pendingGear = null;
     this.pendingIndicator = null;
@@ -89,8 +93,9 @@ export class DriveScene extends Phaser.Scene {
     this.prevUpHeading = this.drive.camera.upHeading;
 
     drawWorld(this, world);
-    drawSigns(this, world.signs);
+    const signs = drawSigns(this, world.signs);
     this.signalViews = createSignalViews(this, world.signals);
+    this.symbols = [...signs, ...this.signalViews.objects];
     this.pedestrianSprites = this.drive.pedestrians.map(() => this.add.image(0, 0, TEX_PEDESTRIAN).setVisible(false));
     this.prevVehicles = this.drive.vehicles;
     this.vehicleSprites = this.drive.vehicles.map((_, i) => ({
@@ -125,7 +130,7 @@ export class DriveScene extends Phaser.Scene {
   }
 
   override update(_time: number, deltaMs: number): void {
-    const frame = this.controls.read();
+    const frame = this.controls.read(deltaMs / 1000, this.drive.car.speed);
     if (frame.pause && !this.drive.ended) {
       this.scene.pause();
       this.scene.launch('Pause', this.route);
@@ -156,6 +161,7 @@ export class DriveScene extends Phaser.Scene {
       events.push(...result.events);
     });
 
+    this.viewZoom = stepZoom(this.viewZoom, targetZoom(this.drive.car.speed), deltaMs / 1000);
     this.render(alpha);
     const snapshot: DriveSnapshot = {
       car: this.drive.car,
@@ -211,7 +217,11 @@ export class DriveScene extends Phaser.Scene {
     const up = lerpAngle(this.prevUpHeading, this.drive.camera.upHeading, alpha);
     const cam = this.cameras.main;
     cam.setRotation(cameraRotationFor(up));
-    cam.centerOn(x + Math.cos(up) * toPx(LOOK_AHEAD_M), y + Math.sin(up) * toPx(LOOK_AHEAD_M));
+    cam.setZoom(this.viewZoom);
+    const symbolScale = symbolScaleFor(this.viewZoom);
+    for (const o of this.symbols) o.setScale(symbolScale);
+    const ahead = toPx(lookAheadMeters(this.viewZoom));
+    cam.centerOn(x + Math.cos(up) * ahead, y + Math.sin(up) * ahead);
   }
 
   /** Other traffic, blended between the last two sim steps like the player's car. */

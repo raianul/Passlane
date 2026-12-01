@@ -400,7 +400,11 @@ export function parseTiledMap(raw: unknown): World {
     .sort((a, b) => Number(a.name?.slice(2)) - Number(b.name?.slice(2)))
     .map(toPoint);
   const finishObj = routeObjects.find((o) => o.point && o.name === 'finish');
-  const route = { waypoints, finish: finishObj ? toPoint(finishObj) : null };
+  const avoidRaw = prop(start.properties, 'avoid');
+  if (avoidRaw !== undefined && typeof avoidRaw !== 'string') fail('route start: "avoid" must be a comma-separated list of junction names');
+  const avoidJunctions = (avoidRaw ?? '').split(',').map((s) => s.trim()).filter((s) => s !== '');
+  for (const id of avoidJunctions) if (!junctions.some((j) => j.id === id)) fail(`route start: "avoid" names no junction "${id}"`);
+  const route = { waypoints, finish: finishObj ? toPoint(finishObj) : null, avoidJunctions };
 
   return { width: widthPx / ppm, height: heightPx / ppm, lanes, markings, junctions, crossings, pedestrians, signals, signs, zones, vehicles, spawn, route };
 }

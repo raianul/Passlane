@@ -36,8 +36,15 @@ import { MapBuilder, bend } from '../roads/builder.ts';
 
 export const TOWN_SIZE_M = 2400;
 
+/**
+ * The Westviertel's give-way-to-the-right junctions. Routes before level 3
+ * avoid them, so a wrong turn is never recalculated through them.
+ */
+export const WESTVIERTEL_JUNCTIONS = ['G1', 'G2', 'G3', 'G4'] as const;
+
 export function lindenau(): MapBuilder {
-  const b = new MapBuilder({ drivingSide: 'right', sizeM: TOWN_SIZE_M });
+  // Lanes 4 m wide: a little more than typical town lanes (3 to 3.5 m), to leave room for keyboard steering.
+  const b = new MapBuilder({ drivingSide: 'right', sizeM: TOWN_SIZE_M, laneWidth: 4 });
 
   // --- Nodes ---
   const nodes: Record<string, [number, number]> = {
@@ -75,16 +82,16 @@ export function lindenau(): MapBuilder {
   // --- Ringstraße (clockwise is fwd), with rounded corners ---
   b.road('ring-w2', { from: 'RW', to: 'WV2' })
     .road('ring-w1', { from: 'WV2', to: 'WV1' })
-    .road('ring-nw', { from: 'WV1', to: 'NW1', via: [[200, 260], ...bend([200, 260], [200, 200], [260, 200])] })
+    .road('ring-nw', { from: 'WV1', to: 'NW1', via: [[200, 260], ...bend([200, 260], [200, 200], [260, 200], 12)] })
     .road('ring-n1', { from: 'NW1', to: 'NW2' })
     // Schutzstreifen (dashed bike lanes) on the north ring between the Westviertel and the Altstadt.
     .road('ring-n2', { from: 'NW2', to: 'BN', bike: 'protective-strip' })
     .road('ring-n3', { from: 'BN', to: 'KN', bike: 'protective-strip' })
     .road('ring-n4', { from: 'KN', to: 'SN' })
-    .road('ring-ne', { from: 'SN', to: 'RE', via: [[1040, 200], ...bend([1040, 200], [1100, 200], [1100, 260])] })
-    .road('ring-se', { from: 'RE', to: 'AS', via: [[1100, 790], ...bend([1100, 790], [1100, 850], [1040, 850])] })
+    .road('ring-ne', { from: 'SN', to: 'RE', via: [[1040, 200], ...bend([1040, 200], [1100, 200], [1100, 260], 12)] })
+    .road('ring-se', { from: 'RE', to: 'AS', via: [[1100, 790], ...bend([1100, 790], [1100, 850], [1040, 850], 12)] })
     .road('ring-s1', { from: 'AS', to: 'BS' })
-    .road('ring-sw', { from: 'BS', to: 'RW', via: [[260, 850], ...bend([260, 850], [200, 850], [200, 790])] });
+    .road('ring-sw', { from: 'BS', to: 'RW', via: [[260, 850], ...bend([260, 850], [200, 850], [200, 790], 12)] });
 
   // --- Hauptstraße (two lanes each way) and the B 27 ---
   // A Radfahrstreifen (bike lane with a solid line) on both sides.
@@ -100,7 +107,8 @@ export function lindenau(): MapBuilder {
         ...bend([1250, 520], [1450, 520], [1550, 450], 10),
         ...bend([1550, 450], [1650, 380], [1800, 380], 10),
         [2000, 380],
-        ...bend([2000, 380], [2150, 380], [2250, 450], 10),
+        ...bend([2000, 380], [2100, 380], [2150, 415], 8),
+        ...bend([2150, 415], [2200, 450], [2300, 450], 8),
       ],
     });
 

@@ -135,6 +135,7 @@ export const en = {
   'why.turn.cyclist-failed': 'When turning, let cyclists going straight on pass first, also when they ride beside you in a bike lane. Check your mirror and over your shoulder (StVO §9 Abs. 3).',
   'why.collision.cyclist': 'No one may be harmed or endangered (StVO §1 Abs. 2).',
   'why.overtaking.cyclist-distance': 'Overtake cyclists with at least 1.5 m to the side in town and 2 m outside; if there is not enough room, stay behind (StVO §5 Abs. 4).',
+  'hud.status.ready': 'Pass mark {percent} %',
 } as const;
 
 export type StringKey = keyof typeof en;

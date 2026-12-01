@@ -220,7 +220,9 @@ export class HudScene extends Phaser.Scene {
         : result.reasons.includes('score')
           ? t('hud.status.below', { percent: rules.minPercent })
           : t('hud.status.passing');
-    this.statusText.setText(status).setColor(result.passed ? '#34c759' : '#ffb020');
+    // Before anything is scored there is nothing to be below: just show the pass mark.
+    if (score.log.length === 0) this.statusText.setText(t('hud.status.ready', { percent: rules.minPercent })).setColor('#aab0bb');
+    else this.statusText.setText(status).setColor(result.passed ? '#34c759' : '#ffb020');
 
     const faults = score.log.filter((e) => e.severity !== 'reward').slice(-LOG_LINES).reverse();
     this.logText.setText(

@@ -23,6 +23,8 @@ const LIGHT_H_M = 1.6;
 export interface SignalViews {
   /** Redraws the lamps of lights whose aspect changed. */
   update(aspects: ReadonlyMap<string, Aspect>): void;
+  /** The drawn lights, to keep their size on screen when the camera zooms. */
+  objects: Phaser.GameObjects.Graphics[];
 }
 
 export function createSignalViews(scene: Phaser.Scene, signals: readonly Signal[]): SignalViews {
@@ -32,6 +34,7 @@ export function createSignalViews(scene: Phaser.Scene, signals: readonly Signal[
     shown: null as Aspect | null,
   }));
   return {
+    objects: views.map((v) => v.g),
     update(aspects) {
       for (const v of views) {
         const aspect = aspects.get(v.id) ?? 'red';
@@ -62,26 +65,32 @@ function drawLight(g: Phaser.GameObjects.Graphics, aspect: Aspect): void {
   });
 }
 
-export function drawSigns(scene: Phaser.Scene, signs: readonly Sign[]): void {
-  for (const sign of signs) {
+/**
+ * Draws every sign as one container (shape and text) at its post, so the
+ * scene can keep signs the same size on screen however far the camera zooms out.
+ */
+export function drawSigns(scene: Phaser.Scene, signs: readonly Sign[]): Phaser.GameObjects.Container[] {
+  return signs.map((sign) => {
     const x = toPx(sign.position.x);
     const y = toPx(sign.position.y);
-    const rotation = rotationFor(sign.facing);
-    const g = scene.add.graphics({ x, y }).setRotation(rotation);
+    const container = scene.add.container(x, y).setRotation(rotationFor(sign.facing));
+    const g = scene.add.graphics();
+    container.add(g);
     const s = toPx(SIGN_M) / 2;
     /** Text on the sign face at (dx, dy) in the sign's own frame. Sign faces are sign art, not UI text. */
     const label = (text: string, dx: number, dy: number, size: number, color: string): void => {
-      const c = Math.cos(rotation);
-      const sn = Math.sin(rotation);
-      scene.add
-        .text(x + dx * c - dy * sn, y + dx * sn + dy * c, text, {
-          fontFamily: 'Arial, Helvetica, sans-serif',
-          fontSize: `${Math.max(6, Math.round(size))}px`,
-          fontStyle: 'bold',
-          color,
-        })
-        .setOrigin(0.5)
-        .setRotation(rotation);
+      container.add(
+        scene.add
+          .text(dx, dy, text, {
+            fontFamily: 'Arial, Helvetica, sans-serif',
+            fontSize: `${Math.max(6, Math.round(size))}px`,
+            fontStyle: 'bold',
+            color,
+          })
+          .setOrigin(0.5)
+          // Sharp when the sign is scaled up for a zoomed-out view.
+          .setResolution(3),
+      );
     };
     switch (sign.type) {
       case 'stop': {
@@ -232,7 +241,8 @@ export function drawSigns(scene: Phaser.Scene, signs: readonly Sign[]): void {
         break;
       }
     }
-  }
+    return container;
+  });
 }
 
 /** Round speed sign: white disc with a red ring (active) or a thin grey ring (end of limit). */
