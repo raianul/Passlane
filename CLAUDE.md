@@ -295,7 +295,8 @@ Conventions (parser: `src/core/world/tiled.ts`):
   oncoming traffic across the player's left turn, and no pedestrians at
   junction crossings before level 3.
 - Traffic density (`src/core/world/busyTraffic.ts`): a player setting,
-  Low or High, toggled with T on the level select and remembered; exam
+  Low or High, chosen on the Traffic screen right after the region (Esc on
+  the level select goes back to it) and remembered; exam
   practice always runs in High (`?traffic=high` in dev). Low is the route as
   authored. High adds, deterministically from the planned path: a stream of
   oncoming cars and buses on every road (spread along long country roads),

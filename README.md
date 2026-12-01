@@ -8,7 +8,7 @@ points for faults.
 - 7 levels, 3 routes each, following the topics of the German theory test
   (behaviour in traffic, road signs, priority, danger, environment,
   technology, operating the vehicle), plus exam practice
-- Low or high traffic, chosen on the level select
+- Low or high traffic, chosen after the region
 
 Built with Phaser 3, TypeScript, Vite and Vitest. No backend: progress is
 saved in the browser.
@@ -28,8 +28,9 @@ npm install          # or: npx npm@11 install
 npm run dev          # starts the game at http://localhost:5173
 ```
 
-Open http://localhost:5173 and press Enter to go through the title and
-region screens to the level select.
+Open http://localhost:5173 and press Enter through the title, region and
+traffic screens (Low or High traffic) to the level select. Esc on the level
+select goes back to change the traffic.
 
 ### Controls
 
@@ -44,7 +45,7 @@ region screens to the level select.
 | E | Engine on / off (when stopped) |
 | H | Handbrake |
 | R | Drive / reverse (when stopped) |
-| T | Warning triangle (after a breakdown); on the level select: traffic low / high |
+| T | Warning triangle (after a breakdown) |
 | V | Camera view (car-up / north-up) |
 | Esc | Pause |
 

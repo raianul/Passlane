@@ -60,7 +60,7 @@ export class RegionSelectScene extends Phaser.Scene {
     const entry = regionCatalog[i];
     if (!entry || entry.status !== 'available') return;
     selectRegion(entry.id);
-    this.scene.start('LevelSelect');
+    this.scene.start('TrafficSelect');
   }
 
   private redraw(): void {
